@@ -26,7 +26,9 @@ identici su qualunque altro hosting.
 | Environment | `Docker` |
 
 Render trova da sé il `Dockerfile` nella root directory. L'immagine espone la porta **8080**, e
-Render la rileva automaticamente.
+Render la rileva automaticamente. L'`HEALTHCHECK` del `Dockerfile` su `/health` serve al
+[deploy sul tuo server](server.md), dove `docker compose up --wait` aspetta migration e seed:
+Render non lo usa e lo ignora.
 
 ### Variabili d'ambiente
 

@@ -246,6 +246,16 @@ livelli, e `useApiErrors` li separa:
 - **generale** — il codice tradotto o il `detail` del ProblemDetails (404, 409), oppure il fallback,
   in un `v-alert`.
 
+Un comando di modifica porta i dati in `Body` e le sue regole sono su `x.Body.*`: il backend toglie
+il prefisso `Body.` dalle chiavi di `fieldErrors`, quindi anche la modifica riceve `displayname` e
+non `body.displayname`.
+
+Un form che non mostra tutti i campi del comando passa a `useApiErrors` l'elenco di quelli che ha,
+con le stesse chiavi lowercase: `useApiErrors(['username', 'email'])`. L'errore di un campo che il
+form non mostra (la lingua, un ruolo) va nell'avviso in alto invece di sparire; l'errore su un
+elemento di una lista (`roleIds[0]`) va sotto il campo della lista. Senza elenco ogni errore resta
+sul suo campo.
+
 ```vue
 <v-alert v-if="generalError" type="error" class="mb-4">{{ generalError }}</v-alert>
 <v-text-field v-model="form.name" :rules="[rules.required]" :error-messages="fieldErrors['name']" />

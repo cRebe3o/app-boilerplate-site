@@ -89,6 +89,7 @@
         <div class="nav-group">
           <p class="nav-title">Operatività</p>
           <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
             <li><a href="../deploy/render.html">Deploy su Render</a></li>
             <li><a href="../deploy/observability.html">Observability</a></li>
           </ul>
@@ -325,6 +326,8 @@ sufficiente, ma il limite va conosciuto.</p>
         <span class="hljs-keyword">if</span> (request.OnlyOverdue == <span class="hljs-literal">true</span>)
             query = query.Where(RentalContractSpecs.Overdue(clock.UtcNow));
 
+        <span class="hljs-comment">// Normalize tiene page fra 1 e MaxPage e pageSize fra 1 e MaxPageSize:</span>
+        <span class="hljs-comment">// una pagina troppo alta dà una pagina vuota, non uno Skip oltre int</span>
         <span class="hljs-keyword">var</span> (page, pageSize) = Pagination.Normalize(request.Page, request.PageSize);
 
         <span class="hljs-keyword">var</span> totalCount = <span class="hljs-keyword">await</span> executor.CountAsync(query, cancellationToken);
@@ -451,7 +454,7 @@ segnalano prima della code review.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

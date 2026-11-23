@@ -89,6 +89,7 @@
         <div class="nav-group">
           <p class="nav-title">Operatività</p>
           <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
             <li><a href="../deploy/render.html">Deploy su Render</a></li>
             <li><a href="../deploy/observability.html">Observability</a></li>
           </ul>
@@ -296,7 +297,7 @@ trovano più i pacchetti. <code>C:\tmp\prova</code> va bene; una cartella annida
 <h3 id="la-action">La Action</h3>
 <p><code>.github/workflows/verify.yml</code> fa la stessa cosa su GitHub a ogni push su <code>main</code> e a ogni pull
 request. Non parte quando cambiano solo <code>docs/**</code>, <code>CHANGELOG.md</code>, <code>renovate.json</code> e il <code>CLAUDE.md</code>
-della radice, che non entrano nei progetti generati. I job sono <strong>sette</strong>:</p>
+della radice, che non entrano nei progetti generati. I job sono <strong>nove</strong>:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -322,6 +323,10 @@ della radice, che non entrano nei progetti generati. I job sono <strong>sette</s
 <td><code>pnpm verify (PostgreSQL, lavori, Grafana)</code> · <code>(SqlServer, Grafana)</code></td>
 <td>Lo stesso, con <code>include_grafana</code>: due combinazioni e non il doppio, così ogni provider e ogni risposta sui lavori passa almeno una volta con Grafana</td>
 </tr>
+<tr>
+<td><code>deploy (SqlServer)</code> · <code>(PostgreSQL, lavori, Grafana)</code></td>
+<td>Genera il progetto con <code>include_deploy</code>, costruisce le immagini e lancia <code>deploy/deploy.sh</code> due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -329,8 +334,11 @@ della radice, che non entrano nei progetti generati. I job sono <strong>sette</s
 template (con <code>pnpm/action-setup</code>: Node 26 non contiene più Corepack) e Copier alla versione
 fissata. Il progetto si genera con <code>--vcs-ref HEAD</code>, cioè dal commit e non dall'ultimo tag. Una
 combinazione rossa non ferma le altre.</p>
+<p>Niente resta fermo senza dire dove: in <code>pnpm verify</code> ogni passo ha un limite di 8 minuti, e scaduto
+il passo è rosso con il suo nome e le ultime righe del suo output. Un job <code>pnpm verify</code> scade a 15
+minuti, uno di deploy a 30.</p>
 <p><code>/rilascio-template</code> legge il suo esito: se riguarda esattamente ciò che si sta rilasciando (stesso
-commit, o dopo cambiati solo file che la Action salta) e i sette job sono verdi, non ripete in
+commit, o dopo cambiati solo file che la Action salta) e i nove job sono verdi, non ripete in
 locale <code>pnpm verify</code> sulle sei combinazioni. La Action gira su Linux: non prova Windows, ma vede le
 maiuscole nei percorsi, il fuso orario e i fine riga, che contano per chi fa il deploy su Linux.</p>
 <h4 id="se-e-rossa">Se è rossa</h4>
@@ -538,7 +546,7 @@ costa un minuto e trova le pagine rimaste indietro.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

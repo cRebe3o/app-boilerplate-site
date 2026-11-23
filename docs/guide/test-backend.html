@@ -89,6 +89,7 @@
         <div class="nav-group">
           <p class="nav-title">Operatività</p>
           <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
             <li><a href="../deploy/render.html">Deploy su Render</a></li>
             <li><a href="../deploy/observability.html">Observability</a></li>
           </ul>
@@ -370,6 +371,10 @@ verificano che nessuno abbia rotto le convenzioni. Falliscono per un <code>using
 <td><code>Le_entita_hanno_un_costruttore_senza_parametri_per_EF</code></td>
 <td>Un'entità che EF non può materializzare</td>
 </tr>
+<tr>
+<td><code>Ogni_comando_con_dati_in_ingresso_ha_un_validator</code> (<code>CommandValidationTests</code>)</td>
+<td>Un comando con dati oltre all'id senza il suo <code>AbstractValidator</code>: vale anche per i comandi del progetto, e il messaggio dice quale</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -457,7 +462,7 @@ basta; <code>NotEmpty()</code> non ha bisogno di un test.</li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

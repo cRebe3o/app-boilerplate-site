@@ -190,6 +190,7 @@ verificano che nessuno abbia rotto le convenzioni. Falliscono per un `using`, no
 | `Le_entita_non_espongono_setter_pubblici` | Un setter pubblico su un'entità: le uniche eccezioni sono `CreatedAt`, `UpdatedAt` e `ConcurrencyToken`, che scrive l'infrastruttura |
 | `Le_entita_non_espongono_collezioni_mutabili` | `List<T>`, `ICollection<T>`, `IList<T>`, `HashSet<T>` esposte da un'entità: devono essere `IReadOnlyList<T>` |
 | `Le_entita_hanno_un_costruttore_senza_parametri_per_EF` | Un'entità che EF non può materializzare |
+| `Ogni_comando_con_dati_in_ingresso_ha_un_validator` (`CommandValidationTests`) | Un comando con dati oltre all'id senza il suo `AbstractValidator`: vale anche per i comandi del progetto, e il messaggio dice quale |
 
 Non si modificano quando si aggiunge una feature: si modificano quando si cambia **una regola del
 progetto**, ed è raro. Se un test di architettura fallisce, la risposta giusta è quasi sempre

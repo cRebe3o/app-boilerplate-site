@@ -89,6 +89,7 @@
         <div class="nav-group">
           <p class="nav-title">Operatività</p>
           <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
             <li><a href="../deploy/render.html">Deploy su Render</a></li>
             <li><a href="../deploy/observability.html">Observability</a></li>
           </ul>
@@ -176,8 +177,8 @@ ne è il riassunto ragionato.</p>
 <p>Le versioni esatte dei pacchetti .NET e npm sono pinnate nei <code>.csproj</code> e nei <code>package.json</code> del
 template: non serve sceglierle.</p>
 <h2 id="le-variabili-del-template">Le variabili del template</h2>
-<p>Alla generazione Copier fa otto domande. Sono definite in <code>copier.yml</code> e determinano com'è fatto
-il progetto che ne esce:</p>
+<p>Alla generazione Copier fa dieci domande, più tre se si sceglie il deploy sul proprio server. Sono
+definite in <code>copier.yml</code> e determinano com'è fatto il progetto che ne esce:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -243,6 +244,30 @@ il progetto che ne esce:</p>
 <td><code>false</code></td>
 <td>Container <code>lgtm</code> al posto dell'Aspire Dashboard nel <code>docker-compose.yml</code>; cartella <code>observability/</code>; voce &quot;Metriche&quot; in Sistema; permesso <code>telemetry.dashboard</code>; chiavi di sviluppo create da <code>scripts/grafana-keys.mjs</code></td>
 </tr>
+<tr>
+<td><code>include_deploy</code></td>
+<td>Il deploy automatico sul tuo server Linux a ogni tag <code>v*</code></td>
+<td><code>false</code></td>
+<td>Cartella <code>deploy/</code> con compose, script e guida; <code>Dockerfile</code> del frontend; workflow <code>.github/workflows/deploy.yml</code></td>
+</tr>
+<tr>
+<td><code>deploy_name</code></td>
+<td>Solo con il deploy: nome tecnico dell'app sul server (minuscole, cifre e trattini)</td>
+<td>nome della cartella, in minuscolo</td>
+<td>Cartella <code>/srv/&lt;nome&gt;</code>, etichetta del runner, primo pezzo dell'indirizzo</td>
+</tr>
+<tr>
+<td><code>deploy_base_domain</code></td>
+<td>Solo con il deploy: il tuo dominio su Cloudflare</td>
+<td><code>esempio.it</code></td>
+<td>Indirizzo pubblico di base</td>
+</tr>
+<tr>
+<td><code>deploy_hostname</code></td>
+<td>Solo con il deploy: l'indirizzo pubblico dell'app</td>
+<td><code>&lt;nome&gt;.&lt;dominio base&gt;</code></td>
+<td>Guida in <code>deploy/README.md</code>, esempio di <code>.env</code> (indirizzo di Grafana)</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -259,6 +284,10 @@ pacchetti, né codice, né tabelle. Per averli più avanti, <code>copier update 
 <p><strong>Anche <code>include_grafana</code> si può cambiare dopo</strong>, con <code>copier update --trust --data include_grafana=true</code>: arrivano container, dashboard, proxy e configurazione di produzione, il
 seed aggiunge il permesso al primo avvio e Copier crea le chiavi di sviluppo. Vedi
 <a href="../deploy/observability.html#con-grafana-include-grafana">Observability</a>.</p>
+</blockquote>
+<blockquote>
+<p><strong>Anche <code>include_deploy</code> si può accendere dopo</strong>, con <code>copier update --trust --data include_deploy=true</code>: Copier chiede nome e indirizzo, poi si prepara il server come dice
+<code>deploy/README.md</code>. Vedi <a href="../deploy/server.html">Deploy sul tuo server</a>.</p>
 </blockquote>
 <blockquote>
 <p><strong><code>db_provider</code> non è una scelta definitiva.</strong> Decide il valore iniziale di <code>Database:Provider</code> e
@@ -520,6 +549,29 @@ per i metodi di accesso e il cambio della propria password,
 <a href="../autenticazione/autenticazione.html#chi-puo-dare-ruoli-e-permessi">Chi può dare ruoli e permessi</a>
 per i ruoli di sistema e i permessi riservati, <a href="configurazione.html#auth">Configurazione</a> per
 <code>Auth:Password:Enabled</code>.</p>
+<p><strong>8.1.0</strong> è minore e non tocca chi non scrive codice: il deploy resta spento (<code>include_deploy</code>
+vale no) e senza deploy il progetto riceve solo l'healthcheck nel <code>Dockerfile</code> del backend. Chi ha
+scritto codice nel progetto però può trovare due rossi dopo l'update:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Che cosa si rompe</th>
+<th>Che cosa si fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un test di <code>CommandValidationTests</code> fallisce con il nome di un comando</td>
+<td>Il test vuole un validator per ogni comando con dati oltre all'id, anche per i comandi del progetto: si aggiunge il validator (skill <code>backend-slice</code>)</td>
+</tr>
+<tr>
+<td>La build fallisce su CA2016 in un pipeline behavior</td>
+<td>Con MediatR 12.5 <code>next</code> accetta un <code>CancellationToken</code>, e CA2016 è un errore di build: <code>await next()</code> diventa <code>await next(cancellationToken)</code>, come nei behavior del template</td>
+</tr>
+</tbody>
+</table>
+</div>
 <h2 id="problemi-tipici-in-locale">Problemi tipici in locale</h2>
 <p>I problemi di autenticazione hanno la loro tabella in
 <a href="../autenticazione/autenticazione.html#diagnostica">Autenticazione</a>; questi sono quelli della
@@ -578,7 +630,7 @@ macchina di sviluppo.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -89,6 +89,7 @@
         <div class="nav-group">
           <p class="nav-title">Operatività</p>
           <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
             <li><a href="../deploy/render.html" aria-current="page">Deploy su Render</a></li>
             <li><a href="../deploy/observability.html">Observability</a></li>
           </ul>
@@ -177,7 +178,9 @@ identici su qualunque altro hosting.</p>
 </table>
 </div>
 <p>Render trova da sé il <code>Dockerfile</code> nella root directory. L'immagine espone la porta <strong>8080</strong>, e
-Render la rileva automaticamente.</p>
+Render la rileva automaticamente. L'<code>HEALTHCHECK</code> del <code>Dockerfile</code> su <code>/health</code> serve al
+<a href="server.html">deploy sul tuo server</a>, dove <code>docker compose up --wait</code> aspetta migration e seed:
+Render non lo usa e lo ignora.</p>
 <h3 id="variabili-d-ambiente">Variabili d'ambiente</h3>
 <p>In .NET il <strong>doppio underscore</strong> sostituisce i due punti della gerarchia: <code>Auth__Jwt__Secret</code>
 corrisponde a <code>Auth:Jwt:Secret</code> in <code>appsettings.json</code>. L'elenco completo delle chiavi, con
@@ -498,7 +501,7 @@ sveglio il servizio.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

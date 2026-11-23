@@ -240,8 +240,11 @@ principale di questa architettura.
 
 Una `Where(x => x.Username.Contains(term))` si comporta **diversamente** sui due provider. La
 contromisura adottata: l'username di login si salva **sempre in minuscolo**, normalizzato da un
-unico helper, e si confronta con input passato dallo stesso helper. Per le ricerche testuali del
-dominio, qualunque nuova query deve essere verificata su entrambi i provider prima di considerarsi
+unico helper, e si confronta con input passato dallo stesso helper. Allo stesso modo i nomi di
+ruoli e gruppi e le chiavi dei permessi, che devono essere unici, si confrontano senza maiuscole e
+senza spazi ai lati (`Trim().ToLowerInvariant()` da una parte, `ToLower()` sulla colonna
+dall'altra): senza, "commerciali" accanto a "Commerciali" darebbe 409 su SQL Server e 201 su
+PostgreSQL. Per le ricerche testuali del dominio, qualunque nuova query deve essere verificata su entrambi i provider prima di considerarsi
 finita.
 
 ## Transazioni

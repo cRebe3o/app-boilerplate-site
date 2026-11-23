@@ -89,6 +89,7 @@
         <div class="nav-group">
           <p class="nav-title">Operatività</p>
           <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
             <li><a href="../deploy/render.html">Deploy su Render</a></li>
             <li><a href="../deploy/observability.html">Observability</a></li>
           </ul>
@@ -424,8 +425,11 @@ principale di questa architettura.</p>
 <h3 id="la-trappola-della-ricerca-case-sensitive">La trappola della ricerca case-sensitive</h3>
 <p>Una <code>Where(x =&gt; x.Username.Contains(term))</code> si comporta <strong>diversamente</strong> sui due provider. La
 contromisura adottata: l'username di login si salva <strong>sempre in minuscolo</strong>, normalizzato da un
-unico helper, e si confronta con input passato dallo stesso helper. Per le ricerche testuali del
-dominio, qualunque nuova query deve essere verificata su entrambi i provider prima di considerarsi
+unico helper, e si confronta con input passato dallo stesso helper. Allo stesso modo i nomi di
+ruoli e gruppi e le chiavi dei permessi, che devono essere unici, si confrontano senza maiuscole e
+senza spazi ai lati (<code>Trim().ToLowerInvariant()</code> da una parte, <code>ToLower()</code> sulla colonna
+dall'altra): senza, &quot;commerciali&quot; accanto a &quot;Commerciali&quot; darebbe 409 su SQL Server e 201 su
+PostgreSQL. Per le ricerche testuali del dominio, qualunque nuova query deve essere verificata su entrambi i provider prima di considerarsi
 finita.</p>
 <h2 id="transazioni">Transazioni</h2>
 <p>Tutti gli handler di una richiesta condividono lo stesso <code>AppDbContext</code> scoped: un singolo
@@ -512,7 +516,7 @@ si ripara, non fallire a metà di una richiesta.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -287,6 +287,10 @@ Le due conseguenze pratiche, valide per ogni slice che si aggiungerà:
 L'ordine conta: il logging avvolge la validazione, così anche una richiesta respinta a `400` compare
 nei log con la sua durata.
 
+Un behavior chiama il passo successivo con `await next(cancellationToken)`, inoltrando il token che
+ha ricevuto: da MediatR 12.5 `next` accetta un `CancellationToken`, e senza token la build si ferma
+su CA2016. Un behavior scritto nel progetto fa lo stesso.
+
 ### La gestione degli errori
 
 `ExceptionHandlingMiddleware` è il solo punto in cui un'eccezione diventa una risposta HTTP. Gli
@@ -311,6 +315,14 @@ Le eccezioni di dominio vivono in `<Progetto>.Domain/Exceptions/` — `NotFoundE
 e il middleware le mappa su 404, 409, 409, 403, 401. Un'invariante violata è un 409 come un
 conflitto: la richiesta è formalmente valida, ma incompatibile con lo stato attuale della risorsa.
 Tutto il resto è un 500, con il dettaglio nel log e non nella risposta.
+
+Un 409 arriva anche dal database. L'handler controlla prima di salvare che username o chiave siano
+liberi, ma due richieste nello stesso istante superano insieme il controllo e la seconda trova
+l'indice unico. `UnitOfWork` riconosce la violazione dal codice del provider, mai dal testo
+(SQL Server 2601 e 2627, PostgreSQL 23505), e la traduce con `UniqueViolations` nello stesso
+`ConflictException` dell'handler: `UsernameTaken` per gli utenti, `PermissionKeyTaken` per i
+permessi. Un'entità che non è nell'elenco resta un 500: chi aggiunge un indice unico aggiunge lì la
+sua riga (skill `db-entity`).
 
 Fa eccezione la richiesta annullata dal client, che ha chiuso la pagina o interrotto la chiamata:
 un `OperationCanceledException` con `RequestAborted` già scattato non è un guasto del server. Il

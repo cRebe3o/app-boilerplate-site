@@ -310,6 +310,10 @@ Il validatore **non va invocato**: il `ValidationBehavior` della pipeline Mediat
 se fallisce, la richiesta non arriva mai all'handler — il middleware restituisce `400` con
 ProblemDetails.
 
+Non è nemmeno facoltativo: un comando con dati oltre all'id senza validator fa fallire
+`CommandValidationTests`. Il comando di modifica ha le stesse regole della creazione (sui campi di
+`Body`), così un nome vuoto o troppo lungo non passa nemmeno da lì.
+
 Il validatore controlla la **forma** dell'input; il dominio garantisce la **regola**. La
 sovrapposizione è voluta: il validatore dà un messaggio gentile su tutti i campi in una volta, il
 factory `Category.Create` impedisce che la regola sia aggirabile da un'altra strada.

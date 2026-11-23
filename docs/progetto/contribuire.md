@@ -156,7 +156,7 @@ all'errore introdotto e alla prova nel browser.
 
 `.github/workflows/verify.yml` fa la stessa cosa su GitHub a ogni push su `main` e a ogni pull
 request. Non parte quando cambiano solo `docs/**`, `CHANGELOG.md`, `renovate.json` e il `CLAUDE.md`
-della radice, che non entrano nei progetti generati. I job sono **sette**:
+della radice, che non entrano nei progetti generati. I job sono **nove**:
 
 | Job | Che cosa fa |
 |---|---|
@@ -164,14 +164,19 @@ della radice, che non entrano nei progetti generati. I job sono **sette**:
 | `pnpm verify (SqlServer)` · `(PostgreSQL)` | Genera il progetto con quel provider e lancia `pnpm verify` |
 | `pnpm verify (SqlServer, lavori)` · `(PostgreSQL, lavori)` | Lo stesso, con `include_jobs` |
 | `pnpm verify (PostgreSQL, lavori, Grafana)` · `(SqlServer, Grafana)` | Lo stesso, con `include_grafana`: due combinazioni e non il doppio, così ogni provider e ogni risposta sui lavori passa almeno una volta con Grafana |
+| `deploy (SqlServer)` · `(PostgreSQL, lavori, Grafana)` | Genera il progetto con `include_deploy`, costruisce le immagini e lancia `deploy/deploy.sh` due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner |
 
 I job usano Node 26, .NET 10, pnpm alla versione di `packageManager` nel `package.json` del
 template (con `pnpm/action-setup`: Node 26 non contiene più Corepack) e Copier alla versione
 fissata. Il progetto si genera con `--vcs-ref HEAD`, cioè dal commit e non dall'ultimo tag. Una
 combinazione rossa non ferma le altre.
 
+Niente resta fermo senza dire dove: in `pnpm verify` ogni passo ha un limite di 8 minuti, e scaduto
+il passo è rosso con il suo nome e le ultime righe del suo output. Un job `pnpm verify` scade a 15
+minuti, uno di deploy a 30.
+
 `/rilascio-template` legge il suo esito: se riguarda esattamente ciò che si sta rilasciando (stesso
-commit, o dopo cambiati solo file che la Action salta) e i sette job sono verdi, non ripete in
+commit, o dopo cambiati solo file che la Action salta) e i nove job sono verdi, non ripete in
 locale `pnpm verify` sulle sei combinazioni. La Action gira su Linux: non prova Windows, ma vede le
 maiuscole nei percorsi, il fuso orario e i fine riga, che contano per chi fa il deploy su Linux.
 

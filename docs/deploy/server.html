@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deploy sul tuo server — app-boilerplate</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-up="../">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <span class="brand-name">app-boilerplate</span>
+      <span class="brand-sub">Documentazione tecnica del template</span>
+    </a>
+  </header>
+
+  <div class="shell">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-toggle-label">Sezioni</label>
+
+    <nav class="sidebar" aria-label="Navigazione">
+        <a class="nav-home" href="../index.html">Indice</a>
+        <div class="search">
+          <input type="search" class="search-input" placeholder="Cerca…" aria-label="Cerca nella documentazione" autocomplete="off">
+          <ul class="search-results" hidden></ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Progetto</p>
+          <ul>
+            <li><a href="../progetto/panoramica.html">Panoramica</a></li>
+            <li><a href="../progetto/generazione.html">Generare e aggiornare</a></li>
+            <li><a href="../progetto/configurazione.html">Configurazione</a></li>
+            <li><a href="../progetto/contribuire.html">Contribuire al template</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Claude</p>
+          <ul>
+            <li><a href="../claude/come-lavora.html">Il modello di lavoro</a></li>
+            <li><a href="../claude/ciclo-di-una-modifica.html">Il ciclo di una modifica</a></li>
+            <li><a href="../claude/lavorare-con-claude.html">Lavorare con Claude</a></li>
+            <li><a href="../claude/subagenti.html">I subagenti</a></li>
+            <li><a href="../claude/istruzioni.html">Le istruzioni</a></li>
+            <li><a href="../claude/skill.html">Le skill e i comandi</a></li>
+            <li><a href="../claude/permessi-e-hook.html">Permessi e hook</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Architettura</p>
+          <ul>
+            <li><a href="../architettura/clean-architecture.html">Clean Architecture</a></li>
+            <li><a href="../architettura/dove-mettere-la-logica.html">Dove mettere la logica</a></li>
+            <li><a href="../architettura/il-dominio.html">Il dominio</a></li>
+            <li><a href="../architettura/comandi-e-query.html">Comandi e query</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Frontend</p>
+          <ul>
+            <li><a href="../frontend/struttura.html">Struttura del progetto</a></li>
+            <li><a href="../frontend/convenzioni.html">Convenzioni e flussi</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Infrastruttura</p>
+          <ul>
+            <li><a href="../infrastructure/panoramica.html">Il doppio provider</a></li>
+            <li><a href="../infrastructure/architettura.html">Modello EF e schema</a></li>
+            <li><a href="../infrastructure/implementazione.html">Il codice</a></li>
+            <li><a href="../infrastructure/audit-log.html">Audit log</a></li>
+            <li><a href="../infrastructure/lavori-programmati.html">Lavori programmati</a></li>
+            <li><a href="../infrastructure/decisioni.html">Decisioni</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Autenticazione</p>
+          <ul>
+            <li><a href="../autenticazione/autenticazione.html">JWT, MSAL e Windows</a></li>
+            <li><a href="../autenticazione/azure-app-registration.html">App registration Azure</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Guide</p>
+          <ul>
+            <li><a href="../guide/nuova-feature.html">Aggiungere una feature</a></li>
+            <li><a href="../guide/test-backend.html">Testare il backend</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Operatività</p>
+          <ul>
+            <li><a href="../deploy/server.html" aria-current="page">Deploy sul tuo server</a></li>
+            <li><a href="../deploy/render.html">Deploy su Render</a></li>
+            <li><a href="../deploy/observability.html">Observability</a></li>
+          </ul>
+        </div>
+    </nav>
+
+    <main>
+      <p class="eyebrow">Operatività</p>
+      <article class="prose">
+<h1 id="deploy-sul-tuo-server">Deploy sul tuo server</h1>
+<nav class="toc" aria-label="Indice della pagina">
+        <p class="toc-title">In questa pagina</p>
+        <ul>
+          <li class="lvl-2"><a href="#il-giro">Il giro</a></li>
+          <li class="lvl-2"><a href="#gli-attori">Gli attori</a></li>
+          <li class="lvl-2"><a href="#le-risposte-di-copier">Le risposte di Copier</a></li>
+          <li class="lvl-2"><a href="#preparare-il-server-una-volta-sola">Preparare il server, una volta sola</a></li>
+          <li class="lvl-2"><a href="#dove-stanno-configurazioni-e-segreti">Dove stanno configurazioni e segreti</a></li>
+          <li class="lvl-2"><a href="#rilasciare-e-controllare">Rilasciare e controllare</a></li>
+          <li class="lvl-2"><a href="#quando-un-rilascio-va-storto">Quando un rilascio va storto</a></li>
+          <li class="lvl-2"><a href="#i-backup">I backup</a></li>
+          <li class="lvl-2"><a href="#il-database-dal-pc">Il database dal PC</a></li>
+          <li class="lvl-2"><a href="#i-limiti-del-piano-github-free">I limiti del piano GitHub Free</a></li>
+          <li class="lvl-2"><a href="#vedi-anche">Vedi anche</a></li>
+        </ul>
+      </nav>
+<p>Con l'opzione <code>include_deploy</code> un progetto generato si pubblica da solo su un server Linux tuo,
+ogni volta che spingi un tag di versione (<code>v1.2.0</code>). Niente servizi a pagamento in mezzo, niente
+porte aperte sul router: GitHub costruisce le immagini, il server le scarica e le avvia, e un
+tunnel di Cloudflare porta il traffico dall'indirizzo pubblico al server.</p>
+<p>Questa pagina spiega il giro e gli attori a chi non l'ha mai fatto. I comandi passo per passo
+stanno nel progetto generato, in <code>deploy/README.md</code>, già con i nomi del progetto.</p>
+<blockquote>
+<p>Negli esempi i dati sono segnaposto: <code>&lt;tuo-server&gt;</code> è l'indirizzo del server, <code>&lt;utente&gt;</code>
+l'utente con cui ci entri in SSH, <code>app.esempio.it</code> l'indirizzo pubblico dell'app,
+<code>&lt;proprietario&gt;/&lt;repository&gt;</code> il repository su GitHub, <code>&lt;nome&gt;</code> il nome tecnico dell'app
+(<code>deploy_name</code>). Sostituiscili con i tuoi, e non scrivere quelli veri in documenti pubblici.</p>
+</blockquote>
+<h2 id="il-giro">Il giro</h2>
+<svg viewBox="0 0 760 250" role="img" aria-label="Schema del deploy: lo sviluppatore spinge un tag su GitHub; GitHub Actions costruisce le immagini e le mette su GHCR; il runner sul server le scarica e avvia i container; Cloudflare porta il traffico degli utenti ai container" style="width:100%;height:auto;max-width:760px;font-family:var(--font);font-size:13px">
+  <defs>
+    <marker id="freccia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-soft)"/>
+    </marker>
+  </defs>
+  <g stroke="var(--border-strong)" fill="var(--bg-soft)">
+    <rect x="10" y="20" width="130" height="56" rx="8"/>
+    <rect x="200" y="20" width="150" height="56" rx="8"/>
+    <rect x="410" y="20" width="130" height="56" rx="8"/>
+    <rect x="200" y="160" width="150" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <rect x="410" y="160" width="150" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <rect x="620" y="160" width="130" height="70" rx="8"/>
+    <rect x="620" y="20" width="130" height="56" rx="8"/>
+  </g>
+  <g fill="var(--text)" text-anchor="middle">
+    <text x="75" y="44" font-weight="600">Sviluppatore</text>
+    <text x="75" y="62" fill="var(--text-soft)">git push del tag v*</text>
+    <text x="275" y="44" font-weight="600">GitHub Actions</text>
+    <text x="275" y="62" fill="var(--text-soft)">check e build</text>
+    <text x="475" y="44" font-weight="600">GHCR</text>
+    <text x="475" y="62" fill="var(--text-soft)">immagini del tag</text>
+    <text x="275" y="186" font-weight="600">Runner sul server</text>
+    <text x="275" y="204" fill="var(--text-soft)">job deploy:</text>
+    <text x="275" y="220" fill="var(--text-soft)">deploy.sh &lt;tag&gt;</text>
+    <text x="485" y="186" font-weight="600">Container</text>
+    <text x="485" y="204" fill="var(--text-soft)">web · api · db</text>
+    <text x="485" y="220" fill="var(--text-soft)">127.0.0.1 del server</text>
+    <text x="685" y="186" font-weight="600">Cloudflare</text>
+    <text x="685" y="204" fill="var(--text-soft)">tunnel e</text>
+    <text x="685" y="220" fill="var(--text-soft)">app.esempio.it</text>
+    <text x="685" y="44" font-weight="600">Utente</text>
+    <text x="685" y="62" fill="var(--text-soft)">nel browser</text>
+  </g>
+  <g stroke="var(--text-soft)" stroke-width="1.5" fill="none" marker-end="url(#freccia)">
+    <path d="M140,48 L198,48"/>
+    <path d="M350,48 L408,48"/>
+    <path d="M275,76 L275,158"/>
+    <path d="M460,76 L320,158"/>
+    <path d="M350,195 L408,195"/>
+    <path d="M685,76 L685,158"/>
+    <path d="M620,195 L562,195"/>
+  </g>
+  <g fill="var(--text-faint)" font-size="11.5" text-anchor="middle">
+    <text x="300" y="120">il job</text>
+    <text x="405" y="120">pull</text>
+    <text x="379" y="186">up --wait</text>
+  </g>
+</svg>
+<ol>
+<li><strong>Spingi un tag</strong> <code>v*</code> dal tuo computer, su un commit di <code>main</code>.</li>
+<li><strong>GitHub Actions</strong> controlla il tag, costruisce le immagini del backend (<code>api</code>) e del frontend
+(<code>web</code>, nginx con i file statici) e le mette su <strong>GHCR</strong> con il tag come versione.</li>
+<li><strong>Il runner sul server</strong> riceve il job di deploy e lancia <code>deploy/deploy.sh &lt;tag&gt;</code>:
+<ul>
+<li>backup del database (non al primo rilascio, quando il database non esiste ancora);</li>
+<li>immagini del tag, scaricate solo se sul server mancano;</li>
+<li>avvio con <code>docker compose up -d --wait</code>, che aspetta gli healthcheck: il backend è sano solo
+dopo migration e seed;</li>
+<li>pulizia delle immagini vecchie, tenendo gli ultimi tre tag per poter tornare indietro.</li>
+</ul>
+</li>
+<li><strong>L'app è online</strong> su <code>app.esempio.it</code>: Cloudflare porta il traffico dal tunnel a
+<code>localhost:&lt;porta&gt;</code> sul server, dove ascolta il container <code>web</code>. nginx passa <code>/api</code> al backend:
+un solo indirizzo, niente CORS.</li>
+</ol>
+<p>Se qualcosa va storto (una migration che fallisce, un backend che non diventa sano), il job è rosso
+e i container vecchi restano accesi: il sito resta alla versione precedente.</p>
+<h2 id="gli-attori">Gli attori</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Chi</th>
+<th>A che cosa serve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Repository su GitHub</strong></td>
+<td>il codice e il workflow <code>.github/workflows/deploy.yml</code></td>
+</tr>
+<tr>
+<td><strong>GitHub Actions</strong></td>
+<td>esegue il workflow: il controllo del tag e la build delle immagini girano sui computer di GitHub</td>
+</tr>
+<tr>
+<td><strong>GHCR</strong> (GitHub Container Registry)</td>
+<td>tiene le immagini, private come il repository</td>
+</tr>
+<tr>
+<td><strong>Self-hosted runner</strong></td>
+<td>un programma installato sul server, registrato solo sul tuo repository: riceve da GitHub solo il job di deploy, mai la build</td>
+</tr>
+<tr>
+<td><strong>Server Linux</strong> con Docker e Compose</td>
+<td>fa girare i container dell'app, con limiti di CPU e memoria</td>
+</tr>
+<tr>
+<td><strong>Cloudflare</strong></td>
+<td>il dominio, e il tunnel (<code>cloudflared</code> sul server) che porta il traffico da <code>&lt;nome&gt;.&lt;dominio&gt;</code> alla porta locale dell'app senza aprire porte sul router</td>
+</tr>
+<tr>
+<td><strong>Portainer</strong> (facoltativo)</td>
+<td>una pagina per vedere container, immagini, log e consumi del server</td>
+</tr>
+<tr>
+<td><strong>Grafana</strong> (con <code>include_grafana</code>)</td>
+<td>dietro l'app su <code>app.esempio.it/grafana</code>, si apre dal menu <strong>Metriche</strong> con il permesso <code>telemetry.dashboard</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="le-risposte-di-copier">Le risposte di Copier</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Domanda</th>
+<th>Di base</th>
+<th>Che cosa decide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>include_deploy</code></td>
+<td>no</td>
+<td>se il progetto ha <code>deploy/</code>, l'immagine del frontend e il workflow</td>
+</tr>
+<tr>
+<td><code>deploy_name</code></td>
+<td>il nome della cartella del progetto</td>
+<td>la cartella sul server (<code>/srv/&lt;nome&gt;</code>), l'etichetta del runner, il primo pezzo dell'indirizzo; solo minuscole, cifre e trattini</td>
+</tr>
+<tr>
+<td><code>deploy_base_domain</code></td>
+<td><code>esempio.it</code></td>
+<td>il tuo dominio su Cloudflare</td>
+</tr>
+<tr>
+<td><code>deploy_hostname</code></td>
+<td><code>&lt;nome&gt;.&lt;dominio base&gt;</code></td>
+<td>l'indirizzo pubblico dell'app</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Un progetto già generato accende il deploy con <code>copier update --data include_deploy=true</code>.</p>
+<h2 id="preparare-il-server-una-volta-sola">Preparare il server, una volta sola</h2>
+<p>Tutto è in <code>deploy/README.md</code> del progetto, con i comandi da incollare. In breve:</p>
+<ol>
+<li><strong>L'utente <code>deploy</code></strong>, nel gruppo <code>docker</code>. Attenzione: chi è nel gruppo <code>docker</code> può diventare
+root sul server, quindi <code>deploy</code> non ha password di login né chiavi SSH; lo usa solo il runner.</li>
+<li><strong>La cartella <code>/srv/&lt;nome&gt;/</code></strong> con il file <code>.env</code> (<code>chmod 600</code>, di <code>deploy</code>) e <code>backups/</code>. Nel
+<code>.env</code> stanno tutti i segreti: password del database, chiave dei token, admin iniziale.</li>
+<li><strong>Il runner</strong>: su GitHub, <em>Settings → Actions → Runners → New self-hosted runner</em>; sul server i
+comandi di download, la registrazione con l'etichetta <code>&lt;nome&gt;</code>, poi l'installazione come
+servizio con l'utente <code>deploy</code>.</li>
+<li><strong>La route del tunnel</strong> dalla dashboard di Cloudflare: <em>Published application</em> da
+<code>app.esempio.it</code> a <code>http://localhost:&lt;porta&gt;</code>.</li>
+<li><strong>Con Grafana</strong>, la coppia di chiavi dei token in <code>/srv/&lt;nome&gt;/secrets/</code>, con permessi precisi
+(la privata leggibile dal backend, la pubblica da Grafana).</li>
+</ol>
+<p>Più app sullo stesso server convivono: ognuna ha la sua cartella, la sua porta web, la sua porta
+del database e la sua sottorete.</p>
+<h2 id="dove-stanno-configurazioni-e-segreti">Dove stanno configurazioni e segreti</h2>
+<p><strong>Solo sul server</strong>: nel <code>.env</code> (<code>chmod 600</code>) e, con Grafana, nelle chiavi in <code>secrets/</code>. GitHub
+non tiene nessun segreto dell'app. Per scaricare le immagini private il job usa il token che
+GitHub gli dà per la sola durata del job (<code>GITHUB_TOKEN</code>, permesso <code>packages: read</code>): fa il login
+a GHCR all'inizio e il logout alla fine.</p>
+<h2 id="rilasciare-e-controllare">Rilasciare e controllare</h2>
+<pre><code class="language-bash">git tag v1.0.0
+git push origin v1.0.0
+</code></pre>
+<p>In <strong>Actions</strong> si segue il workflow <code>deploy</code>: <code>check</code> in pochi secondi, <code>build</code> qualche minuto,
+<code>deploy</code> circa un minuto. In Portainer, se c'è, i container dell'app sono <em>healthy</em> e le immagini
+hanno il tag nuovo. Dopo il primo rilascio:</p>
+<ul>
+<li>il sito risponde <code>200</code>, il login funziona e la console del browser è pulita;</li>
+<li><strong>il limite dei login vede l'indirizzo vero di chi si collega</strong>: con undici login sbagliati di
+fila arriva il <code>429</code>. Contano anche i login riusciti degli ultimi 15 minuti, quindi può arrivare
+prima. Subito dopo, la <strong>controprova da un'altra rete</strong> (il telefono senza Wi-Fi): lì il login
+deve riuscire. Se anche il telefono riceve <code>429</code>, il backend vede tutti con l'indirizzo del
+tunnel, e va controllata l'intestazione <code>CF-Connecting-IP</code>.</li>
+</ul>
+<p>Il primo rilascio non fa backup: il database non c'è ancora. Chi ha l'app aperta nel browser vede
+la versione nuova dopo aver ricaricato la pagina.</p>
+<h2 id="quando-un-rilascio-va-storto">Quando un rilascio va storto</h2>
+<p>Se il job è rosso il sito è ancora alla versione di prima, e di solito basta correggere e
+rilasciare un tag nuovo. Se invece il rilascio è partito ma la versione nuova ha un problema, si
+torna indietro:</p>
+<ol>
+<li><strong>Il backup</strong>, se il rilascio ha applicato una migration: il codice vecchio non la conosce. Si
+ripristina il backup fatto subito prima di quel rilascio; il suo nome è nel log del job, alla
+riga <code>Backup:</code>. I dati scritti dopo si perdono.</li>
+<li><strong>Il tag precedente</strong>, lanciando <code>deploy.sh &lt;tag&gt;</code> dal server come utente <code>deploy</code>. Le immagini
+degli ultimi tre tag sono già sul server, quindi non serve il login a GHCR.</li>
+</ol>
+<p>È stato provato su un progetto di prova con SQL Server: un gruppo creato con la versione
+<code>v1.1.0-prova.2</code> sparisce dopo il ritorno a <code>v1.1.0-prova.1</code> con il ripristino del backup, e la
+sessione nel browser resta valida.</p>
+<h2 id="i-backup">I backup</h2>
+<p><code>deploy.sh</code> fa un backup a ogni rilascio, e <code>backup.sh</code> si lancia anche a mano: <code>pg_dump</code> per
+PostgreSQL, <code>BACKUP DATABASE</code> compresso per SQL Server. Sul server restano gli ultimi 14.</p>
+<p>Un backup che sta solo sul server si perde con il server. <code>deploy/copia-backup.ps1</code> li copia su un
+PC Windows con <code>scp</code> e una chiave SSH, anche ogni giorno dall'Utilità di pianificazione. È il PC a
+prenderli: sul server non c'è nessuna credenziale verso la copia, quindi chi compromette il server
+non può cancellare anche quella. <strong>La cartella sul PC deve stare su un disco cifrato con
+BitLocker</strong>: i backup contengono tutti i dati dell'app.</p>
+<h2 id="il-database-dal-pc">Il database dal PC</h2>
+<p>Il database pubblica la sua porta solo su <code>127.0.0.1</code> del server: dalla rete non si vede. Dal PC
+ci si arriva con un tunnel SSH:</p>
+<pre><code class="language-powershell">ssh <span class="hljs-literal">-N</span> <span class="hljs-literal">-L</span> <span class="hljs-number">14330</span>:<span class="hljs-number">127.0</span>.<span class="hljs-number">0.1</span>:<span class="hljs-number">14330</span> &lt;utente&gt;<span class="hljs-selector-tag">@</span>&lt;tuo<span class="hljs-literal">-server</span>&gt;    <span class="hljs-comment"># SQL Server</span>
+ssh <span class="hljs-literal">-N</span> <span class="hljs-literal">-L</span> <span class="hljs-number">54320</span>:<span class="hljs-number">127.0</span>.<span class="hljs-number">0.1</span>:<span class="hljs-number">54320</span> &lt;utente&gt;<span class="hljs-selector-tag">@</span>&lt;tuo<span class="hljs-literal">-server</span>&gt;    <span class="hljs-comment"># PostgreSQL</span>
+</code></pre>
+<p>Poi Management Studio su <code>127.0.0.1,14330</code> (con <strong>Trust server certificate</strong>: il certificato nel
+container è autofirmato, la connessione resta cifrata), oppure pgAdmin o <code>psql</code> su
+<code>127.0.0.1:54320</code>. La password è nel <code>.env</code> del server. Con l'utente amministratore del database
+si legge soltanto: una modifica a mano non passa dall'app né dall'audit.</p>
+<p>Il tunnel SSH funziona da dove il PC raggiunge il server, di solito la rete di casa. Da fuori casa
+serve una VPN verso quella rete.</p>
+<h2 id="i-limiti-del-piano-github-free">I limiti del piano GitHub Free</h2>
+<p>Con il piano gratuito, su un repository privato mancano gli <strong>environment</strong> (revisori, segreti e
+regole per i rilasci) e la <strong>protezione di tag e branch</strong>: chi ha accesso in scrittura potrebbe
+spingere un tag. Le protezioni stanno quindi altrove:</p>
+<ul>
+<li>il job di deploy parte solo per un tag, solo se l'ha spinto il proprietario del repository e
+solo se il commit è su <code>main</code>;</li>
+<li>il runner è registrato solo sul tuo repository, con un'etichetta solo sua;</li>
+<li>i segreti non passano da GitHub;</li>
+<li>il repository resta senza altri collaboratori con accesso in scrittura.</li>
+</ul>
+<p>I job su GitHub (controllo e build) consumano i minuti inclusi nel piano; il runner sul server no.
+Lo spazio delle immagini su GHCR oggi è gratuito.</p>
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="observability.html">Observability</a>: Grafana con Prometheus, Loki e Tempo, anche sul server</li>
+<li><a href="render.html">Deploy su Render</a>: l'alternativa con un servizio ospitato</li>
+<li><a href="../progetto/configurazione.html">Configurazione</a>: le impostazioni del backend in produzione</li>
+</ul>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
+  </footer>
+
+  <script src="../assets/search-index.js"></script>
+  <script>
+(function () {
+  var input = document.querySelector('.search-input');
+  var list = document.querySelector('.search-results');
+  if (!input || !list || !window.SEARCH_INDEX) return;
+  var up = document.body.getAttribute('data-up') || '';
+
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function mark(text, words) {
+    var out = esc(text);
+    words.forEach(function (w) {
+      out = out.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>');
+    });
+    return out;
+  }
+  function snippet(text, words) {
+    var low = norm(text), pos = -1;
+    for (var i = 0; i < words.length && pos < 0; i++) pos = low.indexOf(words[i]);
+    var start = Math.max(0, pos - 60), end = Math.min(text.length, (pos < 0 ? 0 : pos) + 120);
+    return (start > 0 ? '… ' : '') + mark(text.slice(start, end), words) + (end < text.length ? ' …' : '');
+  }
+
+  function search(q) {
+    var words = norm(q).split(/\s+/).filter(function (w) { return w.length >= 2; });
+    if (!words.length) return [];
+    var hits = [];
+    window.SEARCH_INDEX.forEach(function (e) {
+      var p = norm(e.p), s = norm(e.s), x = norm(e.x), score = 0;
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (p.indexOf(w) >= 0) score += 5;
+        else if (s.indexOf(w) >= 0) score += 3;
+        else if (x.indexOf(w) >= 0) score += 1;
+        else return;   // ogni parola deve comparire da qualche parte
+      }
+      hits.push({ e: e, score: score });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    return hits.slice(0, 8).map(function (h) { return h.e; }).map(function (e) {
+      var title = e.s ? e.p + ' › ' + e.s : e.p;
+      return { title: mark(title, words), url: up + e.u, text: snippet(e.x, words) };
+    });
+  }
+
+  function render(results, q) {
+    if (!q) { list.hidden = true; list.innerHTML = ''; return; }
+    list.hidden = false;
+    if (!results.length) { list.innerHTML = '<li class="search-empty">Nessun risultato</li>'; return; }
+    list.innerHTML = results.map(function (r) {
+      return '<li><a href="' + r.url + '"><span class="search-title">' + r.title + '</span><span class="search-snippet">' + r.text + '</span></a></li>';
+    }).join('');
+  }
+
+  var timer = null;
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    var q = input.value.trim();
+    timer = setTimeout(function () { render(search(q), q); }, 80);
+  });
+  input.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { input.value = ''; render([], ''); }
+    if (ev.key === 'Enter') { var first = list.querySelector('a'); if (first) first.click(); }
+  });
+})();
+</script>
+</body>
+</html>

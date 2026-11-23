@@ -213,6 +213,8 @@ public class GetRentalContractsHandler(
         if (request.OnlyOverdue == true)
             query = query.Where(RentalContractSpecs.Overdue(clock.UtcNow));
 
+        // Normalize tiene page fra 1 e MaxPage e pageSize fra 1 e MaxPageSize:
+        // una pagina troppo alta dà una pagina vuota, non uno Skip oltre int
         var (page, pageSize) = Pagination.Normalize(request.Page, request.PageSize);
 
         var totalCount = await executor.CountAsync(query, cancellationToken);

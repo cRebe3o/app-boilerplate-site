@@ -89,6 +89,7 @@
         <div class="nav-group">
           <p class="nav-title">Operatività</p>
           <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
             <li><a href="../deploy/render.html">Deploy su Render</a></li>
             <li><a href="../deploy/observability.html">Observability</a></li>
           </ul>
@@ -376,6 +377,9 @@ EF lo rifiuta solo in esecuzione.</li>
 </ul>
 <p>L'ordine conta: il logging avvolge la validazione, così anche una richiesta respinta a <code>400</code> compare
 nei log con la sua durata.</p>
+<p>Un behavior chiama il passo successivo con <code>await next(cancellationToken)</code>, inoltrando il token che
+ha ricevuto: da MediatR 12.5 <code>next</code> accetta un <code>CancellationToken</code>, e senza token la build si ferma
+su CA2016. Un behavior scritto nel progetto fa lo stesso.</p>
 <h3 id="la-gestione-degli-errori">La gestione degli errori</h3>
 <p><code>ExceptionHandlingMiddleware</code> è il solo punto in cui un'eccezione diventa una risposta HTTP. Gli
 handler <strong>lanciano</strong> e non catturano:</p>
@@ -394,6 +398,13 @@ e <code>api.generated.ts</code> li riceve come un elenco di stringhe.</p>
 e il middleware le mappa su 404, 409, 409, 403, 401. Un'invariante violata è un 409 come un
 conflitto: la richiesta è formalmente valida, ma incompatibile con lo stato attuale della risorsa.
 Tutto il resto è un 500, con il dettaglio nel log e non nella risposta.</p>
+<p>Un 409 arriva anche dal database. L'handler controlla prima di salvare che username o chiave siano
+liberi, ma due richieste nello stesso istante superano insieme il controllo e la seconda trova
+l'indice unico. <code>UnitOfWork</code> riconosce la violazione dal codice del provider, mai dal testo
+(SQL Server 2601 e 2627, PostgreSQL 23505), e la traduce con <code>UniqueViolations</code> nello stesso
+<code>ConflictException</code> dell'handler: <code>UsernameTaken</code> per gli utenti, <code>PermissionKeyTaken</code> per i
+permessi. Un'entità che non è nell'elenco resta un 500: chi aggiunge un indice unico aggiunge lì la
+sua riga (skill <code>db-entity</code>).</p>
 <p>Fa eccezione la richiesta annullata dal client, che ha chiuso la pagina o interrotto la chiamata:
 un <code>OperationCanceledException</code> con <code>RequestAborted</code> già scattato non è un guasto del server. Il
 middleware lo registra a livello <code>Debug</code>, risponde 499 senza corpo e non scrive in <code>ErrorLogs</code>. Un
@@ -763,7 +774,7 @@ fanno fallire la build.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

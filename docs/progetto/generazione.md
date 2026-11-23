@@ -26,8 +26,8 @@ template: non serve sceglierle.
 
 ## Le variabili del template
 
-Alla generazione Copier fa otto domande. Sono definite in `copier.yml` e determinano com'è fatto
-il progetto che ne esce:
+Alla generazione Copier fa dieci domande, più tre se si sceglie il deploy sul proprio server. Sono
+definite in `copier.yml` e determinano com'è fatto il progetto che ne esce:
 
 | Variabile | Che cos'è | Default | Dove si vede nel generato |
 |---|---|---|---|
@@ -40,6 +40,10 @@ il progetto che ne esce:
 | `include_docker` | Generare o no il `docker-compose.yml` del database | `true` | Presenza del file in radice |
 | `include_jobs` | I lavori programmati con Hangfire, e il loro pannello | `false` | Cartelle `Jobs` in Api, Application, Infrastructure e test; voce "Lavori programmati" in Sistema; permesso `jobs.dashboard` |
 | `include_grafana` | Grafana per metriche, log e tracce, in sviluppo e in produzione | `false` | Container `lgtm` al posto dell'Aspire Dashboard nel `docker-compose.yml`; cartella `observability/`; voce "Metriche" in Sistema; permesso `telemetry.dashboard`; chiavi di sviluppo create da `scripts/grafana-keys.mjs` |
+| `include_deploy` | Il deploy automatico sul tuo server Linux a ogni tag `v*` | `false` | Cartella `deploy/` con compose, script e guida; `Dockerfile` del frontend; workflow `.github/workflows/deploy.yml` |
+| `deploy_name` | Solo con il deploy: nome tecnico dell'app sul server (minuscole, cifre e trattini) | nome della cartella, in minuscolo | Cartella `/srv/<nome>`, etichetta del runner, primo pezzo dell'indirizzo |
+| `deploy_base_domain` | Solo con il deploy: il tuo dominio su Cloudflare | `esempio.it` | Indirizzo pubblico di base |
+| `deploy_hostname` | Solo con il deploy: l'indirizzo pubblico dell'app | `<nome>.<dominio base>` | Guida in `deploy/README.md`, esempio di `.env` (indirizzo di Grafana) |
 
 Due avvertenze che costano tempo:
 
@@ -54,6 +58,10 @@ Due avvertenze che costano tempo:
 > include_grafana=true`: arrivano container, dashboard, proxy e configurazione di produzione, il
 > seed aggiunge il permesso al primo avvio e Copier crea le chiavi di sviluppo. Vedi
 > [Observability](../deploy/observability.md#con-grafana-include-grafana).
+
+> **Anche `include_deploy` si può accendere dopo**, con `copier update --trust --data
+> include_deploy=true`: Copier chiede nome e indirizzo, poi si prepara il server come dice
+> `deploy/README.md`. Vedi [Deploy sul tuo server](../deploy/server.md).
 
 > **`db_provider` non è una scelta definitiva.** Decide il valore iniziale di `Database:Provider` e
 > quale database avvia Docker, ma il codice generato supporta **entrambi** i provider in ogni caso:
@@ -239,6 +247,15 @@ per i metodi di accesso e il cambio della propria password,
 [Chi può dare ruoli e permessi](../autenticazione/autenticazione.md#chi-puo-dare-ruoli-e-permessi)
 per i ruoli di sistema e i permessi riservati, [Configurazione](configurazione.md#auth) per
 `Auth:Password:Enabled`.
+
+**8.1.0** è minore e non tocca chi non scrive codice: il deploy resta spento (`include_deploy`
+vale no) e senza deploy il progetto riceve solo l'healthcheck nel `Dockerfile` del backend. Chi ha
+scritto codice nel progetto però può trovare due rossi dopo l'update:
+
+| Che cosa si rompe | Che cosa si fa |
+|---|---|
+| Un test di `CommandValidationTests` fallisce con il nome di un comando | Il test vuole un validator per ogni comando con dati oltre all'id, anche per i comandi del progetto: si aggiunge il validator (skill `backend-slice`) |
+| La build fallisce su CA2016 in un pipeline behavior | Con MediatR 12.5 `next` accetta un `CancellationToken`, e CA2016 è un errore di build: `await next()` diventa `await next(cancellationToken)`, come nei behavior del template |
 
 ## Problemi tipici in locale
 

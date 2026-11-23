@@ -22,7 +22,7 @@ const SITE = {
   subtitle: 'Documentazione tecnica del template',
   // Versione del template descritta da queste pagine: coincide con l'ultimo tag di
   // app-boilerplate (vedi il suo CHANGELOG.md). Compare nel piè di pagina.
-  templateVersion: '8.0.0',
+  templateVersion: '8.1.0',
   sections: [
     {
       title: 'Progetto',
@@ -197,6 +197,11 @@ const SITE = {
     {
       title: 'Operatività',
       pages: [
+        {
+          file: 'deploy/server.md',
+          title: 'Deploy sul tuo server',
+          summary: 'A ogni tag v* le immagini su GHCR e un runner sul server che le avvia dietro un tunnel di Cloudflare: il giro, gli attori, backup e ritorno indietro.',
+        },
         {
           file: 'deploy/render.md',
           title: 'Deploy su Render',
