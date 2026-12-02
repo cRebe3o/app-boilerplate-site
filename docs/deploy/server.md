@@ -71,6 +71,9 @@ stanno nel progetto generato, in `deploy/README.md`, già con i nomi del progett
 3. **Il runner sul server** riceve il job di deploy e lancia `deploy/deploy.sh <tag>`:
    - backup del database (non al primo rilascio, quando il database non esiste ancora);
    - immagini del tag, scaricate solo se sul server mancano;
+   - con Grafana, le due chiavi dei token copiate da `secrets/` in due volumi di Docker, uno per
+     `api` e uno per `grafana` (dalla 9.1.0): se una chiave manca o l'utente del runner non la
+     può leggere, il rilascio si ferma prima di avviare qualcosa;
    - avvio con `docker compose up -d --wait`, che aspetta gli healthcheck: il backend è sano solo
      dopo migration e seed;
    - pulizia delle immagini vecchie, tenendo gli ultimi tre tag per poter tornare indietro.
@@ -119,7 +122,9 @@ Tutto è in `deploy/README.md` del progetto, con i comandi da incollare. In brev
 4. **La route del tunnel** dalla dashboard di Cloudflare: *Published application* da
    `app.esempio.it` a `http://localhost:<porta>`.
 5. **Con Grafana**, la coppia di chiavi dei token in `/srv/<nome>/secrets/`, con permessi precisi
-   (la privata leggibile dal backend, la pubblica da Grafana).
+   (la privata `640` con il gruppo del backend, la pubblica `644`), leggibili dall'utente
+   `deploy`. I container non le montano da lì: a ogni rilascio `deploy.sh` le copia nei volumi.
+   Chiavi cambiate: si rilancia il tag in uso, poi `docker compose restart api grafana`.
 
 Più app sullo stesso server convivono: ognuna ha la sua cartella, la sua porta web, la sua porta
 del database e la sua sottorete.
@@ -213,7 +218,11 @@ BitLocker**: i backup contengono tutti i dati dell'app.
 Un server che a volte parte con Windows 11 riceve i rilasci anche lì (dalla 9.0.0, sezione
 "Server Windows e dual boot" del README del progetto): Docker Desktop con il motore WSL 2 e
 l'integrazione con la Ubuntu di WSL, e app, runner e tunnel dentro WSL. Le due installazioni,
-Linux e Windows, hanno dati e segreti separati. Il README spiega anche l'orologio
+Linux e Windows, hanno dati e segreti separati. Su Windows i container non montano file dalla
+Ubuntu di WSL (le chiavi di Grafana stanno nei volumi dalla 9.1.0), così ripartono anche quando
+Docker Desktop si avvia prima della Ubuntu; i backup vanno in `/mnt/d/windows/<deploy_name>`, una
+cartella per installazione, e `wsl --shutdown` ferma tutti i container, database compreso. Il
+README spiega anche l'orologio
 (`RealTimeIsUniversal`), il runner che GitHub cancella se l'ora è sbagliata e l'avvio rapido da
 spegnere. Un rilascio uscito mentre il server era acceso con l'altro sistema si rimette con
 **Run workflow**.

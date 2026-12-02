@@ -187,6 +187,9 @@ l'utente con cui ci entri in SSH, <code>app.esempio.it</code> l'indirizzo pubbli
 <ul>
 <li>backup del database (non al primo rilascio, quando il database non esiste ancora);</li>
 <li>immagini del tag, scaricate solo se sul server mancano;</li>
+<li>con Grafana, le due chiavi dei token copiate da <code>secrets/</code> in due volumi di Docker, uno per
+<code>api</code> e uno per <code>grafana</code> (dalla 9.1.0): se una chiave manca o l'utente del runner non la
+può leggere, il rilascio si ferma prima di avviare qualcosa;</li>
 <li>avvio con <code>docker compose up -d --wait</code>, che aspetta gli healthcheck: il backend è sano solo
 dopo migration e seed;</li>
 <li>pulizia delle immagini vecchie, tenendo gli ultimi tre tag per poter tornare indietro.</li>
@@ -291,7 +294,9 @@ servizio con l'utente <code>deploy</code>.</li>
 <li><strong>La route del tunnel</strong> dalla dashboard di Cloudflare: <em>Published application</em> da
 <code>app.esempio.it</code> a <code>http://localhost:&lt;porta&gt;</code>.</li>
 <li><strong>Con Grafana</strong>, la coppia di chiavi dei token in <code>/srv/&lt;nome&gt;/secrets/</code>, con permessi precisi
-(la privata leggibile dal backend, la pubblica da Grafana).</li>
+(la privata <code>640</code> con il gruppo del backend, la pubblica <code>644</code>), leggibili dall'utente
+<code>deploy</code>. I container non le montano da lì: a ogni rilascio <code>deploy.sh</code> le copia nei volumi.
+Chiavi cambiate: si rilancia il tag in uso, poi <code>docker compose restart api grafana</code>.</li>
 </ol>
 <p>Più app sullo stesso server convivono: ognuna ha la sua cartella, la sua porta web, la sua porta
 del database e la sua sottorete.</p>
@@ -369,7 +374,11 @@ BitLocker</strong>: i backup contengono tutti i dati dell'app.</p>
 <p>Un server che a volte parte con Windows 11 riceve i rilasci anche lì (dalla 9.0.0, sezione
 &quot;Server Windows e dual boot&quot; del README del progetto): Docker Desktop con il motore WSL 2 e
 l'integrazione con la Ubuntu di WSL, e app, runner e tunnel dentro WSL. Le due installazioni,
-Linux e Windows, hanno dati e segreti separati. Il README spiega anche l'orologio
+Linux e Windows, hanno dati e segreti separati. Su Windows i container non montano file dalla
+Ubuntu di WSL (le chiavi di Grafana stanno nei volumi dalla 9.1.0), così ripartono anche quando
+Docker Desktop si avvia prima della Ubuntu; i backup vanno in <code>/mnt/d/windows/&lt;deploy_name&gt;</code>, una
+cartella per installazione, e <code>wsl --shutdown</code> ferma tutti i container, database compreso. Il
+README spiega anche l'orologio
 (<code>RealTimeIsUniversal</code>), il runner che GitHub cancella se l'ora è sbagliata e l'avvio rapido da
 spegnere. Un rilascio uscito mentre il server era acceso con l'altro sistema si rimette con
 <strong>Run workflow</strong>.</p>
@@ -411,7 +420,7 @@ Lo spazio delle immagini su GHCR oggi è gratuito.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.0.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.1.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>
