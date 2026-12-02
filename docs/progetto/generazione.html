@@ -572,6 +572,43 @@ scritto codice nel progetto però può trovare due rossi dopo l'update:</p>
 </tbody>
 </table>
 </div>
+<p><strong>9.0.0 — <code>/review</code> diventa <code>/revisione</code>, deploy rilanciabile e backup su un disco a parte.</strong>
+Dopo l'update:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Chi</th>
+<th>Che cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tutti</td>
+<td>Scrive <code>/revisione</code> al posto di <code>/review</code> (in Claude Code <code>/review</code> è un alias di <code>/code-review</code>). Copier toglie <code>.claude/skills/review/</code> e porta <code>.claude/skills/revisione/</code>: se il progetto aveva modificato <code>review/SKILL.md</code>, le modifiche vanno riportate a mano nel file nuovo, e un rimando a <code>/review</code> aggiunto nel progetto va corretto (<code>git grep &quot;/review&quot;</code>)</td>
+</tr>
+<tr>
+<td>Chi ha <code>include_deploy</code></td>
+<td>Niente di obbligatorio: i backup nuovi hanno il nome nuovo, e la rotazione toglie anche quelli vecchi nella stessa cartella. Per il disco a parte e il cron, &quot;Backup automatici&quot; in <code>deploy/README.md</code>; con <code>BACKUP_DIR</code>, <code>copia-backup.ps1</code> vuole <code>-RemoteDir</code></td>
+</tr>
+<tr>
+<td>Chi ha <code>include_deploy</code> e vuole rilanciare un tag</td>
+<td><strong>Run workflow</strong> rimette solo i tag costruiti dopo l'update: quelli di prima non hanno la label <code>revision</code> e il job si ferma. Si rimettono a mano con <code>deploy.sh</code></td>
+</tr>
+<tr>
+<td>Chi ha <code>include_deploy</code> e torna a un tag di prima dell'update</td>
+<td>Lancia <code>deploy.sh</code> dal checkout dell'ultimo rilascio, come dice il README: da un checkout del tag vecchio torna il <code>backup.sh</code> della 8.1.0, che ignora <code>BACKUP_DIR</code> nel <code>.env</code> (i backup del cron tornerebbero in <code>backups/</code>). Se capita, <code>BACKUP_DIR=…</code> nella riga del cron</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Da questa versione ogni voce del <code>CHANGELOG.md</code> del template finisce con <strong>Come tornare
+indietro</strong>: un update si annulla con <code>git revert</code> del suo commit (Copier non torna a una versione
+più vecchia), più ciò che il revert non annulla da solo. <code>/aggiorna-dal-template</code> lo ricorda, e
+prima del merge rilegge l'update con <code>/code-review high</code> e <code>/security-review</code>. Che cosa cambia, nel
+dettaglio: <a href="../deploy/server.html#i-backup">Deploy sul tuo server</a> per i backup e Run workflow,
+<a href="../claude/ciclo-di-una-modifica.html#5-revisionare">Il ciclo di una modifica</a> per <code>/revisione</code>,
+<code>/code-review</code> e <code>REVIEW.md</code>.</p>
 <h2 id="problemi-tipici-in-locale">Problemi tipici in locale</h2>
 <p>I problemi di autenticazione hanno la loro tabella in
 <a href="../autenticazione/autenticazione.html#diagnostica">Autenticazione</a>; questi sono quelli della
@@ -630,7 +667,7 @@ macchina di sviluppo.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.0.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

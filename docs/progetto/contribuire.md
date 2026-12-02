@@ -160,11 +160,11 @@ della radice, che non entrano nei progetti generati. I job sono **nove**:
 
 | Job | Che cosa fa |
 |---|---|
-| `migration rilasciate` | Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare |
+| `migration rilasciate` | Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare. In più `controlla-delimitatori.mjs`, in un secondo e senza Copier: un `[[` di bash o un `{#` nei file del template romperebbero `copier copy` |
 | `pnpm verify (SqlServer)` · `(PostgreSQL)` | Genera il progetto con quel provider e lancia `pnpm verify` |
 | `pnpm verify (SqlServer, lavori)` · `(PostgreSQL, lavori)` | Lo stesso, con `include_jobs` |
 | `pnpm verify (PostgreSQL, lavori, Grafana)` · `(SqlServer, Grafana)` | Lo stesso, con `include_grafana`: due combinazioni e non il doppio, così ogni provider e ogni risposta sui lavori passa almeno una volta con Grafana |
-| `deploy (SqlServer)` · `(PostgreSQL, lavori, Grafana)` | Genera il progetto con `include_deploy`, costruisce le immagini e lancia `deploy/deploy.sh` due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner |
+| `deploy (SqlServer)` · `(PostgreSQL, lavori, Grafana)` | Genera il progetto con `include_deploy`, costruisce le immagini e lancia `deploy/deploy.sh` due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner. Prima, `prova-backup.sh` prova `backup.sh` con un `docker` finto (cartella dei backup, nomi, rotazione, backup insieme, `.env`), e `controlla-deploy-workflow.mjs` prova `deploy.yml`: il commit controllato da `check`, la label `revision` nelle immagini e il passo che la confronta |
 
 I job usano Node 26, .NET 10, pnpm alla versione di `packageManager` nel `package.json` del
 template (con `pnpm/action-setup`: Node 26 non contiene più Corepack) e Copier alla versione
@@ -201,6 +201,12 @@ Vale anche per le pull request di Renovate: la correzione va nel branch della pu
   vulnerabilità o un bug grave.
 - Il rilascio lo avvia chi mantiene il template, con `/rilascio-template [versione]`. Claude dice
   quando il lotto è pronto o quando c'è un caso urgente, ma non lo avvia da solo.
+- Prima di ogni push su `main` Claude lancia `/security-review`, che guarda solo i commit non
+  ancora su `origin/main`. Il lotto intero lo rilegge `/code-review high` dentro
+  `/rilascio-template`: su un problema importante o una vulnerabilità si ferma, e il tag resta
+  locale.
+- Ogni voce del CHANGELOG finisce con **Come tornare indietro**: il `git revert` del commit
+  dell'update, più ciò che il revert non annulla da solo.
 
 La skill verifica, fa la prova nel browser, sceglie il numero, sposta la voce del CHANGELOG sotto la
 versione con la data, poi crea commit e tag. Prima di pubblicare chiede **una sola conferma**, che

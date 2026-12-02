@@ -152,6 +152,19 @@ hanno il tag nuovo. Dopo il primo rilascio:
 Il primo rilascio non fa backup: il database non c'è ancora. Chi ha l'app aperta nel browser vede
 la versione nuova dopo aver ricaricato la pagina.
 
+**Rilanciare un tag a mano** (dalla 9.0.0): **Actions → deploy → Run workflow**, con un tag già
+rilasciato. Valgono le stesse protezioni del tag spinto (solo il proprietario, anche come chi
+lancia l'esecuzione; tag esistente con commit su `main`); `build` si salta e parte solo `deploy`.
+Serve a rimettere in pari un server rimasto spento durante un rilascio.
+
+**Le immagini vengono dal commit del tag.** Il build mette in ogni immagine la label
+`org.opencontainers.image.revision` con il commit da cui viene. Prima di `deploy.sh`, il job
+`deploy` chiede a Compose le immagini dell'app (tutte tranne quella del database), le scarica da
+GHCR e si ferma se una ha la label di un altro commit, o non ce l'ha. Così non parte un'immagine
+di un build finito a metà o di un tag rispostato, né una rimasta sul server con lo stesso nome.
+Protegge dagli sbagli, non da chi può scrivere su GHCR, che può scrivere anche la label. Un tag
+costruito prima della 9.0.0 non ha la label: si rimette solo a mano, con `deploy.sh`.
+
 ## Quando un rilascio va storto
 
 Se il job è rosso il sito è ancora alla versione di prima, e di solito basta correggere e
@@ -162,7 +175,11 @@ torna indietro:
    ripristina il backup fatto subito prima di quel rilascio; il suo nome è nel log del job, alla
    riga `Backup:`. I dati scritti dopo si perdono.
 2. **Il tag precedente**, lanciando `deploy.sh <tag>` dal server come utente `deploy`. Le immagini
-   degli ultimi tre tag sono già sul server, quindi non serve il login a GHCR.
+   degli ultimi tre tag sono già sul server, quindi non serve il login a GHCR. `deploy.sh` mette
+   sul server il `backup.sh` della cartella da cui lo lanci: dal checkout dell'ultimo rilascio,
+   come dice il README, resta quello attuale. Da un checkout di un tag di prima della 9.0.0 torna
+   il `backup.sh` di allora, che ignora `BACKUP_DIR` nel `.env`: con il disco a parte e il cron, i
+   backup tornerebbero in `backups/` senza avvisi.
 
 È stato provato su un progetto di prova con SQL Server: un gruppo creato con la versione
 `v1.1.0-prova.2` sparisce dopo il ritorno a `v1.1.0-prova.1` con il ripristino del backup, e la
@@ -171,13 +188,35 @@ sessione nel browser resta valida.
 ## I backup
 
 `deploy.sh` fa un backup a ogni rilascio, e `backup.sh` si lancia anche a mano: `pg_dump` per
-PostgreSQL, `BACKUP DATABASE` compresso per SQL Server. Sul server restano gli ultimi 14.
+PostgreSQL, `BACKUP DATABASE` compresso per SQL Server. Il nome dice l'app, il tag in uso e
+quando: `<app>_<tag>_<AAAA-MM-GG>_<HHMMSS>.dump` (o `.bak.gz`), in ora locale. Restano gli ultimi
+14 (`BACKUP_KEEP`, un intero maggiore di 0), e la rotazione tocca solo i backup di questa app.
+
+**Su un disco a parte e ogni notte** (dalla 9.0.0). `BACKUP_DIR` nel `.env` porta i backup su un
+altro disco; se la cartella non c'è o non è scrivibile, `backup.sh` si ferma con un errore invece
+di salvare sul disco di sistema (un disco non montato non diventa una cartella vuota). Il README
+del progetto, alla sezione "Backup automatici", spiega il cron delle 3:00 come utente `deploy` in
+`/etc/cron.d`, il disco montato con `fstab` per UUID e `nofail`, e come controllare che i backup
+arrivino (`backup.log`). Ogni backup scrive in un file temporaneo suo, quindi il cron e un
+rilascio partiti insieme finiscono tutti e due. Una cartella dei backup per installazione: due
+installazioni dello stesso progetto nella stessa cartella si toglierebbero i backup a vicenda.
 
 Un backup che sta solo sul server si perde con il server. `deploy/copia-backup.ps1` li copia su un
-PC Windows con `scp` e una chiave SSH, anche ogni giorno dall'Utilità di pianificazione. È il PC a
+PC Windows con `scp` e una chiave SSH, anche ogni giorno dall'Utilità di pianificazione (con
+`BACKUP_DIR`, gli si indica la cartella con `-RemoteDir`). È il PC a
 prenderli: sul server non c'è nessuna credenziale verso la copia, quindi chi compromette il server
 non può cancellare anche quella. **La cartella sul PC deve stare su un disco cifrato con
 BitLocker**: i backup contengono tutti i dati dell'app.
+
+## Server Windows e dual boot
+
+Un server che a volte parte con Windows 11 riceve i rilasci anche lì (dalla 9.0.0, sezione
+"Server Windows e dual boot" del README del progetto): Docker Desktop con il motore WSL 2 e
+l'integrazione con la Ubuntu di WSL, e app, runner e tunnel dentro WSL. Le due installazioni,
+Linux e Windows, hanno dati e segreti separati. Il README spiega anche l'orologio
+(`RealTimeIsUniversal`), il runner che GitHub cancella se l'ora è sbagliata e l'avvio rapido da
+spegnere. Un rilascio uscito mentre il server era acceso con l'altro sistema si rimette con
+**Run workflow**.
 
 ## Il database dal PC
 

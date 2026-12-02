@@ -82,7 +82,7 @@ ricorda. Il progetto collega quindi tre server MCP remoti, in `.mcp.json` alla r
 La regola è nel `CLAUDE.md` della radice, con i dettagli in quelli di backend e frontend: prima di
 usare un'API si legge la versione installata (`package.json` e `pnpm-lock.yaml`, o il `.csproj`) e
 si consulta la documentazione di quella versione; se i server non rispondono, il web o i tipi del
-pacchetto installato. `/review` ha un controllo per le API deprecate o inventate.
+pacchetto installato. `/revisione` ha un controllo per le API deprecate o inventate.
 
 **Approvazione.** Claude Code chiede di approvare i server di un `.mcp.json` di progetto prima di
 usarli. Nei progetti generati sono già approvati da `.claude/settings.json`:

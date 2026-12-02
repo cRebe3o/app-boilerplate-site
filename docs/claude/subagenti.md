@@ -6,7 +6,7 @@ cosa restituiscono, come sono definiti e che cosa succede alle loro segnalazioni
 
 > **Stato.** Explore e Plan sono integrati in Claude Code. I due reviewer
 > (`architecture-security-reviewer` ed `ef-sql-reviewer`) sono in `.claude/agents/` di ogni
-> progetto generato; `/review` li chiama quando la modifica tocca ciò che sanno giudicare.
+> progetto generato; `/revisione` li chiama quando la modifica tocca ciò che sanno giudicare.
 
 ## Che cos'è un subagente
 

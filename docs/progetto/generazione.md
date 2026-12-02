@@ -257,6 +257,24 @@ scritto codice nel progetto però può trovare due rossi dopo l'update:
 | Un test di `CommandValidationTests` fallisce con il nome di un comando | Il test vuole un validator per ogni comando con dati oltre all'id, anche per i comandi del progetto: si aggiunge il validator (skill `backend-slice`) |
 | La build fallisce su CA2016 in un pipeline behavior | Con MediatR 12.5 `next` accetta un `CancellationToken`, e CA2016 è un errore di build: `await next()` diventa `await next(cancellationToken)`, come nei behavior del template |
 
+**9.0.0 — `/review` diventa `/revisione`, deploy rilanciabile e backup su un disco a parte.**
+Dopo l'update:
+
+| Chi | Che cosa fa |
+|---|---|
+| Tutti | Scrive `/revisione` al posto di `/review` (in Claude Code `/review` è un alias di `/code-review`). Copier toglie `.claude/skills/review/` e porta `.claude/skills/revisione/`: se il progetto aveva modificato `review/SKILL.md`, le modifiche vanno riportate a mano nel file nuovo, e un rimando a `/review` aggiunto nel progetto va corretto (`git grep "/review"`) |
+| Chi ha `include_deploy` | Niente di obbligatorio: i backup nuovi hanno il nome nuovo, e la rotazione toglie anche quelli vecchi nella stessa cartella. Per il disco a parte e il cron, "Backup automatici" in `deploy/README.md`; con `BACKUP_DIR`, `copia-backup.ps1` vuole `-RemoteDir` |
+| Chi ha `include_deploy` e vuole rilanciare un tag | **Run workflow** rimette solo i tag costruiti dopo l'update: quelli di prima non hanno la label `revision` e il job si ferma. Si rimettono a mano con `deploy.sh` |
+| Chi ha `include_deploy` e torna a un tag di prima dell'update | Lancia `deploy.sh` dal checkout dell'ultimo rilascio, come dice il README: da un checkout del tag vecchio torna il `backup.sh` della 8.1.0, che ignora `BACKUP_DIR` nel `.env` (i backup del cron tornerebbero in `backups/`). Se capita, `BACKUP_DIR=…` nella riga del cron |
+
+Da questa versione ogni voce del `CHANGELOG.md` del template finisce con **Come tornare
+indietro**: un update si annulla con `git revert` del suo commit (Copier non torna a una versione
+più vecchia), più ciò che il revert non annulla da solo. `/aggiorna-dal-template` lo ricorda, e
+prima del merge rilegge l'update con `/code-review high` e `/security-review`. Che cosa cambia, nel
+dettaglio: [Deploy sul tuo server](../deploy/server.md#i-backup) per i backup e Run workflow,
+[Il ciclo di una modifica](../claude/ciclo-di-una-modifica.md#5-revisionare) per `/revisione`,
+`/code-review` e `REVIEW.md`.
+
 ## Problemi tipici in locale
 
 I problemi di autenticazione hanno la loro tabella in

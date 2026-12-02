@@ -110,12 +110,17 @@ dichiarare finito.
 
 La review ha due forme.
 
-**`/review`** è la review generale: parte dal diff del branch rispetto a `main` e lo confronta con
+**`/revisione`** è la review generale: parte dal diff del branch rispetto a `main` e lo confronta con
 le convenzioni del progetto, backend e frontend. Si usa a fine lavoro su qualsiasi modifica non
-banale.
+banale. Fino alla 8.1 si chiamava `/review`: in Claude Code `/review` è un alias di
+`/code-review`, e con lo stesso nome non era chiaro quale dei due partisse.
+
+**I bug** li cerca `/code-review high`, la revisione di Claude Code (mai `ultra`, che gira nel
+cloud ed è a pagamento). Che cosa guardare per primo in ogni parte (backend, frontend, sicurezza,
+deploy) lo dice `REVIEW.md`, nella root del progetto: lo legge la Code Review di Claude su GitHub.
 
 **I reviewer** sono la review specialistica, e si chiamano quando la modifica tocca ciò che sanno
-giudicare. `/review` li chiama da solo quando servono:
+giudicare. `/revisione` li chiama da solo quando servono:
 
 | La modifica tocca… | Reviewer |
 |---|---|
@@ -123,7 +128,7 @@ giudicare. `/review` li chiama da solo quando servono:
 | Una regola di business di cui non è ovvio il posto | `architecture-security-reviewer` |
 | Entità, configuration, migration | `ef-sql-reviewer` |
 | Query di lettura nuove o con filtri, ordinamenti, paginazione | `ef-sql-reviewer` |
-| Solo frontend, testi, stili | nessuno: bastano `/review` e i controlli |
+| Solo frontend, testi, stili | nessuno: bastano `/revisione` e i controlli |
 
 Quando la modifica tocca entrambe le aree, i due reviewer lavorano **in parallelo**: leggono soltanto,
 quindi non si intralciano.
@@ -167,7 +172,7 @@ l'operazione chiesta.
 3. **Implementare** — `/new-feature Supplier`, che combina `db-entity`, `backend-slice`,
    `permissions`, `vue-feature`, `vuetify-dialog-form`.
 4. **Verificare** — tutti i controlli, più i test dell'aggregato e degli handler.
-5. **Revisionare** — `/review`, poi i due reviewer in parallelo: c'è un'entità nuova con indice
+5. **Revisionare** — `/revisione`, poi i due reviewer in parallelo: c'è un'entità nuova con indice
    univoco (ef-sql) e ci sono endpoint e permessi nuovi (architecture-security).
 6. **Chiudere** — messaggio proposto: `feat: anagrafica fornitori`.
 
@@ -197,7 +202,7 @@ l'operazione chiesta.
    store, e lo segnala invece di correggerlo in silenzio.
 4. **Verificare** — più un test dello store che dimostra che l'errore viene rilanciato: è il test che
    avrebbe intercettato il bug.
-5. **Revisionare** — `/review` sul diff; nessun reviewer specialistico.
+5. **Revisionare** — `/revisione` sul diff; nessun reviewer specialistico.
 6. **Chiudere** — messaggio proposto: `fix: il dialog fornitori resta aperto se il salvataggio fallisce`.
 
 ## Quando il ciclo si accorcia
@@ -205,7 +210,7 @@ l'operazione chiesta.
 | Modifica | Passi |
 |---|---|
 | Un testo, una traduzione, uno stile | Capire → Implementare → Verificare → Chiudere |
-| Un fix confinato e con causa chiara | Capire → Implementare → Verificare (con il test che lo dimostra) → `/review` → Chiudere |
+| Un fix confinato e con causa chiara | Capire → Implementare → Verificare (con il test che lo dimostra) → `/revisione` → Chiudere |
 | Un campo in più | Capire → `/add-field` → Verificare → `ef-sql-reviewer` se la tabella ha già dati → Chiudere |
 | Tutto il resto | Il ciclo completo |
 

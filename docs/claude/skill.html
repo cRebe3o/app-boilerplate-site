@@ -264,12 +264,12 @@ genera migration).</p>
 <td>L'operazione inversa: chiede conferma prima della migration che cancella i dati</td>
 </tr>
 <tr>
-<td><code>/review</code></td>
+<td><code>/revisione</code></td>
 <td>Rilegge le modifiche del branch rispetto a <code>main</code> (o i percorsi indicati) contro le convenzioni del progetto, comprese le forme singolare e plurale dei numeri nei testi, i codici di errore, le conferme che nominano l'elemento, le regex nuove su input dell'utente (ancorate, senza quantificatori che si contendono i caratteri, su un campo con lunghezza massima) e gli errori tipici di .NET che non trovano né il compilatore né i test (<code>async void</code>, <code>.Result</code> e <code>.Wait()</code>, <code>new HttpClient()</code>, <code>DbContext</code> in un singleton o in parallelo, scope mancanti, lavoro &quot;fire-and-forget&quot; in una richiesta, <code>catch</code> che inghiotte), senza modificare file</td>
 </tr>
 <tr>
 <td><code>/fix &lt;descrizione&gt;</code></td>
-<td>Trova la causa di un bug, la dimostra con un test, la corregge e verifica; segnala lo stesso errore se lo trova altrove</td>
+<td>Trova la causa di un bug, la dimostra con un test (sempre, e lo vede rosso prima di correggere), la corregge e verifica; segnala lo stesso errore se lo trova altrove</td>
 </tr>
 <tr>
 <td><code>/aggiorna-dal-template [versione]</code></td>
@@ -315,7 +315,7 @@ migliorare il template: portate in <code>app-boilerplate</code>, arrivano a tutt
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.0.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

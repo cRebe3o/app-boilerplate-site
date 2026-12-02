@@ -45,7 +45,7 @@ Claude può presentarti le alternative con le conseguenze, ma la scelta resta tu
 | Creare un'entità nuova con tutto il CRUD | `/new-feature <Entità>` |
 | Aggiungere o togliere un campo ovunque | `/add-field`, `/remove-field` |
 | Correggere un bug descritto a parole | `/fix` |
-| Rivedere ciò che hai o che ha scritto Claude | `/review` |
+| Rivedere ciò che hai o che ha scritto Claude | `/revisione` per le convenzioni, `/code-review high` per i bug |
 | Tutto il resto | Una richiesta in linguaggio naturale: le skill giuste si attivano da sole |
 
 I comandi sono descritti in [Le skill e i comandi](skill.md#i-comandi).

@@ -309,7 +309,7 @@ della radice, che non entrano nei progetti generati. I job sono <strong>nove</st
 <tbody>
 <tr>
 <td><code>migration rilasciate</code></td>
-<td>Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare</td>
+<td>Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare. In più <code>controlla-delimitatori.mjs</code>, in un secondo e senza Copier: un <code>[[</code> di bash o un <code>{#</code> nei file del template romperebbero <code>copier copy</code></td>
 </tr>
 <tr>
 <td><code>pnpm verify (SqlServer)</code> · <code>(PostgreSQL)</code></td>
@@ -325,7 +325,7 @@ della radice, che non entrano nei progetti generati. I job sono <strong>nove</st
 </tr>
 <tr>
 <td><code>deploy (SqlServer)</code> · <code>(PostgreSQL, lavori, Grafana)</code></td>
-<td>Genera il progetto con <code>include_deploy</code>, costruisce le immagini e lancia <code>deploy/deploy.sh</code> due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner</td>
+<td>Genera il progetto con <code>include_deploy</code>, costruisce le immagini e lancia <code>deploy/deploy.sh</code> due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner. Prima, <code>prova-backup.sh</code> prova <code>backup.sh</code> con un <code>docker</code> finto (cartella dei backup, nomi, rotazione, backup insieme, <code>.env</code>), e <code>controlla-deploy-workflow.mjs</code> prova <code>deploy.yml</code>: il commit controllato da <code>check</code>, la label <code>revision</code> nelle immagini e il passo che la confronta</td>
 </tr>
 </tbody>
 </table>
@@ -360,6 +360,12 @@ progetto: che cosa cambia e che cosa deve fare.</li>
 vulnerabilità o un bug grave.</li>
 <li>Il rilascio lo avvia chi mantiene il template, con <code>/rilascio-template [versione]</code>. Claude dice
 quando il lotto è pronto o quando c'è un caso urgente, ma non lo avvia da solo.</li>
+<li>Prima di ogni push su <code>main</code> Claude lancia <code>/security-review</code>, che guarda solo i commit non
+ancora su <code>origin/main</code>. Il lotto intero lo rilegge <code>/code-review high</code> dentro
+<code>/rilascio-template</code>: su un problema importante o una vulnerabilità si ferma, e il tag resta
+locale.</li>
+<li>Ogni voce del CHANGELOG finisce con <strong>Come tornare indietro</strong>: il <code>git revert</code> del commit
+dell'update, più ciò che il revert non annulla da solo.</li>
 </ul>
 <p>La skill verifica, fa la prova nel browser, sceglie il numero, sposta la voce del CHANGELOG sotto la
 versione con la data, poi crea commit e tag. Prima di pubblicare chiede <strong>una sola conferma</strong>, che
@@ -546,7 +552,7 @@ costa un minuto e trova le pagine rimaste indietro.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.0.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

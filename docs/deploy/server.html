@@ -111,6 +111,7 @@
           <li class="lvl-2"><a href="#rilasciare-e-controllare">Rilasciare e controllare</a></li>
           <li class="lvl-2"><a href="#quando-un-rilascio-va-storto">Quando un rilascio va storto</a></li>
           <li class="lvl-2"><a href="#i-backup">I backup</a></li>
+          <li class="lvl-2"><a href="#server-windows-e-dual-boot">Server Windows e dual boot</a></li>
           <li class="lvl-2"><a href="#il-database-dal-pc">Il database dal PC</a></li>
           <li class="lvl-2"><a href="#i-limiti-del-piano-github-free">I limiti del piano GitHub Free</a></li>
           <li class="lvl-2"><a href="#vedi-anche">Vedi anche</a></li>
@@ -316,6 +317,17 @@ tunnel, e va controllata l'intestazione <code>CF-Connecting-IP</code>.</li>
 </ul>
 <p>Il primo rilascio non fa backup: il database non c'è ancora. Chi ha l'app aperta nel browser vede
 la versione nuova dopo aver ricaricato la pagina.</p>
+<p><strong>Rilanciare un tag a mano</strong> (dalla 9.0.0): <strong>Actions → deploy → Run workflow</strong>, con un tag già
+rilasciato. Valgono le stesse protezioni del tag spinto (solo il proprietario, anche come chi
+lancia l'esecuzione; tag esistente con commit su <code>main</code>); <code>build</code> si salta e parte solo <code>deploy</code>.
+Serve a rimettere in pari un server rimasto spento durante un rilascio.</p>
+<p><strong>Le immagini vengono dal commit del tag.</strong> Il build mette in ogni immagine la label
+<code>org.opencontainers.image.revision</code> con il commit da cui viene. Prima di <code>deploy.sh</code>, il job
+<code>deploy</code> chiede a Compose le immagini dell'app (tutte tranne quella del database), le scarica da
+GHCR e si ferma se una ha la label di un altro commit, o non ce l'ha. Così non parte un'immagine
+di un build finito a metà o di un tag rispostato, né una rimasta sul server con lo stesso nome.
+Protegge dagli sbagli, non da chi può scrivere su GHCR, che può scrivere anche la label. Un tag
+costruito prima della 9.0.0 non ha la label: si rimette solo a mano, con <code>deploy.sh</code>.</p>
 <h2 id="quando-un-rilascio-va-storto">Quando un rilascio va storto</h2>
 <p>Se il job è rosso il sito è ancora alla versione di prima, e di solito basta correggere e
 rilasciare un tag nuovo. Se invece il rilascio è partito ma la versione nuova ha un problema, si
@@ -325,19 +337,42 @@ torna indietro:</p>
 ripristina il backup fatto subito prima di quel rilascio; il suo nome è nel log del job, alla
 riga <code>Backup:</code>. I dati scritti dopo si perdono.</li>
 <li><strong>Il tag precedente</strong>, lanciando <code>deploy.sh &lt;tag&gt;</code> dal server come utente <code>deploy</code>. Le immagini
-degli ultimi tre tag sono già sul server, quindi non serve il login a GHCR.</li>
+degli ultimi tre tag sono già sul server, quindi non serve il login a GHCR. <code>deploy.sh</code> mette
+sul server il <code>backup.sh</code> della cartella da cui lo lanci: dal checkout dell'ultimo rilascio,
+come dice il README, resta quello attuale. Da un checkout di un tag di prima della 9.0.0 torna
+il <code>backup.sh</code> di allora, che ignora <code>BACKUP_DIR</code> nel <code>.env</code>: con il disco a parte e il cron, i
+backup tornerebbero in <code>backups/</code> senza avvisi.</li>
 </ol>
 <p>È stato provato su un progetto di prova con SQL Server: un gruppo creato con la versione
 <code>v1.1.0-prova.2</code> sparisce dopo il ritorno a <code>v1.1.0-prova.1</code> con il ripristino del backup, e la
 sessione nel browser resta valida.</p>
 <h2 id="i-backup">I backup</h2>
 <p><code>deploy.sh</code> fa un backup a ogni rilascio, e <code>backup.sh</code> si lancia anche a mano: <code>pg_dump</code> per
-PostgreSQL, <code>BACKUP DATABASE</code> compresso per SQL Server. Sul server restano gli ultimi 14.</p>
+PostgreSQL, <code>BACKUP DATABASE</code> compresso per SQL Server. Il nome dice l'app, il tag in uso e
+quando: <code>&lt;app&gt;_&lt;tag&gt;_&lt;AAAA-MM-GG&gt;_&lt;HHMMSS&gt;.dump</code> (o <code>.bak.gz</code>), in ora locale. Restano gli ultimi
+14 (<code>BACKUP_KEEP</code>, un intero maggiore di 0), e la rotazione tocca solo i backup di questa app.</p>
+<p><strong>Su un disco a parte e ogni notte</strong> (dalla 9.0.0). <code>BACKUP_DIR</code> nel <code>.env</code> porta i backup su un
+altro disco; se la cartella non c'è o non è scrivibile, <code>backup.sh</code> si ferma con un errore invece
+di salvare sul disco di sistema (un disco non montato non diventa una cartella vuota). Il README
+del progetto, alla sezione &quot;Backup automatici&quot;, spiega il cron delle 3:00 come utente <code>deploy</code> in
+<code>/etc/cron.d</code>, il disco montato con <code>fstab</code> per UUID e <code>nofail</code>, e come controllare che i backup
+arrivino (<code>backup.log</code>). Ogni backup scrive in un file temporaneo suo, quindi il cron e un
+rilascio partiti insieme finiscono tutti e due. Una cartella dei backup per installazione: due
+installazioni dello stesso progetto nella stessa cartella si toglierebbero i backup a vicenda.</p>
 <p>Un backup che sta solo sul server si perde con il server. <code>deploy/copia-backup.ps1</code> li copia su un
-PC Windows con <code>scp</code> e una chiave SSH, anche ogni giorno dall'Utilità di pianificazione. È il PC a
+PC Windows con <code>scp</code> e una chiave SSH, anche ogni giorno dall'Utilità di pianificazione (con
+<code>BACKUP_DIR</code>, gli si indica la cartella con <code>-RemoteDir</code>). È il PC a
 prenderli: sul server non c'è nessuna credenziale verso la copia, quindi chi compromette il server
 non può cancellare anche quella. <strong>La cartella sul PC deve stare su un disco cifrato con
 BitLocker</strong>: i backup contengono tutti i dati dell'app.</p>
+<h2 id="server-windows-e-dual-boot">Server Windows e dual boot</h2>
+<p>Un server che a volte parte con Windows 11 riceve i rilasci anche lì (dalla 9.0.0, sezione
+&quot;Server Windows e dual boot&quot; del README del progetto): Docker Desktop con il motore WSL 2 e
+l'integrazione con la Ubuntu di WSL, e app, runner e tunnel dentro WSL. Le due installazioni,
+Linux e Windows, hanno dati e segreti separati. Il README spiega anche l'orologio
+(<code>RealTimeIsUniversal</code>), il runner che GitHub cancella se l'ora è sbagliata e l'avvio rapido da
+spegnere. Un rilascio uscito mentre il server era acceso con l'altro sistema si rimette con
+<strong>Run workflow</strong>.</p>
 <h2 id="il-database-dal-pc">Il database dal PC</h2>
 <p>Il database pubblica la sua porta solo su <code>127.0.0.1</code> del server: dalla rete non si vede. Dal PC
 ci si arriva con un tunnel SSH:</p>
@@ -376,7 +411,7 @@ Lo spazio delle immagini su GHCR oggi è gratuito.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.0.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

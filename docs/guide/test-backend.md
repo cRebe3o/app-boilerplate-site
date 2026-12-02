@@ -219,7 +219,7 @@ con "Unable to resolve service" se una dipendenza non è registrata.
 
 Una violazione si corregge. Un'eccezione vera si dichiara sul punto, con `#pragma warning disable`
 e il motivo, senza spegnere la regola. Gli altri errori tipici (`async void`, `.Result`,
-`new HttpClient()`, `DbContext` in parallelo…) sono nella checklist di `/review`.
+`new HttpClient()`, `DbContext` in parallelo…) sono nella checklist di `/revisione`.
 
 ## Scrivere i test di una feature nuova
 

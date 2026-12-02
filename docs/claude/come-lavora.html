@@ -271,7 +271,7 @@ proposta), e il lead decide che cosa farne. Come si chiamano, che cosa ricevono 
 <tr>
 <td><strong>ef-sql-reviewer</strong></td>
 <td>Query che diventano N+1 o caricano colonne inutili; indici mancanti sui filtri; mapping (lunghezze, delete behavior, conversioni); migration che non reggono su una tabella già piena; differenze fra SQL Server e PostgreSQL (<code>Contains</code> case-sensitive, tipi, default)</td>
-<td>Che le due migration esistano e siano allineate al modello — lo verificherà la CI <em>(in arrivo)</em>; fino ad allora è nella checklist di <code>/review</code></td>
+<td>Che le due migration esistano e siano allineate al modello — lo verificherà la CI <em>(in arrivo)</em>; fino ad allora è nella checklist di <code>/revisione</code></td>
 <td>presente</td>
 </tr>
 </tbody>
@@ -312,7 +312,7 @@ Architecture) sia su progetti con un'organizzazione diversa, come una vertical s
 <td>presente</td>
 </tr>
 <tr>
-<td>Comandi (<code>/new-feature</code>, <code>/new-slice</code>, <code>/add-field</code>, <code>/remove-field</code>, <code>/fix</code>, <code>/review</code>)</td>
+<td>Comandi (<code>/new-feature</code>, <code>/new-slice</code>, <code>/add-field</code>, <code>/remove-field</code>, <code>/fix</code>, <code>/revisione</code>)</td>
 <td><strong>Flussi completi</strong> che combinano più skill. Sono skill con <code>disable-model-invocation: true</code></td>
 <td>Solo quando li invochi tu</td>
 <td>presenti</td>
@@ -381,11 +381,11 @@ la scelta non va ridiscussa ogni volta.</p>
 </tr>
 <tr>
 <td><strong>Un subagente che confronta DTO .NET e tipi TypeScript</strong></td>
-<td>I tipi non si scrivono: si generano dallo schema OpenAPI. Il rischio vero è dimenticarsi di rigenerarli: lo intercetterà la CI <em>(in arrivo)</em> confrontando i tipi committati con quelli rigenerati; fino ad allora è una voce della checklist di <code>/review</code></td>
+<td>I tipi non si scrivono: si generano dallo schema OpenAPI. Il rischio vero è dimenticarsi di rigenerarli: lo intercetterà la CI <em>(in arrivo)</em> confrontando i tipi committati con quelli rigenerati; fino ad allora è una voce della checklist di <code>/revisione</code></td>
 </tr>
 <tr>
 <td><strong>Un reviewer dedicato ai componenti Vue/Vuetify</strong></td>
-<td>Le regole del frontend sono quasi tutte meccaniche (testi con <code>t()</code>, nessuna chiamata HTTP fuori dai service, dimensione dei componenti) e stanno meglio in ESLint. Il resto è una checklist di <code>/review</code></td>
+<td>Le regole del frontend sono quasi tutte meccaniche (testi con <code>t()</code>, nessuna chiamata HTTP fuori dai service, dimensione dei componenti) e stanno meglio in ESLint. Il resto è una checklist di <code>/revisione</code></td>
 </tr>
 <tr>
 <td><strong>Un reviewer con l'architettura scritta dentro</strong> (es. &quot;vertical slice&quot;)</td>
@@ -410,6 +410,11 @@ verdi — non quando &quot;dovrebbe funzionare&quot;. Se un controllo fallisce, 
 <li><strong>Una regola si scrive in un solo posto.</strong> Se la stessa convenzione compare nel <code>CLAUDE.md</code>, in una
 skill e in un comando, prima o poi uno dei tre resta indietro e Claude riceve istruzioni
 contraddittorie. Gli altri posti rimandano a quello.</li>
+<li><strong>Ogni bug trovato diventa un test che lo blocca.</strong> Prima il test che fallisce per quel bug, poi
+la correzione; il test resta, perché il bug non torni. <code>/fix</code> lo scrive sempre e lo vede rosso
+prima di correggere.</li>
+<li><strong>Al massimo tre giri di correzione sullo stesso problema.</strong> Se al terzo tentativo lo stesso
+errore resta, Claude si ferma, dice che cosa ha provato e propone un'altra strada.</li>
 <li><strong>Il codice generato non si modifica a mano</strong>: <code>api.generated.ts</code> si rigenera, una migration
 committata si corregge con una migration nuova.</li>
 <li><strong>I segreti non si toccano</strong>: <code>appsettings.local.json</code> e <code>.env*.local</code> non si leggono e non si
@@ -437,7 +442,7 @@ rispettare da soli</li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.0.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -273,11 +273,15 @@ modifica — un test già rotto, un servizio non avviato — Claude lo dice con 
 dichiarare finito.</p>
 <h2 id="5-revisionare">5. Revisionare</h2>
 <p>La review ha due forme.</p>
-<p><strong><code>/review</code></strong> è la review generale: parte dal diff del branch rispetto a <code>main</code> e lo confronta con
+<p><strong><code>/revisione</code></strong> è la review generale: parte dal diff del branch rispetto a <code>main</code> e lo confronta con
 le convenzioni del progetto, backend e frontend. Si usa a fine lavoro su qualsiasi modifica non
-banale.</p>
+banale. Fino alla 8.1 si chiamava <code>/review</code>: in Claude Code <code>/review</code> è un alias di
+<code>/code-review</code>, e con lo stesso nome non era chiaro quale dei due partisse.</p>
+<p><strong>I bug</strong> li cerca <code>/code-review high</code>, la revisione di Claude Code (mai <code>ultra</code>, che gira nel
+cloud ed è a pagamento). Che cosa guardare per primo in ogni parte (backend, frontend, sicurezza,
+deploy) lo dice <code>REVIEW.md</code>, nella root del progetto: lo legge la Code Review di Claude su GitHub.</p>
 <p><strong>I reviewer</strong> sono la review specialistica, e si chiamano quando la modifica tocca ciò che sanno
-giudicare. <code>/review</code> li chiama da solo quando servono:</p>
+giudicare. <code>/revisione</code> li chiama da solo quando servono:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -305,7 +309,7 @@ giudicare. <code>/review</code> li chiama da solo quando servono:</p>
 </tr>
 <tr>
 <td>Solo frontend, testi, stili</td>
-<td>nessuno: bastano <code>/review</code> e i controlli</td>
+<td>nessuno: bastano <code>/revisione</code> e i controlli</td>
 </tr>
 </tbody>
 </table>
@@ -348,7 +352,7 @@ le due migration, le slice CRUD, i permessi <code>suppliers.read/write/delete</c
 <li><strong>Implementare</strong> — <code>/new-feature Supplier</code>, che combina <code>db-entity</code>, <code>backend-slice</code>,
 <code>permissions</code>, <code>vue-feature</code>, <code>vuetify-dialog-form</code>.</li>
 <li><strong>Verificare</strong> — tutti i controlli, più i test dell'aggregato e degli handler.</li>
-<li><strong>Revisionare</strong> — <code>/review</code>, poi i due reviewer in parallelo: c'è un'entità nuova con indice
+<li><strong>Revisionare</strong> — <code>/revisione</code>, poi i due reviewer in parallelo: c'è un'entità nuova con indice
 univoco (ef-sql) e ci sono endpoint e permessi nuovi (architecture-security).</li>
 <li><strong>Chiudere</strong> — messaggio proposto: <code>feat: anagrafica fornitori</code>.</li>
 </ol>
@@ -380,7 +384,7 @@ scrittura usa <code>run</code> invece di <code>runOrThrow</code>, quindi l'error
 store, e lo segnala invece di correggerlo in silenzio.</li>
 <li><strong>Verificare</strong> — più un test dello store che dimostra che l'errore viene rilanciato: è il test che
 avrebbe intercettato il bug.</li>
-<li><strong>Revisionare</strong> — <code>/review</code> sul diff; nessun reviewer specialistico.</li>
+<li><strong>Revisionare</strong> — <code>/revisione</code> sul diff; nessun reviewer specialistico.</li>
 <li><strong>Chiudere</strong> — messaggio proposto: <code>fix: il dialog fornitori resta aperto se il salvataggio fallisce</code>.</li>
 </ol>
 <h2 id="quando-il-ciclo-si-accorcia">Quando il ciclo si accorcia</h2>
@@ -399,7 +403,7 @@ avrebbe intercettato il bug.</li>
 </tr>
 <tr>
 <td>Un fix confinato e con causa chiara</td>
-<td>Capire → Implementare → Verificare (con il test che lo dimostra) → <code>/review</code> → Chiudere</td>
+<td>Capire → Implementare → Verificare (con il test che lo dimostra) → <code>/revisione</code> → Chiudere</td>
 </tr>
 <tr>
 <td>Un campo in più</td>
@@ -429,7 +433,7 @@ esteso, utile per rivederne l'output</li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 8.1.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.0.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -3,7 +3,7 @@
 [Struttura del progetto](struttura.md) dice *dove* sta ogni cosa. Questa pagina dice *come* le
 parti collaborano quando si scrive una feature: il giro di una lista paginata, la gestione degli
 errori, i dialog, i permessi, la navigazione, i test. Sono le regole che le skill `vue-feature`,
-`detail-page` e `vuetify-dialog-form` applicano, e che `/review` verifica.
+`detail-page` e `vuetify-dialog-form` applicano, e che `/revisione` verifica.
 
 ## Il flusso di una feature
 
