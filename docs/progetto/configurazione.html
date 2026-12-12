@@ -572,7 +572,7 @@ file).</p>
 <tr>
 <td><code>VITE_AUTH_STRATEGY</code></td>
 <td><code>jwt</code> · <code>msal</code> · <code>windows</code></td>
-<td>Quale schermata di login mostrare. Il backend accetta sempre tutte e tre</td>
+<td>Quale schermata di login mostrare, <strong>fra i metodi attivi nel backend</strong>: <code>jwt</code> (username e password) con <code>Auth:Password:Enabled</code>, acceso di base; <code>msal</code> con <code>Auth:Msal:TenantId</code> e <code>ClientId</code> valorizzati; <code>windows</code> con <code>Auth:Windows:Enabled</code>, acceso di base solo in <code>Development</code>. Un metodo non attivo risponde 404: la variabile sceglie la schermata, non accende il metodo. Vedi <a href="#auth"><code>Auth</code></a></td>
 </tr>
 <tr>
 <td><code>VITE_APP_ACCESS_MODE</code></td>

@@ -217,7 +217,7 @@ file).
 | Variabile | Valore | Note |
 |---|---|---|
 | `VITE_API_BASE_URL` | `http://localhost:<api_port>` in sviluppo, l'URL pubblico del **backend** in produzione | Senza slash finale |
-| `VITE_AUTH_STRATEGY` | `jwt` · `msal` · `windows` | Quale schermata di login mostrare. Il backend accetta sempre tutte e tre |
+| `VITE_AUTH_STRATEGY` | `jwt` · `msal` · `windows` | Quale schermata di login mostrare, **fra i metodi attivi nel backend**: `jwt` (username e password) con `Auth:Password:Enabled`, acceso di base; `msal` con `Auth:Msal:TenantId` e `ClientId` valorizzati; `windows` con `Auth:Windows:Enabled`, acceso di base solo in `Development`. Un metodo non attivo risponde 404: la variabile sceglie la schermata, non accende il metodo. Vedi [`Auth`](#auth) |
 | `VITE_APP_ACCESS_MODE` | `public` · `private` | Impostata dalla variabile Copier `access_mode`. `private` manda al login qualsiasi anonimo; con `msal` il login va direttamente a Microsoft (non dopo "Esci", non di ritorno da Microsoft con un errore, non dopo una sessione scaduta) |
 | `VITE_LIST_PAGING` | `infinite` (default) · `pagination` | Come scorrono **tutte** le liste, su desktop e sul telefono: le righe arrivano scorrendo, 25 alla volta, oppure a pagine numerate. Ogni valore diverso da `pagination` vale `infinite` |
 | `VITE_MSAL_CLIENT_ID` · `VITE_MSAL_TENANT_ID` | dal portale Azure | Solo con `msal`: l'app registration della **SPA** |
