@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Come funziona il ciclo di lavoro — app-boilerplate</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-up="../">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <span class="brand-name">app-boilerplate</span>
+      <span class="brand-sub">Documentazione tecnica del template</span>
+    </a>
+  </header>
+
+  <div class="shell">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-toggle-label">Sezioni</label>
+
+    <nav class="sidebar" aria-label="Navigazione">
+        <a class="nav-home" href="../index.html">Indice</a>
+        <div class="search">
+          <input type="search" class="search-input" placeholder="Cerca…" aria-label="Cerca nella documentazione" autocomplete="off">
+          <ul class="search-results" hidden></ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Progetto</p>
+          <ul>
+            <li><a href="../progetto/panoramica.html">Panoramica</a></li>
+            <li><a href="../progetto/generazione.html">Generare e aggiornare</a></li>
+            <li><a href="../progetto/configurazione.html">Configurazione</a></li>
+            <li><a href="../progetto/contribuire.html">Contribuire al template</a></li>
+            <li><a href="../progetto/ciclo-di-lavoro.html" aria-current="page">Come funziona il ciclo di lavoro</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Claude</p>
+          <ul>
+            <li><a href="../claude/come-lavora.html">Il modello di lavoro</a></li>
+            <li><a href="../claude/ciclo-di-una-modifica.html">Il ciclo di una modifica</a></li>
+            <li><a href="../claude/lavorare-con-claude.html">Lavorare con Claude</a></li>
+            <li><a href="../claude/subagenti.html">I subagenti</a></li>
+            <li><a href="../claude/istruzioni.html">Le istruzioni</a></li>
+            <li><a href="../claude/skill.html">Le skill e i comandi</a></li>
+            <li><a href="../claude/permessi-e-hook.html">Permessi e hook</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Architettura</p>
+          <ul>
+            <li><a href="../architettura/clean-architecture.html">Clean Architecture</a></li>
+            <li><a href="../architettura/dove-mettere-la-logica.html">Dove mettere la logica</a></li>
+            <li><a href="../architettura/il-dominio.html">Il dominio</a></li>
+            <li><a href="../architettura/comandi-e-query.html">Comandi e query</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Frontend</p>
+          <ul>
+            <li><a href="../frontend/struttura.html">Struttura del progetto</a></li>
+            <li><a href="../frontend/convenzioni.html">Convenzioni e flussi</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Infrastruttura</p>
+          <ul>
+            <li><a href="../infrastructure/panoramica.html">Il doppio provider</a></li>
+            <li><a href="../infrastructure/architettura.html">Modello EF e schema</a></li>
+            <li><a href="../infrastructure/implementazione.html">Il codice</a></li>
+            <li><a href="../infrastructure/audit-log.html">Audit log</a></li>
+            <li><a href="../infrastructure/lavori-programmati.html">Lavori programmati</a></li>
+            <li><a href="../infrastructure/decisioni.html">Decisioni</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Autenticazione</p>
+          <ul>
+            <li><a href="../autenticazione/autenticazione.html">JWT, MSAL e Windows</a></li>
+            <li><a href="../autenticazione/azure-app-registration.html">App registration Azure</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Guide</p>
+          <ul>
+            <li><a href="../guide/nuova-feature.html">Aggiungere una feature</a></li>
+            <li><a href="../guide/test-backend.html">Testare il backend</a></li>
+          </ul>
+        </div>
+        <div class="nav-group">
+          <p class="nav-title">Operatività</p>
+          <ul>
+            <li><a href="../deploy/server.html">Deploy sul tuo server</a></li>
+            <li><a href="../deploy/render.html">Deploy su Render</a></li>
+            <li><a href="../deploy/observability.html">Observability</a></li>
+          </ul>
+        </div>
+    </nav>
+
+    <main>
+      <p class="eyebrow">Progetto</p>
+      <article class="prose">
+<h1 id="come-funziona-il-ciclo-di-lavoro">Come funziona il ciclo di lavoro</h1>
+<nav class="toc" aria-label="Indice della pagina">
+        <p class="toc-title">In questa pagina</p>
+        <ul>
+          <li class="lvl-2"><a href="#chi-c-e-nel-giro">Chi c'è nel giro</a></li>
+          <li class="lvl-2"><a href="#il-quadro">Il quadro</a></li>
+          <li class="lvl-2"><a href="#i-passi-uno-per-uno">I passi, uno per uno</a></li>
+          <li class="lvl-3"><a href="#1-dove-si-fa-una-modifica">1. Dove si fa una modifica</a></li>
+          <li class="lvl-3"><a href="#2-gli-hook-di-claude-code">2. Gli hook di Claude Code</a></li>
+          <li class="lvl-3"><a href="#3-pnpm-verify-e-le-sei-combinazioni">3. <code>pnpm verify</code> e le sei combinazioni</a></li>
+          <li class="lvl-3"><a href="#4-security-review-prima-del-push">4. <code>/security-review</code> prima del push</a></li>
+          <li class="lvl-3"><a href="#5-le-github-action">5. Le GitHub Action</a></li>
+          <li class="lvl-3"><a href="#6-code-review-e-security-review-al-rilascio">6. <code>/code-review</code> e <code>/security-review</code> al rilascio</a></li>
+          <li class="lvl-3"><a href="#7-rilascio-template">7. <code>/rilascio-template</code></a></li>
+          <li class="lvl-3"><a href="#8-aggiorna-dal-template-nei-progetti">8. <code>/aggiorna-dal-template</code> nei progetti</a></li>
+          <li class="lvl-3"><a href="#9-il-confronto-con-app-demo">9. Il confronto con <code>app-demo</code></a></li>
+          <li class="lvl-3"><a href="#10-l-aggiornamento-del-sito">10. L'aggiornamento del sito</a></li>
+          <li class="lvl-3"><a href="#11-il-deploy-sul-server">11. Il deploy sul server</a></li>
+          <li class="lvl-2"><a href="#che-cosa-blocca-un-rilascio">Che cosa blocca un rilascio</a></li>
+          <li class="lvl-2"><a href="#un-esempio-dall-inizio-alla-fine-la-930">Un esempio dall'inizio alla fine: la 9.3.0</a></li>
+          <li class="lvl-2"><a href="#quanto-dura-un-giro">Quanto dura un giro</a></li>
+          <li class="lvl-2"><a href="#da-qui">Da qui</a></li>
+        </ul>
+      </nav>
+<p>Questa pagina segue una modifica dall'inizio alla fine: dal momento in cui la si scrive nel template
+a quando gira nei progetti generati, è descritta su questo sito ed è online sul server. È scritta per
+chi non conosce il processo. Ogni passo ha una scheda con sette righe: che cos'è, che cosa
+controlla, perché c'è, quando parte, chi lo avvia, che cosa succede se fallisce e quanto dura.</p>
+<p>I dettagli dei singoli passi stanno in altre pagine, citate di volta in volta. Qui c'è il filo che li
+lega.</p>
+<h2 id="chi-c-e-nel-giro">Chi c'è nel giro</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Che cos'è</th>
+<th>Che cosa riceve dal giro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app-boilerplate</code></td>
+<td>il <strong>template</strong>: Copier genera i progetti dalla sua cartella <code>template/</code></td>
+<td>le modifiche, la verifica, i rilasci con il tag <code>vX.Y.Z</code></td>
+</tr>
+<tr>
+<td><code>app-demo</code></td>
+<td>il progetto di riferimento, allineato al template, con in più un dominio dimostrativo (Noleggi)</td>
+<td>ogni tag, per primo, con <code>/aggiorna-dal-template</code></td>
+</tr>
+<tr>
+<td>Del Voltone</td>
+<td>un progetto in produzione generato dal template</td>
+<td>i tag, con lo stesso <code>/aggiorna-dal-template</code></td>
+</tr>
+<tr>
+<td><code>app-boilerplate-site</code></td>
+<td>questo sito</td>
+<td>le pagine toccate dal rilascio e il numero di versione nel piè di pagina</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>E chi lavora:</p>
+<ul>
+<li><strong>Chi mantiene il template</strong> decide che cosa fare, avvia le skill che pubblicano
+(<code>/rilascio-template</code>, <code>/aggiorna-dal-template</code>) e dà le conferme. Git resta suo: commit, push,
+branch e tag solo quando li chiede.</li>
+<li><strong>Claude</strong> (Claude Code) scrive le modifiche, lancia verifiche e revisioni, fa la prova nel
+browser, prepara CHANGELOG e messaggi di commit.</li>
+<li><strong>GitHub</strong> fa girare le Action: la verifica del template, la build del sito, il deploy dei
+progetti.</li>
+</ul>
+<p>Nessun passaggio fra repository è automatico: un tag del template arriva in un progetto solo
+quando qualcuno lancia l'update in quel progetto.</p>
+<h2 id="il-quadro">Il quadro</h2>
+<svg viewBox="0 0 760 650" role="img" aria-label="Schema del ciclo di lavoro. Nel template: modifica, hook e pnpm verify, security-review e push, Action verify; se è rossa si torna alla modifica; a lotto pronto /rilascio-template, che crea il tag. Il tag va con /aggiorna-dal-template in app-demo e in Del Voltone. Dopo app-demo il confronto con il template, poi l'aggiornamento del sito. I progetti vanno sul server con il loro tag e il deploy." style="width:100%;height:auto;max-width:760px;font-family:var(--font);font-size:13px">
+  <defs>
+    <marker id="freccia-ciclo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-soft)"/>
+    </marker>
+  </defs>
+  <g stroke="var(--border-strong)" stroke-dasharray="4 4">
+    <path d="M258,10 L258,640"/>
+    <path d="M513,10 L513,640"/>
+  </g>
+  <g fill="var(--text-soft)" text-anchor="middle" font-weight="600">
+    <text x="140" y="28">Template</text>
+    <text x="385" y="28">Progetti generati</text>
+    <text x="640" y="28">Sito e server</text>
+  </g>
+  <g stroke="var(--border-strong)" fill="var(--bg-soft)">
+    <rect x="40" y="50" width="200" height="46" rx="8"/>
+    <rect x="40" y="120" width="200" height="46" rx="8"/>
+    <rect x="40" y="190" width="200" height="46" rx="8"/>
+    <rect x="40" y="260" width="200" height="46" rx="8"/>
+    <rect x="40" y="330" width="200" height="46" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <rect x="40" y="470" width="200" height="46" rx="8"/>
+    <rect x="275" y="400" width="220" height="46" rx="8"/>
+    <rect x="275" y="540" width="220" height="46" rx="8"/>
+    <rect x="530" y="470" width="220" height="46" rx="8"/>
+    <rect x="530" y="580" width="220" height="46" rx="8"/>
+  </g>
+  <g fill="var(--text)" text-anchor="middle">
+    <text x="140" y="70" font-weight="600">1 · Modifica</text>
+    <text x="140" y="87" fill="var(--text-soft)">nel template o in app-demo</text>
+    <text x="140" y="140" font-weight="600">2-3 · Hook e pnpm verify</text>
+    <text x="140" y="157" fill="var(--text-soft)">sei combinazioni</text>
+    <text x="140" y="210" font-weight="600">4 · /security-review</text>
+    <text x="140" y="227" fill="var(--text-soft)">poi push su main</text>
+    <text x="140" y="280" font-weight="600">5 · Action verify</text>
+    <text x="140" y="297" fill="var(--text-soft)">nove job, circa 5 min</text>
+    <text x="140" y="350" font-weight="600">6-7 · /rilascio-template</text>
+    <text x="140" y="367" fill="var(--text-soft)">verifica, revisioni, tag</text>
+    <text x="140" y="490" font-weight="600">9 · Confronto</text>
+    <text x="140" y="507" fill="var(--text-soft)">confronta-app-demo.mjs</text>
+    <text x="385" y="420" font-weight="600">8 · app-demo</text>
+    <text x="385" y="437" fill="var(--text-soft)">/aggiorna-dal-template</text>
+    <text x="385" y="560" font-weight="600">8 · Del Voltone</text>
+    <text x="385" y="577" fill="var(--text-soft)">/aggiorna-dal-template</text>
+    <text x="640" y="490" font-weight="600">11 · Deploy sul server</text>
+    <text x="640" y="507" fill="var(--text-soft)">tag del progetto, backup</text>
+    <text x="640" y="600" font-weight="600">10 · Sito</text>
+    <text x="640" y="617" fill="var(--text-soft)">pagine e templateVersion</text>
+  </g>
+  <g stroke="var(--text-soft)" stroke-width="1.5" fill="none" marker-end="url(#freccia-ciclo)">
+    <path d="M140,96 L140,118"/>
+    <path d="M140,166 L140,188"/>
+    <path d="M140,236 L140,258"/>
+    <path d="M140,306 L140,328"/>
+    <path d="M240,360 L330,398"/>
+    <path d="M240,370 L300,538"/>
+    <path d="M300,446 L200,468"/>
+    <path d="M140,516 L140,603 L528,603"/>
+    <path d="M495,423 L580,468"/>
+    <path d="M495,563 L640,563 L640,518"/>
+  </g>
+  <g stroke="var(--text-soft)" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#freccia-ciclo)">
+    <path d="M40,283 L24,283 L24,73 L38,73"/>
+  </g>
+  <g fill="var(--text-faint)" font-size="11.5" text-anchor="middle">
+    <text x="16" y="180" transform="rotate(-90 16 180)">rosso: si torna a 1</text>
+    <text x="196" y="322">lotto pronto</text>
+    <text x="318" y="372">tag vX.Y.Z</text>
+    <text x="232" y="440">dopo l'update</text>
+    <text x="568" y="436">tag v* del progetto</text>
+  </g>
+</svg>
+<p>In parole:</p>
+<ol>
+<li>Una modifica si scrive nel template, o prima in <code>app-demo</code> se si vede.</li>
+<li>Gli hook di Claude Code la proteggono e la formattano mentre la si scrive.</li>
+<li><code>pnpm verify</code> la prova su progetti generati.</li>
+<li>Prima del push su <code>main</code>, <code>/security-review</code> sui commit nuovi.</li>
+<li>Il push fa partire la Action <code>verify</code> su GitHub. Rossa, si torna al passo 1.</li>
+<li>Le correzioni si accumulano sotto <em>Non rilasciato</em> nel CHANGELOG. Quando il lotto è pronto,
+<code>/rilascio-template</code> lo verifica e lo fa rivedere da <code>/code-review</code> e <code>/security-review</code>.</li>
+<li>Poi la stessa skill sceglie la versione, scrive il CHANGELOG e pubblica il tag.</li>
+<li>Il tag arriva nei progetti con <code>/aggiorna-dal-template</code>: prima <code>app-demo</code>, poi gli altri.</li>
+<li>Dopo <code>app-demo</code>, il confronto con il template dice se qualcosa si è perso per strada.</li>
+<li>Il sito descrive ciò che è stato rilasciato.</li>
+<li>Ogni progetto va online con un tag suo, che fa partire il deploy sul server.</li>
+</ol>
+<p>I passi da 1 a 5 si ripetono per ogni modifica. Dal 6 all'11 si fanno una volta per rilascio.</p>
+<h2 id="i-passi-uno-per-uno">I passi, uno per uno</h2>
+<h3 id="1-dove-si-fa-una-modifica">1. Dove si fa una modifica</h3>
+<ul>
+<li><strong>Che cos'è.</strong> La scelta del posto in cui scrivere e provare la modifica. Il lavoro parte dalla
+voce con priorità più alta di <code>docs/backlog.md</code>, nel template.</li>
+<li><strong>Che cosa controlla.</strong> Una sola domanda: <em>la modifica si vede?</em> Una skill, uno script, un test o
+una correzione del backend senza effetti sull'interfaccia si scrivono direttamente nel template.
+Una pagina, un componente o un comportamento dell'app si provano prima in <code>app-demo</code>, su un
+branch; poi si portano nel template e il branch si butta.</li>
+<li><strong>Perché.</strong> Il template non si avvia: contiene variabili di Copier (<code>[[ project_slug ]]</code>), quindi
+per vedere una pagina serve un progetto vero. Il branch di <code>app-demo</code> si butta perché la modifica
+deve tornare in <code>app-demo</code> dal rilascio, come in qualsiasi altro progetto: così l'update prova il
+tag vero.</li>
+<li><strong>Quando parte.</strong> All'inizio di ogni lavoro.</li>
+<li><strong>Chi lo avvia.</strong> Chi mantiene il template sceglie la voce, o chiede a Claude di ripartire dal
+backlog.</li>
+<li><strong>Se fallisce.</strong> Una voce bloccata si salta e si prende la successiva; una voce messa da parte va
+in <code>docs/backlog-hold.md</code>.</li>
+<li><strong>Quanto dura.</strong> Dipende dalla modifica. Il passaggio da <code>app-demo</code> al template, con un merge a
+tre vie per file, aggiunge da qualche minuto a mezz'ora.</li>
+</ul>
+<p>Come si porta una modifica da <code>app-demo</code> al template:
+<a href="contribuire.html#portare-una-modifica-da-app-demo-al-template">Contribuire al template</a>.</p>
+<p>Una regola vale qui e in tutti i passi seguenti: <strong>ogni bug trovato diventa un test che lo blocca</strong>.
+Prima si scrive il test che fallisce per quel bug, poi la correzione, e il test resta.</p>
+<h3 id="2-gli-hook-di-claude-code">2. Gli hook di Claude Code</h3>
+<ul>
+<li><strong>Che cos'è.</strong> Due script che Claude Code lancia da solo a ogni modifica di file, configurati in
+<code>.claude/settings.json</code> dei progetti generati. Prima di una modifica, <code>protect-files.mjs</code>; dopo,
+<code>format.mjs</code>.</li>
+<li><strong>Che cosa controlla.</strong> <code>protect-files.mjs</code> blocca le scritture su <code>api.generated.ts</code>, sulle
+migration già committate e sui file di segreti, anche quando passano da un comando della shell.
+<code>format.mjs</code> formatta il file (Prettier ed ESLint <code>--fix</code> su <code>.ts</code> e <code>.vue</code>, <code>dotnet format</code> su
+<code>.cs</code>) e rimanda a Claude gli errori di ESLint che non sa correggere.</li>
+<li><strong>Perché.</strong> Sono regole che non dipendono dal giudizio di nessuno: farle rispettare a un programma
+costa meno che ricordarle.</li>
+<li><strong>Quando parte.</strong> A ogni <code>Edit</code>, <code>Write</code> o comando della shell di Claude, in un progetto generato
+(<code>app-demo</code>, Del Voltone, i progetti di prova). La radice del template non ha hook.</li>
+<li><strong>Chi lo avvia.</strong> Claude Code, da solo.</li>
+<li><strong>Se fallisce.</strong> La modifica bloccata non avviene, e il messaggio dice che cosa fare invece. Un
+errore di ESLint va corretto subito.</li>
+<li><strong>Quanto dura.</strong> Pochi secondi per file; il limite è di 10 secondi per il blocco e 60 per la
+formattazione.</li>
+</ul>
+<p>Non sono hook di git: un commit fatto a mano non passa da qui. Dettagli in
+<a href="../claude/permessi-e-hook.html">Permessi e hook</a>.</p>
+<h3 id="3-pnpm-verify-e-le-sei-combinazioni">3. <code>pnpm verify</code> e le sei combinazioni</h3>
+<ul>
+<li><strong>Che cos'è.</strong> Il comando che dice se un progetto è sano: build, test e coverage del backend,
+controllo delle migration e di <code>api.generated.ts</code>, controllo delle vulnerabilità, typecheck, lint,
+formato e test del frontend, chiavi delle traduzioni. Stampa un esito per passo.</li>
+<li><strong>Che cosa controlla.</strong> Nel template lo si lancia su progetti <strong>generati</strong> con Copier dal commit
+corrente, in sei combinazioni: SQL Server e PostgreSQL, con e senza lavori programmati, più
+PostgreSQL con lavori e Grafana e SQL Server con Grafana. Così ogni provider e ogni opzione passano
+almeno una volta.</li>
+<li><strong>Perché.</strong> Il template non compila: un errore si vede solo nel progetto generato. Un file copiato a
+mano in un progetto di prova non basta, perché salta Copier: un <code>[[ ]]</code> letterale in un test diventa
+un'espressione di Copier e rompe il progetto, e la copia a mano non se ne accorge.</li>
+<li><strong>Quando parte.</strong> Durante una modifica, sulla combinazione che serve; nella verifica di
+<code>/rilascio-template</code>, su tutte e sei, se la Action non ha già un esito verde per lo stesso commit.
+Nei progetti generati, dopo ogni modifica e dopo ogni update.</li>
+<li><strong>Chi lo avvia.</strong> Claude.</li>
+<li><strong>Se fallisce.</strong> Si legge il passo rosso (sono stampate solo le righe d'errore), si corregge nel
+template, si rigenera e si riverifica. Al massimo tre giri sullo stesso problema, poi ci si ferma e
+si propone un'altra strada.</li>
+<li><strong>Quanto dura.</strong> Da 1½ a 3 minuti per combinazione su un progetto appena generato; le sei, una alla
+volta, circa 10 minuti, più circa 6 minuti per generarle. Le sei non si lanciano mai insieme: un
+worker di Vitest può morire per memoria. In un progetto con molti test di integrazione dura di più:
+in Del Voltone i soli test del backend arrivano a circa 13 minuti.</li>
+</ul>
+<h3 id="4-security-review-prima-del-push">4. <code>/security-review</code> prima del push</h3>
+<ul>
+<li><strong>Che cos'è.</strong> La revisione di sicurezza di Claude Code, lanciata come skill.</li>
+<li><strong>Che cosa controlla.</strong> Solo i commit non ancora su <code>origin/main</code>: cerca vulnerabilità concrete
+(iniezioni, accessi senza permesso, segreti nel codice, dati esposti).</li>
+<li><strong>Perché.</strong> Dopo il push quei commit non li guarda più nessuno, perché <code>/security-review</code> vede solo
+ciò che non è ancora pubblicato.</li>
+<li><strong>Quando parte.</strong> Prima di ogni push su <code>main</code> del template.</li>
+<li><strong>Chi lo avvia.</strong> Claude.</li>
+<li><strong>Se fallisce.</strong> Una vulnerabilità ferma il push: si corregge e si rilancia.</li>
+<li><strong>Quanto dura.</strong> Pochi minuti.</li>
+</ul>
+<h3 id="5-le-github-action">5. Le GitHub Action</h3>
+<p>Tre workflow, in tre posti diversi.</p>
+<p><strong><code>verify.yml</code>, nel template.</strong></p>
+<ul>
+<li><strong>Che cos'è.</strong> La verifica del template su GitHub, con nove job in parallelo.</li>
+<li><strong>Che cosa controlla.</strong>
+<ul>
+<li>Un job controlla le migration già rilasciate (nessuna cambiata dopo un tag) e i delimitatori di
+Copier (<code>controlla-delimitatori.mjs</code>).</li>
+<li>Sei job generano un progetto per ciascuna delle sei combinazioni e lanciano <code>pnpm verify</code>.</li>
+<li>Due job generano un progetto con il deploy, costruiscono le immagini e lanciano <code>deploy.sh</code> due
+volte sullo stesso tag.</li>
+</ul>
+</li>
+<li><strong>Perché.</strong> Fa da sola, su Linux, ciò che in locale costa dieci minuti; e vede ciò che Windows
+nasconde: maiuscole nei percorsi, fuso orario, fine riga.</li>
+<li><strong>Quando parte.</strong> A ogni push e pull request su <code>main</code>, tranne quando cambiano solo <code>docs/**</code>,
+<code>CHANGELOG.md</code>, <code>CLAUDE.md</code> o <code>renovate.json</code>, che non entrano nei progetti.</li>
+<li><strong>Chi lo avvia.</strong> Il push, da solo; anche le pull request di Renovate.</li>
+<li><strong>Se fallisce.</strong> Un job rosso è un rosso anche se in locale passa: non si rilascia. Si rigenera in
+locale la stessa combinazione, si corregge, si fa un push nuovo.</li>
+<li><strong>Quanto dura.</strong> Circa 5 minuti a orologio; il job più lento circa 4 minuti e 50 secondi.</li>
+</ul>
+<p>Dettagli in <a href="contribuire.html#la-action">Contribuire al template</a>.</p>
+<p><strong><code>deploy.yml</code>, nei progetti generati</strong> con <code>include_deploy</code>. Lo descrive il passo 11.</p>
+<p><strong><code>build.yml</code>, nel sito.</strong> Lo descrive il passo 10.</p>
+<h3 id="6-code-review-e-security-review-al-rilascio">6. <code>/code-review</code> e <code>/security-review</code> al rilascio</h3>
+<ul>
+<li><strong>Che cos'è.</strong> Le due revisioni di Claude Code lanciate dentro <code>/rilascio-template</code>, prima della
+domanda di pubblicazione.</li>
+<li><strong>Che cosa controlla.</strong>
+<ul>
+<li><code>/code-review high v&lt;ultimo tag&gt;..HEAD</code> cerca bug in <strong>tutto il lotto</strong>, anche nei commit già
+pubblicati. Sempre livello <code>high</code>, mai <code>ultra</code>, che gira nel cloud ed è a pagamento.</li>
+<li><code>/security-review</code> guarda solo il commit del rilascio, l'unico non ancora pubblicato: gli altri li
+ha già visti prima del loro push (passo 4).</li>
+</ul>
+</li>
+<li><strong>Perché.</strong> Un singolo commit può essere corretto e il lotto no: due modifiche giuste ciascuna per
+conto suo possono rompersi a vicenda.</li>
+<li><strong>Quando parte.</strong> A ogni rilascio, dopo il commit e il tag locale.</li>
+<li><strong>Chi lo avvia.</strong> Claude, dentro la skill.</li>
+<li><strong>Se fallisce.</strong> Un bug <strong>importante</strong> (introdotto dal lotto) o una vulnerabilità fermano il
+rilascio: il tag resta locale, si corregge e la revisione si ripete. Ciò che è minore o c'era già
+diventa una voce del backlog e non ferma niente.</li>
+<li><strong>Quanto dura.</strong> Da qualche minuto per un lotto piccolo a molto di più per uno grande: ogni
+correzione allunga il diff da rileggere. La 9.2.0 è passata da sette revisioni.</li>
+</ul>
+<h3 id="7-rilascio-template">7. <code>/rilascio-template</code></h3>
+<p>La skill che trasforma un lotto in una versione. Ha due parti.</p>
+<p><strong>La verifica.</strong></p>
+<ul>
+<li><strong>Che cos'è.</strong> La prova finale del lotto, su progetti generati.</li>
+<li><strong>Che cosa controlla.</strong>
+<ol>
+<li>L'esito della Action: se è verde per lo stesso commit (o dopo cambiati solo file che la Action
+salta), non si ripete in locale.</li>
+<li>Altrimenti genera in <code>C:\tmp</code> le sei combinazioni con Copier e lancia <code>pnpm verify</code> su ciascuna,
+una alla volta.</li>
+<li>Introduce apposta un errore in ciò che il lotto ha cambiato e controlla che il test giusto diventi
+rosso, poi lo toglie e controlla che torni verde. Un controllo che non sa diventare rosso non
+controlla niente.</li>
+<li>Se il lotto ha cambiato un pacchetto, alcuni controlli di compatibilità.</li>
+<li>Se <code>docs/backlog.md</code> ha righe in &quot;Da provare nel browser a fine lotto&quot;, la <strong>prova nel
+browser</strong>: Claude avvia backend e frontend di un progetto di prova e prova l'app con Chrome,
+raggiungendo le pagine solo cliccando.</li>
+<li>Cancella i progetti di prova e il database di prova.</li>
+</ol>
+</li>
+<li><strong>Perché.</strong> È l'ultimo momento in cui un errore costa poco: dopo il tag lo ricevono tutti i
+progetti.</li>
+<li><strong>Quando parte.</strong> Quando il lotto è pronto. Si rilascia subito solo per una vulnerabilità o un bug
+grave.</li>
+<li><strong>Chi lo avvia.</strong> Solo chi mantiene il template: Claude dice quando il lotto è pronto, ma la skill
+non la lancia da sé.</li>
+<li><strong>Se fallisce.</strong> Un rosso si corregge con il suo test, e la verifica riparte.</li>
+<li><strong>Quanto dura.</strong> Da pochi minuti, con la Action valida, a circa 20 minuti con le sei combinazioni
+in locale; la prova nel browser aggiunge da 5 a 30 minuti, secondo quante righe ha la lista.</li>
+</ul>
+<p><strong>Il rilascio.</strong></p>
+<ul>
+<li><strong>Che cos'è.</strong> Numero di versione, CHANGELOG, tag e push.</li>
+<li><strong>Che cosa controlla.</strong>
+<ul>
+<li>Il <strong>numero</strong>: <code>major</code> quando un progetto deve intervenire a mano per aggiornarsi, <code>minor</code> per
+funzioni nuove compatibili, <code>patch</code> per correzioni.</li>
+<li>Il <strong>CHANGELOG</strong>: la voce sotto <em>Non rilasciato</em> passa sotto <code>## [x.y.z] - data</code>, con che cosa fa
+chi aggiorna e come si torna indietro; si rilegge riga per riga contro il diff dall'ultimo tag.
+In <code>docs/backlog-done.md</code> &quot;prossima versione&quot; diventa <code>vx.y.z</code>.</li>
+<li>Il <strong>commit</strong> <code>chore: rilascia la versione x.y.z</code> e il <strong>tag</strong> <code>vx.y.z</code>, prima solo in locale;
+poi le revisioni del passo 6.</li>
+<li>La <strong>conferma</strong> di chi mantiene il template, una sola, che copre il push del template e quello
+del sito.</li>
+<li>Il <strong>push</strong>, <code>git push --atomic origin main vx.y.z</code>: commit e tag insieme o nessuno dei due,
+perché <code>copier update</code> lavora sui tag.</li>
+</ul>
+</li>
+<li><strong>Perché.</strong> Il tag è ciò che i progetti ricevono: deve esistere solo per un commit verificato e
+rivisto.</li>
+<li><strong>Quando parte.</strong> Subito dopo la verifica.</li>
+<li><strong>Chi lo avvia.</strong> La skill, con la conferma di chi mantiene il template prima del push.</li>
+<li><strong>Se fallisce.</strong> Un problema delle revisioni ferma tutto prima del push: il tag resta locale. Un
+push rifiutato non pubblica niente, grazie ad <code>--atomic</code>.</li>
+<li><strong>Quanto dura.</strong> Da 10 a 30 minuti, CHANGELOG compreso, se le revisioni non trovano niente di
+importante.</li>
+</ul>
+<h3 id="8-aggiorna-dal-template-nei-progetti">8. <code>/aggiorna-dal-template</code> nei progetti</h3>
+<ul>
+<li><strong>Che cos'è.</strong> La skill che porta un progetto generato al tag nuovo con <code>copier update</code>. È la
+stessa in <code>app-demo</code> e in Del Voltone.</li>
+<li><strong>Che cosa controlla.</strong>
+<ol>
+<li>Il punto di partenza: working tree pulito, versione attuale (<code>.copier-answers.yml</code>), ultimo tag.</li>
+<li>Il CHANGELOG fra le due versioni, e le domande nuove di Copier, chieste una per una.</li>
+<li>Un branch <code>chore/template-update-&lt;versione&gt;</code>, poi <code>copier update</code>.</li>
+<li>I conflitti, risolti con regole precise per <code>pnpm-lock.yaml</code>, <code>api.generated.ts</code> e le migration.</li>
+<li>I comandi di installazione, poi <code>pnpm verify</code> completo, backend e frontend.</li>
+<li><code>/code-review high</code> sul branch, soprattutto sui conflitti risolti a mano, e <code>/security-review</code>.</li>
+<li>Merge su <code>main</code> e push, dopo la conferma.</li>
+</ol>
+</li>
+<li><strong>Perché.</strong> Copier applica al progetto solo il delta fra le due versioni del template, lasciando il
+codice del progetto. Ma un conflitto o un passo a mano vanno visti e verificati, non accettati alla
+cieca.</li>
+<li><strong>Quando parte.</strong> Dopo il push del tag. Prima <code>app-demo</code>, che fa da prova per gli altri progetti.</li>
+<li><strong>Chi lo avvia.</strong> Chi mantiene il template, nel progetto: la skill non si lancia da sola, e nessuno
+avvisa che è uscito un tag.</li>
+<li><strong>Se fallisce.</strong> Un <code>pnpm verify</code> rosso si corregge nel progetto (se la causa è nel progetto) o
+nel template (se è del template, con un rilascio nuovo). Un problema importante delle revisioni
+ferma il merge.</li>
+<li><strong>Quanto dura.</strong> Circa 30 minuti in <code>app-demo</code>. In Del Voltone circa 2 ore l'ultima volta: i soli
+test del backend durano circa 13 minuti, perché avviano l'app a ogni test.</li>
+</ul>
+<p>Un file del template modificato a mano in un progetto (per esempio <code>scripts/verify.mjs</code> con un
+limite di tempo più lungo) dà un conflitto al primo update che tocca quel file. La correzione giusta
+va nel template.</p>
+<h3 id="9-il-confronto-con-app-demo">9. Il confronto con <code>app-demo</code></h3>
+<ul>
+<li><strong>Che cos'è.</strong> <code>node scripts/confronta-app-demo.mjs</code>, nella radice del template.</li>
+<li><strong>Che cosa controlla.</strong> Rigenera il progetto con le risposte di <code>app-demo</code> alla versione appena
+installata, lo confronta con <code>app-demo</code> e mostra solo le differenze che non stanno nell'elenco
+<code>docs/differenze-app-demo.yml</code>.</li>
+<li><strong>Perché.</strong> <code>app-demo</code> deve restare uguale al template, tranne il dominio dimostrativo. Una
+correzione fatta solo da una parte ricomparirebbe al giro dopo.</li>
+<li><strong>Quando parte.</strong> Dopo l'update di <code>app-demo</code>.</li>
+<li><strong>Chi lo avvia.</strong> Claude, nel template.</li>
+<li><strong>Se fallisce.</strong> Una differenza nuova si corregge: si riporta la correzione dalla parte che manca,
+o si aggiunge all'elenco con il motivo se è voluta. Un diff già in elenco ma cambiato si rilegge e
+si approva con <code>--approva &lt;file&gt;</code>. Finché non dice <code>Nessuna differenza inattesa.</code> il sito aspetta.</li>
+<li><strong>Quanto dura.</strong> Uno o due minuti.</li>
+</ul>
+<h3 id="10-l-aggiornamento-del-sito">10. L'aggiornamento del sito</h3>
+<ul>
+<li><strong>Che cos'è.</strong> Le pagine di questo sito (<code>app-boilerplate-site</code>), scritte in Markdown e
+trasformate in HTML da <code>npm run build</code>.</li>
+<li><strong>Che cosa controlla.</strong> Le pagine toccate dal rilascio, secondo la mappa &quot;cambia… → pagina&quot; di
+<a href="contribuire.html#aggiornare-questo-sito">Contribuire al template</a>; il numero di versione nel piè di
+pagina (<code>SITE.templateVersion</code> in <code>build.mjs</code>), a ogni rilascio anche se nessuna pagina cambia; i
+nomi spariti (una skill rinominata, un pacchetto tolto), con una ricerca nei <code>docs/</code>. Poi la Action
+<code>build.yml</code> rigenera gli HTML e fallisce se non coincidono con quelli committati.</li>
+<li><strong>Perché.</strong> Il sito descrive il template rilasciato: se resta indietro, chi lo legge segue regole
+che non valgono più.</li>
+<li><strong>Quando parte.</strong> Dopo il confronto con <code>app-demo</code>.</li>
+<li><strong>Chi lo avvia.</strong> Claude; il push è coperto dalla conferma data al rilascio.</li>
+<li><strong>Se fallisce.</strong> Con <code>build.yml</code> rossa si lancia <code>npm run build</code> e si committano gli HTML
+rigenerati.</li>
+<li><strong>Quanto dura.</strong> Da 10 minuti a un'ora, secondo quante pagine tocca il rilascio; la Action, meno
+di un minuto.</li>
+</ul>
+<h3 id="11-il-deploy-sul-server">11. Il deploy sul server</h3>
+<ul>
+<li><strong>Che cos'è.</strong> Il workflow <code>deploy.yml</code> dei progetti generati con <code>include_deploy</code>: costruisce le
+immagini su GitHub e le avvia sul server del progetto con <code>deploy/deploy.sh &lt;tag&gt;</code>.</li>
+<li><strong>Che cosa controlla.</strong>
+<ul>
+<li>Il tag: deve stare su un commit di <code>main</code>.</li>
+<li>Il <strong>backup</strong> del database, prima di toccare qualcosa. Al primo rilascio non c'è: il database non
+esiste ancora.</li>
+<li>Il <strong>database</strong>: al primo avvio il backend lo crea, con le migration e il seed; ai rilasci
+successivi applica le migration nuove. Il rilascio è riuscito solo quando il backend risponde
+sano, cioè dopo migration e seed.</li>
+<li>La pulizia delle immagini vecchie, tenendo gli ultimi tre tag.</li>
+</ul>
+</li>
+<li><strong>Perché.</strong> Il rilascio di un progetto non deve dipendere da un computer o da una persona: un tag,
+e il server si aggiorna da solo.</li>
+<li><strong>Quando parte.</strong> Quando si spinge un tag <code>v*</code> <strong>del progetto</strong>, non del template. L'update dal
+template non lo fa partire.</li>
+<li><strong>Chi lo avvia.</strong> Chi mantiene il progetto, con il push del tag.</li>
+<li><strong>Se fallisce.</strong> Il job è rosso e i container vecchi restano accesi: il sito resta alla versione
+di prima. Se il rilascio è partito ma la versione nuova ha un problema, si torna indietro a mano:
+se c'era una migration, prima si ricrea il database dal backup fatto subito prima del rilascio (il
+nome è nella riga <code>Backup:</code> del log), poi <code>deploy.sh &lt;tag precedente&gt;</code>. I dati scritti dopo il
+backup si perdono.</li>
+<li><strong>Quanto dura.</strong> Da 2 a 6 minuti in <code>app-demo</code>, da 7 a 9 in Del Voltone.</li>
+</ul>
+<p>Non lancia <code>pnpm verify</code> né i test: la verifica del progetto è quella del passo 8, fatta prima.
+Dettagli in <a href="../deploy/server.html">Deploy sul tuo server</a>.</p>
+<h2 id="che-cosa-blocca-un-rilascio">Che cosa blocca un rilascio</h2>
+<p><strong>Blocca</strong>, finché non è corretto:</p>
+<ul>
+<li>un job rosso della Action <code>verify</code>, o un <code>pnpm verify</code> rosso in locale;</li>
+<li>un errore introdotto apposta che nessun controllo vede;</li>
+<li>una vulnerabilità trovata da <code>/security-review</code>.</li>
+<li>un bug importante trovato da <code>/code-review</code>, cioè introdotto dal lotto: una funzione che c'era e
+si rompe, o dati che si perdono;</li>
+<li>un problema trovato nella prova nel browser che rientra in uno dei casi sopra.</li>
+</ul>
+<p><strong>Non blocca</strong>, e diventa una voce del backlog con la versione in cui si farà:</p>
+<ul>
+<li>un problema minore, anche se trovato da una revisione;</li>
+<li>un problema che c'era già prima del lotto;</li>
+<li>un miglioramento emerso per strada.</li>
+</ul>
+<p>Sulla stessa correzione si fanno al massimo tre giri. Se al terzo il problema resta, ci si ferma: si
+dice che cosa si è provato e perché non ha funzionato, e decide chi mantiene il template.</p>
+<h2 id="un-esempio-dall-inizio-alla-fine-la-930">Un esempio dall'inizio alla fine: la 9.3.0</h2>
+<p>La 9.3.0 ha reso l'infinite scrolling il default delle liste e ha messo il totale in un chip accanto
+al titolo. Ecco come è passata dal giro, con i tempi misurati il 12 dicembre 2026.</p>
+<ol>
+<li><strong>Modifica.</strong> Liste e totale si vedono, quindi si sono provati su un progetto di prova; ogni bug
+trovato (tre letture al cambio delle righe per pagina, la prima pagina letta più volte) ha avuto
+prima il suo test.</li>
+<li><strong>Push e Action.</strong> Il push di un commit con un test che conteneva <code>[[3]]</code> ha reso rossi tutti e sei
+i job <code>pnpm verify</code>: Copier leggeva <code>[[3]]</code> come una sua espressione. In locale era verde, perché
+il file era stato copiato a mano nel progetto di prova invece di generarlo. Correzione di una riga,
+<code>controlla-delimitatori.mjs</code>, <code>/security-review</code>, push: Action di nuovo verde in <strong>10 minuti</strong>.
+L'abitudine di generare sempre i progetti di prova con Copier è diventata una voce del backlog.</li>
+<li><strong>Verifica.</strong> Sei progetti generati in <strong>6 minuti</strong>; <code>pnpm verify</code> su tutti e sei, uno alla volta,
+in <strong>9 minuti</strong> (da 1 minuto e 26 secondi a 1 minuto e 48 secondi l'uno). Errore introdotto
+apposta (tolta la correzione delle righe per pagina): il test è diventato rosso con &quot;chiamata 3
+volte&quot;, poi di nuovo verde, in <strong>mezzo minuto</strong>.</li>
+<li><strong>Revisione.</strong> <code>/code-review high</code> sulle modifiche del lotto: sei punti, nessuno importante. Sono
+diventati due voci del backlog, per la 9.4.0 e la 9.5.0.</li>
+<li><strong>Prova nel browser.</strong> A pagine: &quot;indietro&quot; dal dettaglio torna a pagina 2, sul telefono il chip
+sta accanto al titolo e il paginatore dice &quot;2 / 3&quot;, il logout porta alla home. A infinite: il chip,
+&quot;Fine dei risultati&quot; in fondo, il telefono. <strong>3 minuti</strong>.</li>
+<li><strong>Rilascio.</strong> Voce del CHANGELOG, commit, tag, controllo dei delimitatori, <code>/security-review</code> sul
+commit di rilascio, <code>git push --atomic origin main v9.3.0</code>: <strong>2 minuti</strong>, CHANGELOG già scritto. La
+Action non è ripartita: il commit di rilascio tocca solo CHANGELOG e backlog, e vale l'esito verde
+del commit prima.</li>
+<li><strong>Pulizia.</strong> Server di prova fermati, database e cartelle di prova cancellati.</li>
+<li><strong>Dopo il tag.</strong> L'update di <code>app-demo</code>, il confronto, il sito con <code>templateVersion</code> a 9.3.0, gli
+altri progetti quando lo decide chi li mantiene, e per ciascuno il suo tag e il suo deploy.</li>
+</ol>
+<h2 id="quanto-dura-un-giro">Quanto dura un giro</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Passo</th>
+<th>Durata tipica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hook di Claude Code</td>
+<td>pochi secondi per file</td>
+</tr>
+<tr>
+<td><code>pnpm verify</code>, una combinazione</td>
+<td>da 1½ a 3 minuti; molto di più in un progetto con molti test di integrazione</td>
+</tr>
+<tr>
+<td>Action <code>verify</code></td>
+<td>circa 5 minuti</td>
+</tr>
+<tr>
+<td><code>/security-review</code></td>
+<td>pochi minuti</td>
+</tr>
+<tr>
+<td><code>/rilascio-template</code>, verifica</td>
+<td>da pochi minuti a circa 20, più la prova nel browser</td>
+</tr>
+<tr>
+<td><code>/code-review high</code> del lotto</td>
+<td>da qualche minuto a ore, se le correzioni si susseguono</td>
+</tr>
+<tr>
+<td><code>/rilascio-template</code>, rilascio</td>
+<td>da 10 a 30 minuti</td>
+</tr>
+<tr>
+<td><code>/aggiorna-dal-template</code></td>
+<td>circa 30 minuti in <code>app-demo</code>, fino a 2 ore in un progetto grande</td>
+</tr>
+<tr>
+<td>Confronto con <code>app-demo</code></td>
+<td>uno o due minuti</td>
+</tr>
+<tr>
+<td>Sito</td>
+<td>da 10 minuti a un'ora; la Action meno di un minuto</td>
+</tr>
+<tr>
+<td>Deploy di un progetto</td>
+<td>da 2 a 9 minuti</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Il tempo che conta di più non è nella tabella: i passi dal 6 all'11 sono in serie e partono solo
+quando qualcuno li avvia.</p>
+<h2 id="da-qui">Da qui</h2>
+<ul>
+<li><a href="contribuire.html">Contribuire al template</a> — dove si lavora, come si porta una modifica da
+<code>app-demo</code>, la Action, il rilascio a lotti, la prova nel browser, le dipendenze</li>
+<li><a href="generazione.html">Generare e aggiornare</a> — <code>copier copy</code> e <code>copier update</code> dal lato del progetto</li>
+<li><a href="../claude/ciclo-di-una-modifica.html">Il ciclo di una modifica</a> — i passi di Claude dentro un
+progetto generato</li>
+<li><a href="../deploy/server.html">Deploy sul tuo server</a> — il deploy, i backup e il ritorno a un tag precedente</li>
+</ul>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+  </footer>
+
+  <script src="../assets/search-index.js"></script>
+  <script>
+(function () {
+  var input = document.querySelector('.search-input');
+  var list = document.querySelector('.search-results');
+  if (!input || !list || !window.SEARCH_INDEX) return;
+  var up = document.body.getAttribute('data-up') || '';
+
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function mark(text, words) {
+    var out = esc(text);
+    words.forEach(function (w) {
+      out = out.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>');
+    });
+    return out;
+  }
+  function snippet(text, words) {
+    var low = norm(text), pos = -1;
+    for (var i = 0; i < words.length && pos < 0; i++) pos = low.indexOf(words[i]);
+    var start = Math.max(0, pos - 60), end = Math.min(text.length, (pos < 0 ? 0 : pos) + 120);
+    return (start > 0 ? '… ' : '') + mark(text.slice(start, end), words) + (end < text.length ? ' …' : '');
+  }
+
+  function search(q) {
+    var words = norm(q).split(/\s+/).filter(function (w) { return w.length >= 2; });
+    if (!words.length) return [];
+    var hits = [];
+    window.SEARCH_INDEX.forEach(function (e) {
+      var p = norm(e.p), s = norm(e.s), x = norm(e.x), score = 0;
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (p.indexOf(w) >= 0) score += 5;
+        else if (s.indexOf(w) >= 0) score += 3;
+        else if (x.indexOf(w) >= 0) score += 1;
+        else return;   // ogni parola deve comparire da qualche parte
+      }
+      hits.push({ e: e, score: score });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    return hits.slice(0, 8).map(function (h) { return h.e; }).map(function (e) {
+      var title = e.s ? e.p + ' › ' + e.s : e.p;
+      return { title: mark(title, words), url: up + e.u, text: snippet(e.x, words) };
+    });
+  }
+
+  function render(results, q) {
+    if (!q) { list.hidden = true; list.innerHTML = ''; return; }
+    list.hidden = false;
+    if (!results.length) { list.innerHTML = '<li class="search-empty">Nessun risultato</li>'; return; }
+    list.innerHTML = results.map(function (r) {
+      return '<li><a href="' + r.url + '"><span class="search-title">' + r.title + '</span><span class="search-snippet">' + r.text + '</span></a></li>';
+    }).join('');
+  }
+
+  var timer = null;
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    var q = input.value.trim();
+    timer = setTimeout(function () { render(search(q), q); }, 80);
+  });
+  input.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { input.value = ''; render([], ''); }
+    if (ev.key === 'Enter') { var first = list.querySelector('a'); if (first) first.click(); }
+  });
+})();
+</script>
+</body>
+</html>

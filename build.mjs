@@ -22,7 +22,7 @@ const SITE = {
   subtitle: 'Documentazione tecnica del template',
   // Versione del template descritta da queste pagine: coincide con l'ultimo tag di
   // app-boilerplate (vedi il suo CHANGELOG.md). Compare nel piè di pagina.
-  templateVersion: '9.1.0',
+  templateVersion: '9.3.0',
   sections: [
     {
       title: 'Progetto',
@@ -46,6 +46,11 @@ const SITE = {
           file: 'progetto/contribuire.md',
           title: 'Contribuire al template',
           summary: 'Che cos’è app-demo, come si riportano le modifiche nel template, che cosa resta diverso, come si rilascia una versione.',
+        },
+        {
+          file: 'progetto/ciclo-di-lavoro.md',
+          title: 'Come funziona il ciclo di lavoro',
+          summary: 'Dalla modifica nel template al deploy dei progetti: ogni passo, chi lo avvia, che cosa controlla, che cosa succede se fallisce e quanto dura, con un esempio vero.',
         },
       ],
     },

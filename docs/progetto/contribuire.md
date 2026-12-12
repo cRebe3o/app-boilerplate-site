@@ -6,6 +6,9 @@ su un branch, si rilascia a lotti. Questa pagina descrive il giro: che cos'è `a
 lavora, come si porta una modifica nel template, come si verifica e si rilascia, e come si tiene
 aggiornato questo sito.
 
+Il giro intero, dalla modifica al deploy dei progetti, con i tempi di ogni passo e che cosa blocca
+un rilascio, è in [Come funziona il ciclo di lavoro](ciclo-di-lavoro.md).
+
 ## `app-demo`: il progetto di riferimento
 
 `app-demo` è un progetto generato dal template e tenuto **allineato** ad esso: stesso codice
@@ -334,6 +337,7 @@ rilascio. La mappa:
 | Hangfire, un lavoro programmato o il pannello | [Lavori programmati](../infrastructure/lavori-programmati.md) |
 | una scelta di progetto | [Decisioni](../infrastructure/decisioni.md) |
 | il modo di lavorare sul template | questa pagina |
+| un passo del giro (una skill di rilascio o di update, una Action, l’ordine dei passi) | [Come funziona il ciclo di lavoro](ciclo-di-lavoro.md) |
 
 Gli esempi presi da app-demo restano tali, con la nota che lo dice: si aggiornano quando cambia
 app-demo, non il template. Un controllo che vale la pena fare a ogni giro è cercare nei Markdown i
@@ -342,5 +346,6 @@ costa un minuto e trova le pagine rimaste indietro.
 
 ## Da qui
 
+- [Come funziona il ciclo di lavoro](ciclo-di-lavoro.md) — il giro intero, passo per passo, con i tempi
 - [Generare e aggiornare](generazione.md) — `copier copy` e `copier update`, dall'altra parte del giro
 - [Le skill Claude](../claude/skill.md) — le skill nascono nei progetti e tornano al template per questa strada

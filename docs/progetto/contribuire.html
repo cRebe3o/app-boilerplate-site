@@ -31,6 +31,7 @@
             <li><a href="../progetto/generazione.html">Generare e aggiornare</a></li>
             <li><a href="../progetto/configurazione.html">Configurazione</a></li>
             <li><a href="../progetto/contribuire.html" aria-current="page">Contribuire al template</a></li>
+            <li><a href="../progetto/ciclo-di-lavoro.html">Come funziona il ciclo di lavoro</a></li>
           </ul>
         </div>
         <div class="nav-group">
@@ -127,6 +128,8 @@
 su un branch, si rilascia a lotti. Questa pagina descrive il giro: che cos'è <code>app-demo</code>, dove si
 lavora, come si porta una modifica nel template, come si verifica e si rilascia, e come si tiene
 aggiornato questo sito.</p>
+<p>Il giro intero, dalla modifica al deploy dei progetti, con i tempi di ogni passo e che cosa blocca
+un rilascio, è in <a href="ciclo-di-lavoro.html">Come funziona il ciclo di lavoro</a>.</p>
 <h2 id="app-demo-il-progetto-di-riferimento"><code>app-demo</code>: il progetto di riferimento</h2>
 <p><code>app-demo</code> è un progetto generato dal template e tenuto <strong>allineato</strong> ad esso: stesso codice
 dell'impianto, con lo slug <code>AppDemo</code> al posto di <code>[[ project_slug ]]</code>. In più ha una sezione di
@@ -533,6 +536,10 @@ rilascio. La mappa:</p>
 <td>il modo di lavorare sul template</td>
 <td>questa pagina</td>
 </tr>
+<tr>
+<td>un passo del giro (una skill di rilascio o di update, una Action, l’ordine dei passi)</td>
+<td><a href="ciclo-di-lavoro.html">Come funziona il ciclo di lavoro</a></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -542,6 +549,7 @@ nomi che non esistono più (una skill rinominata, un pacchetto rimosso): un <cod
 costa un minuto e trova le pagine rimaste indietro.</p>
 <h2 id="da-qui">Da qui</h2>
 <ul>
+<li><a href="ciclo-di-lavoro.html">Come funziona il ciclo di lavoro</a> — il giro intero, passo per passo, con i tempi</li>
 <li><a href="generazione.html">Generare e aggiornare</a> — <code>copier copy</code> e <code>copier update</code>, dall'altra parte del giro</li>
 <li><a href="../claude/skill.html">Le skill Claude</a> — le skill nascono nei progetti e tornano al template per questa strada</li>
 </ul>
@@ -552,7 +560,7 @@ costa un minuto e trova le pagine rimaste indietro.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.1.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>
