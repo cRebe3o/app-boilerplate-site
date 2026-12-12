@@ -31,11 +31,11 @@ Si possono comunque richiamare per nome quando si vuole essere espliciti sul pat
 | **`db-entity`** | Una nuova entità: l'aggregato in `Domain/`, la sua `IEntityTypeConfiguration`, il repository e la **doppia migration** SQL Server + Postgres |
 | **`audit-log`** | Come funziona l'audit automatico via `AuditLogInterceptor` e che cosa deve fare un repository perché lo snapshot *prima* sia corretto. Un handler non scrive mai l'audit a mano. Vedi [Audit log](../infrastructure/audit-log.md) |
 | **`permissions`** | Un permesso nuovo end-to-end: policy sull'endpoint, guardia di rotta, `v-if` nella UI e voce nel seed |
-| **`pagination`** | Una lista che deve paginare lato server: `PagedResponse` sul backend, `v-data-table-server` sul frontend |
+| **`pagination`** | Una lista letta a pagine dal server: `PagedResponse` sul backend; sul frontend `useServerTable` con `name`, `items` e `failed`, il totale accanto al titolo (`ListTotal`) e il fondo per l'infinite scrolling, che è il default, o per le pagine |
 | **`search-filter`** | Ricerca testuale o filtri su una lista, con il `Where` dinamico lato EF e, lato Vue, il debounce e `filters`/`clearFilters` di `useServerTable`: lo stato resta nell'indirizzo |
 | **`bulk-operations`** | Cancellazioni o modifiche multiple, con `ExecuteDelete`/`ExecuteUpdate` e la selezione a checkbox |
 | **`export-csv`** | Esportazione dei dati in CSV o Excel: endpoint che genera il file e pulsante di download |
-| **`file-upload`** | Upload di file con `IFormFile`, storage e anteprima lato client |
+| **`file-upload`** | Upload di file con `IFormFile`, storage e anteprima lato client. Il service invia un `FormData` senza impostare `Content-Type`, e un file troppo grande o di un formato non accettato (413, 415) ha il suo messaggio |
 | **`soft-delete`** | Cancellazione logica con `IsDeleted` e query filter globale. **Da usare solo se richiesto esplicitamente**: il default del template è la cancellazione fisica |
 
 ## Frontend
@@ -71,7 +71,7 @@ genera migration).
 | `/remove-field <Entità>` | L'operazione inversa: chiede conferma prima della migration che cancella i dati |
 | `/revisione` | Rilegge le modifiche del branch rispetto a `main` (o i percorsi indicati) contro le convenzioni del progetto, comprese le forme singolare e plurale dei numeri nei testi, i codici di errore, le conferme che nominano l'elemento, le regex nuove su input dell'utente (ancorate, senza quantificatori che si contendono i caratteri, su un campo con lunghezza massima) e gli errori tipici di .NET che non trovano né il compilatore né i test (`async void`, `.Result` e `.Wait()`, `new HttpClient()`, `DbContext` in un singleton o in parallelo, scope mancanti, lavoro "fire-and-forget" in una richiesta, `catch` che inghiotte), senza modificare file |
 | `/fix <descrizione>` | Trova la causa di un bug, la dimostra con un test (sempre, e lo vede rosso prima di correggere), la corregge e verifica; segnala lo stesso errore se lo trova altrove |
-| `/aggiorna-dal-template [versione]` | Porta nel progetto una versione nuova del template: prima elenca le domande nuove di Copier e chiede la risposta (che passa con `--data`), poi `copier update` su un branch nuovo, conflitti risolti conservando il codice del progetto, i task saltati da `--skip-tasks` (dipendenze, strumenti, chiavi di Grafana), `pnpm verify`. Merge e push solo dopo una conferma. Copre anche un `.copier-answers.yml` mancante e la scelta del suo `_commit` |
+| `/aggiorna-dal-template [versione]` | Porta nel progetto una versione nuova del template: prima elenca le domande nuove di Copier e chiede la risposta (che passa con `--data`), poi `copier update` su un branch nuovo, conflitti risolti conservando il codice del progetto, i task saltati da `--skip-tasks` (dipendenze, strumenti, chiavi di Grafana), `pnpm verify`. Merge e push solo dopo una conferma. Misura i suoi passi e chiude con la tabella dei tempi e la riga di stato. Copre anche un `.copier-answers.yml` mancante e la scelta del suo `_commit` |
 
 Chi mantiene il template ha un comando in più, `/rilascio-template [versione]`, che sta nella
 `.claude/` alla radice di `app-boilerplate` e quindi non arriva ai progetti generati: verifica una

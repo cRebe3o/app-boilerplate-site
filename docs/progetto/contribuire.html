@@ -116,6 +116,8 @@
           <li class="lvl-3"><a href="#la-action">La Action</a></li>
           <li class="lvl-2"><a href="#rilasciare-a-lotti">Rilasciare a lotti</a></li>
           <li class="lvl-3"><a href="#la-prova-nel-browser">La prova nel browser</a></li>
+          <li class="lvl-3"><a href="#i-progetti-di-prova-nel-cestino">I progetti di prova nel cestino</a></li>
+          <li class="lvl-3"><a href="#i-tempi">I tempi</a></li>
           <li class="lvl-3"><a href="#l-ordine-template-app-demo-sito">L'ordine: template → app-demo → sito</a></li>
           <li class="lvl-2"><a href="#aggiornare-le-dipendenze">Aggiornare le dipendenze</a></li>
           <li class="lvl-3"><a href="#quando-arriva-e-che-cosa-si-fa">Quando arriva e che cosa si fa</a></li>
@@ -385,7 +387,7 @@ Che cosa chiede a mano ogni versione maggiore è in
 <h3 id="la-prova-nel-browser">La prova nel browser</h3>
 <p><code>pnpm verify</code> non apre l'app. Le modifiche che si vedono si provano una volta sola, a fine lotto, e la
 prova la fa <strong>Claude con Chrome</strong> (l'estensione Claude in Chrome), dentro <code>/rilascio-template</code>, su
-uno dei progetti di prova, prima di cancellarli. Non si chiede mai a chi mantiene il template.</p>
+uno dei progetti di prova, prima di spostarli nel cestino. Non si chiede mai a chi mantiene il template.</p>
 <ul>
 <li><strong>Che cosa si prova.</strong> In <code>docs/backlog.md</code> c'è la lista &quot;Da provare nel browser a fine lotto&quot;:
 chi fa una modifica da vedere aggiunge la sua riga, con che cosa cliccare e che cosa aspettarsi.
@@ -403,6 +405,23 @@ nessuna prova se n'è accorta.</li>
 con il suo test; ciò che non blocca diventa una voce del backlog. Alla fine Claude chiude la
 scheda, ferma i processi che ha avviato e cancella il database di prova.</li>
 </ul>
+<h3 id="i-progetti-di-prova-nel-cestino">I progetti di prova nel cestino</h3>
+<p>A verifica finita le cartelle generate in <code>C:\tmp</code> <strong>non si cancellano</strong>: si spostano in
+<code>C:\tmp\_cestino</code>, con data e ora nel nome. Cancellare sei progetti con <code>node_modules</code> è arrivato a
+durare 17 minuti; spostarli sullo stesso disco è una rinomina, istantanea.</p>
+<pre><code class="language-powershell">dotnet <span class="hljs-built_in">build-server</span> shutdown        <span class="hljs-comment"># chiude i processi che tengono aperti i file</span>
+<span class="hljs-built_in">New-Item</span> <span class="hljs-literal">-ItemType</span> Directory <span class="hljs-literal">-Force</span> C:\tmp\_cestino | <span class="hljs-built_in">Out-Null</span>
+<span class="hljs-built_in">Move-Item</span> C:\tmp\rt<span class="hljs-literal">-931a</span> <span class="hljs-string">&quot;C:\tmp\_cestino\<span class="hljs-variable">$</span>(Get-Date -Format yyyy-MM-dd_HHmmss)_rt-931a&quot;</span>
+<span class="hljs-built_in">Test-Path</span> C:\tmp\rt<span class="hljs-literal">-931a</span>            <span class="hljs-comment"># deve dire False</span>
+</code></pre>
+<p>Prima si fermano backend e frontend avviati per la prova, e il database di prova si cancella. Il cestino
+lo svuota chi mantiene il template, cancellandolo tutto.</p>
+<h3 id="i-tempi">I tempi</h3>
+<p>Ogni passo si misura, e le misure vanno in <code>C:\repos\_tempi\</code>, un CSV per repository
+(<code>app-boilerplate.csv</code>, <code>app-demo.csv</code>, <code>app-boilerplate-site.csv</code>). Sono queste misure a dire quale
+passo vale la pena accorciare: lo spostamento nel cestino è nato così. Il formato e la riga di stato
+con cui finisce ogni messaggio sono in
+<a href="../claude/lavorare-con-claude.html#la-tabella-dei-tempi-e-la-riga-di-stato">Lavorare con Claude</a>.</p>
 <h3 id="l-ordine-template-app-demo-sito">L'ordine: template → app-demo → sito</h3>
 <ol>
 <li><strong>Template</strong>: rilasciato, con il tag.</li>
@@ -560,7 +579,7 @@ costa un minuto e trova le pagine rimaste indietro.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

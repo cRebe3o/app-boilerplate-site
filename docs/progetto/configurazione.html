@@ -116,6 +116,7 @@
           <li class="lvl-3"><a href="#grafana-solo-con-include-grafana"><code>Grafana</code> (solo con <code>include_grafana</code>)</a></li>
           <li class="lvl-3"><a href="#come-arrivano-agli-handler">Come arrivano agli handler</a></li>
           <li class="lvl-2"><a href="#frontend-le-variabili-vite">Frontend: le variabili <code>VITE_*</code></a></li>
+          <li class="lvl-3"><a href="#scegliere-come-scorrono-le-liste">Scegliere come scorrono le liste</a></li>
           <li class="lvl-2"><a href="#le-variabili-copier">Le variabili Copier</a></li>
           <li class="lvl-2"><a href="#i-tre-ambienti-in-pratica">I tre ambienti, in pratica</a></li>
           <li class="lvl-2"><a href="#checklist-non-parte">Checklist &quot;non parte&quot;</a></li>
@@ -579,6 +580,11 @@ file).</p>
 <td>Impostata dalla variabile Copier <code>access_mode</code>. <code>private</code> manda al login qualsiasi anonimo; con <code>msal</code> il login va direttamente a Microsoft (non dopo &quot;Esci&quot;, non di ritorno da Microsoft con un errore, non dopo una sessione scaduta)</td>
 </tr>
 <tr>
+<td><code>VITE_LIST_PAGING</code></td>
+<td><code>infinite</code> (default) · <code>pagination</code></td>
+<td>Come scorrono <strong>tutte</strong> le liste, su desktop e sul telefono: le righe arrivano scorrendo, 25 alla volta, oppure a pagine numerate. Ogni valore diverso da <code>pagination</code> vale <code>infinite</code></td>
+</tr>
+<tr>
 <td><code>VITE_MSAL_CLIENT_ID</code> · <code>VITE_MSAL_TENANT_ID</code></td>
 <td>dal portale Azure</td>
 <td>Solo con <code>msal</code>: l'app registration della <strong>SPA</strong></td>
@@ -599,6 +605,18 @@ file).</p>
 <p>Nel codice nessun file legge <code>import.meta.env</code> direttamente: lo fa solo <code>config/app.config.ts</code>,
 che espone valori già normalizzati. Una variabile nuova si aggiunge in tre posti: <code>.env</code>,
 <code>vite-env.d.ts</code> (il tipo) e <code>app.config.ts</code>.</p>
+<h3 id="scegliere-come-scorrono-le-liste">Scegliere come scorrono le liste</h3>
+<p>Di base non c'è niente da fare: le liste sono a infinite scrolling. Per averle a pagine si cambia una
+riga in <code>apps/frontend/.env</code>, che è committato e vale per tutti:</p>
+<pre><code class="language-bash">VITE_LIST_PAGING=pagination
+</code></pre>
+<p>Poi si riavvia Vite, o in produzione si ricostruisce il frontend. Non serve ripeterla in
+<code>.env.production</code>: Vite legge <code>.env</code> anche con <code>vite build</code>.</p>
+<p>Attenzione a <code>.env.local</code>, che vince su <code>.env</code>. In <code>.env.local.example</code> la riga è commentata apposta:
+se la si attiva lì, si cambia modalità solo sulla propria macchina, e può sembrare che il valore di
+<code>.env</code> non abbia effetto. Serve per provare l'altra modalità in locale, poi si ricommenta.</p>
+<p>Come si comportano le due modalità, e che cosa deve avere una lista, è in
+<a href="../frontend/convenzioni.html#infinite-scrolling-o-pagine">Convenzioni e flussi</a>.</p>
 <h2 id="le-variabili-copier">Le variabili Copier</h2>
 <p>Alcune chiavi nascono già valorizzate alla generazione, dalle risposte a Copier. Non sono
 configurazione a runtime: sono il punto di partenza.</p>
@@ -683,6 +701,9 @@ database (tipico dietro un connection pooler): va creato a monte.</li>
 schema compreso.</li>
 <li><strong>Login MSAL &quot;utente non trovato&quot;</strong> → <code>Seed:AdminUsername</code> non coincide con l'email dell'account
 Entra ID, oppure il seed è già stato fatto con un altro username.</li>
+<li><strong>Ho cambiato <code>VITE_LIST_PAGING</code> e le liste scorrono come prima</strong> → Vite non è stato riavviato, o
+<code>.env.local</code> ha una riga <code>VITE_LIST_PAGING</code> che vince su <code>.env</code>. Se resta a pagine una lista sola, non
+è adattata: lo dice la console.</li>
 <li><strong>Il frontend chiama <code>localhost</code> in produzione</strong> → <code>VITE_API_BASE_URL</code> non è stata impostata
 prima della build.</li>
 </ul>
@@ -699,7 +720,7 @@ prima della build.</li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

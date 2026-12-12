@@ -162,6 +162,27 @@ rilasciato. Valgono le stesse protezioni del tag spinto (solo il proprietario, a
 lancia l'esecuzione; tag esistente con commit su `main`); `build` si salta e parte solo `deploy`.
 Serve a rimettere in pari un server rimasto spento durante un rilascio.
 
+**Run workflow non torna indietro** (dalla 9.2.0). Prima del backup e di `deploy.sh`, il job confronta il
+tag scelto con quello in uso sul server (`APP_TAG` nel `.env`):
+
+| Tag in uso | Tag scelto | Che cosa succede |
+|---|---|---|
+| `v1.9.0` | `v1.10.0` | parte: è più nuovo (conta la versione, non l'ordine alfabetico) |
+| `v1.9.0` | `v1.9.0` | parte: è un rilancio |
+| `v1.9.0` | `v1.8.0` | **si ferma** senza toccare niente: tornare indietro si fa a mano, con il backup |
+| `v1.3.0` | `v1.3.0-rc1` | **si ferma**: la versione finale è più nuova della sua pre-release |
+
+Il motivo è il database: se il tag più nuovo ha applicato una migration, il codice vecchio non la
+conosce. Per questo conta anche un rilascio **fallito a metà**: `deploy.sh` scrive il tag che sta
+provando in `APP_TAG_ATTEMPTED` prima di avviarlo, e il confronto si fa con il più recente dei due. Se
+`v1.4.0` è fallito dopo la migration, si può rilanciare `v1.4.0` ma non `v1.3.0`.
+
+**Un Run workflow può cancellare un rilascio in attesa.** Su un server parte un rilascio alla volta e ne
+aspetta al massimo uno: accodandone un altro, GitHub cancella, senza errore, quello che aspettava. Per
+esempio: `v1.3.0` è in corso, `v1.4.0` aspetta, si lancia Run workflow di `v1.3.0`: `v1.4.0` sparisce.
+Prima di un Run workflow si controlla in **Actions** che non ci sia niente in corso o in attesa; un
+rilascio cancellato si rilancia.
+
 **Le immagini vengono dal commit del tag.** Il build mette in ogni immagine la label
 `org.opencontainers.image.revision` con il commit da cui viene. Prima di `deploy.sh`, il job
 `deploy` chiede a Compose le immagini dell'app (tutte tranne quella del database), le scarica da
@@ -178,7 +199,8 @@ torna indietro:
 
 1. **Il backup**, se il rilascio ha applicato una migration: il codice vecchio non la conosce. Si
    ripristina il backup fatto subito prima di quel rilascio; il suo nome è nel log del job, alla
-   riga `Backup:`. I dati scritti dopo si perdono.
+   riga `Backup:`. Se lo stesso tag è fallito più volte, serve quello di prima del **primo** tentativo: i
+   successivi sono già migrati, e `deploy.sh` lo ricorda. I dati scritti dopo si perdono.
 2. **Il tag precedente**, lanciando `deploy.sh <tag>` dal server come utente `deploy`. Le immagini
    degli ultimi tre tag sono già sul server, quindi non serve il login a GHCR. `deploy.sh` mette
    sul server il `backup.sh` della cartella da cui lo lanci: dal checkout dell'ultimo rilascio,

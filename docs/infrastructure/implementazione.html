@@ -410,7 +410,49 @@ sua riga (skill <code>db-entity</code>).</p>
 un <code>OperationCanceledException</code> con <code>RequestAborted</code> già scattato non è un guasto del server. Il
 middleware lo registra a livello <code>Debug</code>, risponde 499 senza corpo e non scrive in <code>ErrorLogs</code>. Un
 annullamento senza <code>RequestAborted</code>, come un timeout interno, resta un 500.</p>
-<p>Che stiano nel <strong>dominio</strong> e non in un progetto di utilità è coerente con il resto: un contratto
+<h4 id="corpo-troppo-grande-o-formato-non-accettato-413-e-415">Corpo troppo grande o formato non accettato: 413 e 415</h4>
+<p>Due rifiuti non nascono da un'eccezione del dominio ma dalla <strong>forma della richiesta</strong>, e capitano
+soprattutto inviando file:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Stato</th>
+<th>Quando</th>
+<th>Codice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>413</strong> Payload Too Large</td>
+<td>il corpo supera il limite: circa 28 MB per Kestrel, o quello più stretto dell'endpoint</td>
+<td><code>PayloadTooLarge</code></td>
+</tr>
+<tr>
+<td><strong>415</strong> Unsupported Media Type</td>
+<td>l'endpoint non legge quel <code>Content-Type</code>: per esempio aspetta un file e riceve JSON</td>
+<td><code>UnsupportedMediaType</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Il framework li risponde <strong>senza corpo</strong>: chi usa l'app vedrebbe un errore senza spiegazione, e nel log
+non resterebbe niente. Il middleware li completa con un ProblemDetails che ha titolo e codice, così il
+frontend li traduce, e scrive nel log un avviso con ciò che serve per capire:</p>
+<pre><code>Unsupported media type: POST /api/products/12/image, Content-Type application/json, Content-Length 11. This endpoint does not accept the request Content-Type.
+</code></pre>
+<p>Da questa riga si legge la causa: il file è partito come JSON, 11 byte, cioè <code>{&quot;file&quot;:{}}</code>. <strong>Il corpo non
+finisce mai nel log</strong>, perché può contenere dati personali.</p>
+<p>Un endpoint che deve accettare meno dei 28 MB lo dichiara, e il rifiuto arriva prima che il corpo venga
+letto:</p>
+<pre><code class="language-csharp"><span class="hljs-keyword">group</span>.MapPost(<span class="hljs-string">&quot;/{id:int}/image&quot;</span>, UploadImage)
+    .WithMaxRequestBodySize(<span class="hljs-number">6</span> * <span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>);   <span class="hljs-comment">// 6 MB: un po&#x27; più del file ammesso, per il resto del multipart</span>
+</code></pre>
+<p>Davanti al backend può esserci un proxy con un limite suo, spesso più basso: un 413 senza righe nel log
+del backend viene da lì. Il lato frontend è in
+<a href="../frontend/convenzioni.html#inviare-un-file">Inviare un file</a>.</p>
+<h4 id="perche-le-eccezioni-stanno-nel-dominio">Perché le eccezioni stanno nel dominio</h4>
+<p>Che le eccezioni stiano nel <strong>dominio</strong> e non in un progetto di utilità è coerente con il resto: un contratto
 confermato che rifiuta una modifica sta esprimendo una regola di business, non un errore tecnico.</p>
 <p>Il formato è sempre <strong>ProblemDetails</strong> (RFC 7807), con due campi in più: <code>code</code> e <code>params</code>. Un
 errore di validazione ha anche <code>fieldErrors</code>, con codice, parametri e messaggio per ogni campo. Un
@@ -775,7 +817,7 @@ fanno fallire la build.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

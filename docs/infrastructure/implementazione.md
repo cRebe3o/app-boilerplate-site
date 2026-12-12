@@ -329,7 +329,42 @@ un `OperationCanceledException` con `RequestAborted` già scattato non è un gua
 middleware lo registra a livello `Debug`, risponde 499 senza corpo e non scrive in `ErrorLogs`. Un
 annullamento senza `RequestAborted`, come un timeout interno, resta un 500.
 
-Che stiano nel **dominio** e non in un progetto di utilità è coerente con il resto: un contratto
+#### Corpo troppo grande o formato non accettato: 413 e 415
+
+Due rifiuti non nascono da un'eccezione del dominio ma dalla **forma della richiesta**, e capitano
+soprattutto inviando file:
+
+| Stato | Quando | Codice |
+|---|---|---|
+| **413** Payload Too Large | il corpo supera il limite: circa 28 MB per Kestrel, o quello più stretto dell'endpoint | `PayloadTooLarge` |
+| **415** Unsupported Media Type | l'endpoint non legge quel `Content-Type`: per esempio aspetta un file e riceve JSON | `UnsupportedMediaType` |
+
+Il framework li risponde **senza corpo**: chi usa l'app vedrebbe un errore senza spiegazione, e nel log
+non resterebbe niente. Il middleware li completa con un ProblemDetails che ha titolo e codice, così il
+frontend li traduce, e scrive nel log un avviso con ciò che serve per capire:
+
+```
+Unsupported media type: POST /api/products/12/image, Content-Type application/json, Content-Length 11. This endpoint does not accept the request Content-Type.
+```
+
+Da questa riga si legge la causa: il file è partito come JSON, 11 byte, cioè `{"file":{}}`. **Il corpo non
+finisce mai nel log**, perché può contenere dati personali.
+
+Un endpoint che deve accettare meno dei 28 MB lo dichiara, e il rifiuto arriva prima che il corpo venga
+letto:
+
+```csharp
+group.MapPost("/{id:int}/image", UploadImage)
+    .WithMaxRequestBodySize(6 * 1024 * 1024);   // 6 MB: un po' più del file ammesso, per il resto del multipart
+```
+
+Davanti al backend può esserci un proxy con un limite suo, spesso più basso: un 413 senza righe nel log
+del backend viene da lì. Il lato frontend è in
+[Inviare un file](../frontend/convenzioni.md#inviare-un-file).
+
+#### Perché le eccezioni stanno nel dominio
+
+Che le eccezioni stiano nel **dominio** e non in un progetto di utilità è coerente con il resto: un contratto
 confermato che rifiuta una modifica sta esprimendo una regola di business, non un errore tecnico.
 
 Il formato è sempre **ProblemDetails** (RFC 7807), con due campi in più: `code` e `params`. Un

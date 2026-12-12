@@ -232,7 +232,7 @@ Che cosa chiede a mano ogni versione maggiore è in
 
 `pnpm verify` non apre l'app. Le modifiche che si vedono si provano una volta sola, a fine lotto, e la
 prova la fa **Claude con Chrome** (l'estensione Claude in Chrome), dentro `/rilascio-template`, su
-uno dei progetti di prova, prima di cancellarli. Non si chiede mai a chi mantiene il template.
+uno dei progetti di prova, prima di spostarli nel cestino. Non si chiede mai a chi mantiene il template.
 
 - **Che cosa si prova.** In `docs/backlog.md` c'è la lista "Da provare nel browser a fine lotto":
   chi fa una modifica da vedere aggiunge la sua riga, con che cosa cliccare e che cosa aspettarsi.
@@ -249,6 +249,30 @@ uno dei progetti di prova, prima di cancellarli. Non si chiede mai a chi mantien
 - **L'esito** è una tabella, una riga per prova. Un problema trovato si corregge prima di rilasciare,
   con il suo test; ciò che non blocca diventa una voce del backlog. Alla fine Claude chiude la
   scheda, ferma i processi che ha avviato e cancella il database di prova.
+
+### I progetti di prova nel cestino
+
+A verifica finita le cartelle generate in `C:\tmp` **non si cancellano**: si spostano in
+`C:\tmp\_cestino`, con data e ora nel nome. Cancellare sei progetti con `node_modules` è arrivato a
+durare 17 minuti; spostarli sullo stesso disco è una rinomina, istantanea.
+
+```powershell
+dotnet build-server shutdown        # chiude i processi che tengono aperti i file
+New-Item -ItemType Directory -Force C:\tmp\_cestino | Out-Null
+Move-Item C:\tmp\rt-931a "C:\tmp\_cestino\$(Get-Date -Format yyyy-MM-dd_HHmmss)_rt-931a"
+Test-Path C:\tmp\rt-931a            # deve dire False
+```
+
+Prima si fermano backend e frontend avviati per la prova, e il database di prova si cancella. Il cestino
+lo svuota chi mantiene il template, cancellandolo tutto.
+
+### I tempi
+
+Ogni passo si misura, e le misure vanno in `C:\repos\_tempi\`, un CSV per repository
+(`app-boilerplate.csv`, `app-demo.csv`, `app-boilerplate-site.csv`). Sono queste misure a dire quale
+passo vale la pena accorciare: lo spostamento nel cestino è nato così. Il formato e la riga di stato
+con cui finisce ogni messaggio sono in
+[Lavorare con Claude](../claude/lavorare-con-claude.md#la-tabella-dei-tempi-e-la-riga-di-stato).
 
 ### L'ordine: template → app-demo → sito
 

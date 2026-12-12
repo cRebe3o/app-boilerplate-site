@@ -458,7 +458,8 @@ tag&quot;, e senza tag non ha una versione a cui puntare.</p>
 qualsiasi altra modifica.</p>
 </blockquote>
 <h3 id="le-versioni-che-chiedono-qualcosa-a-mano">Le versioni che chiedono qualcosa a mano</h3>
-<p>Una versione <strong>maggiore</strong> del template vuol dire che dopo l'update qualcosa si fa a mano. Il
+<p>Una versione <strong>maggiore</strong> del template vuol dire che dopo l'update qualcosa si fa a mano; a volte
+anche una minore chiede un passo a chi ha personalizzato ciò che cambia. Il
 dettaglio è nel <code>CHANGELOG.md</code> del template, alla voce <em>Che cosa fa chi aggiorna</em> di ogni versione.</p>
 <p><strong>7.0.0 — correzioni di sicurezza.</strong> Dopo l'update:</p>
 <div class="table-wrap">
@@ -610,6 +611,119 @@ prima del merge rilegge l'update con <code>/code-review high</code> e <code>/sec
 dettaglio: <a href="../deploy/server.html#i-backup">Deploy sul tuo server</a> per i backup e Run workflow,
 <a href="../claude/ciclo-di-una-modifica.html#5-revisionare">Il ciclo di una modifica</a> per <code>/revisione</code>,
 <code>/code-review</code> e <code>REVIEW.md</code>.</p>
+<p><strong>9.2.0 — logo in due versioni, campi in sola lettura, invio dei file.</strong> È minore, ma chi ha
+personalizzato queste parti ha qualcosa da fare:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Chi</th>
+<th>Che cosa fa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chi aveva sostituito <code>src/assets/logo.svg</code></td>
+<td>Quel file sparisce. Sposta il suo logo in <code>src/assets/brand/</code> come <code>logo-on-light</code> (per sfondi chiari) e prepara <code>logo-on-dark</code> (per sfondi scuri), SVG o PNG. Con un logo solo lo mette con uno dei due nomi e toglie l'altro segnaposto. La favicon va in <code>public/favicon.svg</code>. Vedi <a href="../frontend/struttura.html#il-logo-per-sfondi-chiari-e-scuri">Il logo</a></td>
+</tr>
+<tr>
+<td>Chi aveva aggiunto il logo in altri punti</td>
+<td>Usa <code>&lt;app-logo background=&quot;…&quot; /&gt;</code>, con il colore del tema che c'è sotto</td>
+</tr>
+<tr>
+<td>Chi ha campi <code>readonly</code> con stile messo a mano</td>
+<td>Toglie <code>class=&quot;field-readonly&quot;</code>, <code>append-inner-icon=&quot;mdi-lock-outline&quot;</code> e <code>hint=&quot;t('common.readonlyFieldHint')&quot;</code>: ora basta <code>readonly</code>, e il lucchetto comparirebbe due volte. La chiave non c'è più, e <code>locales.test.ts</code> lo segnala. Vedi <a href="../frontend/convenzioni.html#i-campi-in-sola-lettura">I campi in sola lettura</a></td>
+</tr>
+<tr>
+<td>Chi invia file e imposta <code>Content-Type</code> a mano</td>
+<td>Lo toglie: lo mette il browser. Vedi <a href="../frontend/convenzioni.html#inviare-un-file">Inviare un file</a></td>
+</tr>
+<tr>
+<td>Chi ha server senza Docker, e chi sviluppa</td>
+<td>Installa .NET <strong>10.0.16</strong>: il runtime <a href="http://ASP.NET" target="_blank" rel="noopener">ASP.NET</a> Core sul server, l'SDK sul computer. Corregge una vulnerabilità (CVE-2026-128145) anche nel runtime, che l'update non può aggiornare. Con Docker, una build locale vuole <code>docker build --pull</code>; <code>deploy.yml</code> prende già l'immagine nuova. Altri pacchetti <code>Microsoft.*</code> 10.0.x del progetto si portano alla 10.0.16</td>
+</tr>
+<tr>
+<td>Chi ha <code>include_deploy</code></td>
+<td>Niente: <strong>Run workflow</strong> ora si ferma davanti a un tag più vecchio di quello in uso. Vedi <a href="../deploy/server.html#rilasciare-e-controllare">Deploy sul tuo server</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>9.3.0 — infinite scrolling di default.</strong> È minore, ma <strong>si vede</strong>: dopo l'update le liste del template
+scorrono a infinite, e con loro quelle del progetto già adattate. Si sceglie una delle due strade:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Voglio…</th>
+<th>Che cosa faccio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>restare a pagine</td>
+<td><code>VITE_LIST_PAGING=pagination</code> in <code>apps/frontend/.env</code>. Basta questo</td>
+</tr>
+<tr>
+<td>passare all'infinite scrolling</td>
+<td>Adatto le liste del progetto, come qui sotto. Finché una lista non è adattata resta a pagine e continua a funzionare</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In tutti e due i casi:</p>
+<ul>
+<li>in <code>.env.local</code> si toglie, o si commenta, una riga <code>VITE_LIST_PAGING</code>: vincerebbe su <code>.env</code>;</li>
+<li>le chiavi <code>common.allShown</code> (&quot;Hai visto tutto&quot;) e <code>common.shownOf</code> (&quot;X di Y&quot;) non ci sono più. Se il
+progetto le usava, <code>locales.test.ts</code> lo segnala: al loro posto <code>common.endOfResults</code> e
+<code>common.results</code>.</li>
+</ul>
+<p><strong>9.3.1</strong> non chiede niente: porta due regole di lavoro per Claude, sui
+<a href="../claude/lavorare-con-claude.html#la-tabella-dei-tempi-e-la-riga-di-stato">tempi</a> e sulle
+<a href="../claude/come-lavora.html#le-regole-che-valgono-sempre">cartelle di prova</a>.</p>
+<p>Per tornare indietro da una di queste tre versioni basta il <code>git revert</code> del commit dell'update.</p>
+<h4 id="adattare-una-lista-all-infinite-scrolling">Adattare una lista all'infinite scrolling</h4>
+<p>Una lista del progetto scritta prima della 9.2.0 si adatta in quattro passi. Il riferimento è
+<code>UsersPage</code>; per una lista letta tutta in una volta (<code>v-data-table</code>) è <code>GroupsPage</code>.</p>
+<ol>
+<li>
+<p><strong>Le opzioni di <code>useServerTable</code>.</strong> Si aggiungono <code>name</code>, <code>items</code> e <code>failed</code> a <code>totalCount</code>, e si
+controlla che la lettura restituisca la promessa dello store:</p>
+<pre><code class="language-typescript"><span class="hljs-comment">// prima</span>
+<span class="hljs-keyword">const</span> { search, page, itemsPerPage, sortBy, onOptionsUpdate, reload } = <span class="hljs-title function_">useServerTable</span>(
+  <span class="hljs-function"><span class="hljs-params">query</span> =&gt;</span> { store.<span class="hljs-title function_">fetchOrders</span>(query) },
+  { <span class="hljs-attr">totalCount</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">totalCount</span> }
+)
+
+<span class="hljs-comment">// dopo</span>
+<span class="hljs-keyword">const</span> { rows, total, infinite, footer, loadMore, goToPage, setItemsPerPage,
+        search, page, itemsPerPage, sortBy, onOptionsUpdate, reload } = <span class="hljs-title function_">useServerTable</span>(
+  <span class="hljs-function"><span class="hljs-params">query</span> =&gt;</span> store.<span class="hljs-title function_">fetchOrders</span>(query),       <span class="hljs-comment">// senza graffe: restituisce la promessa</span>
+  {
+    <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;ordini&#x27;</span>,                        <span class="hljs-comment">// diverso dalle altre liste della stessa pagina</span>
+    <span class="hljs-attr">items</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">orders</span>,
+    <span class="hljs-attr">failed</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">loadFailed</span>,
+    <span class="hljs-attr">totalCount</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">totalCount</span>,
+  }
+)
+</code></pre>
+</li>
+<li>
+<p><strong>Le righe.</strong> Tabella ed elenco per telefono mostrano <code>rows</code> invece di <code>store.orders</code>, e la tabella
+prende <code>:page=&quot;infinite ? 1 : page&quot;</code>.</p>
+</li>
+<li>
+<p><strong>Il fondo.</strong> Nello slot <code>#bottom</code> della tabella <code>ListInfiniteFooter</code> se <code>infinite</code>, altrimenti
+<code>ListPageFooter</code>; sotto l'elenco <code>ListInfiniteFooter</code>, o <code>MobileListPager</code> se non <code>infinite</code>.</p>
+</li>
+<li>
+<p><strong>Il totale.</strong> <code>&lt;list-total :total=&quot;total&quot; :loading=&quot;store.loading&quot; /&gt;</code> accanto al titolo, e via ogni
+altro conteggio.</p>
+</li>
+</ol>
+<p>Il fondo a pagine e il totale sono facoltativi: servono ad avere liste uguali a quelle del template. Il
+codice completo è in <a href="../frontend/convenzioni.html#la-pagina-completa">Convenzioni e flussi</a>. In sviluppo,
+un nome o una promessa che mancano danno un errore che dice che cosa manca.</p>
 <h2 id="problemi-tipici-in-locale">Problemi tipici in locale</h2>
 <p>I problemi di autenticazione hanno la loro tabella in
 <a href="../autenticazione/autenticazione.html#diagnostica">Autenticazione</a>; questi sono quelli della
@@ -668,7 +782,7 @@ macchina di sviluppo.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

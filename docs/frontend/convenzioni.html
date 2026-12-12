@@ -107,12 +107,19 @@
           <li class="lvl-2"><a href="#il-flusso-di-una-feature">Il flusso di una feature</a></li>
           <li class="lvl-2"><a href="#tipi-generati-dal-backend">Tipi: generati dal backend</a></li>
           <li class="lvl-2"><a href="#lo-store-useasyncaction">Lo store: <code>useAsyncAction</code></a></li>
-          <li class="lvl-3"><a href="#liste-paginate-reload-con-l-ultima-query">Liste paginate: <code>reload()</code> con l'ultima query</a></li>
+          <li class="lvl-3"><a href="#liste-lette-a-pagine-reload-con-l-ultima-query">Liste lette a pagine: <code>reload()</code> con l'ultima query</a></li>
           <li class="lvl-2"><a href="#la-pagina-lista-useservertable">La pagina lista: <code>useServerTable</code></a></li>
+          <li class="lvl-3"><a href="#infinite-scrolling-o-pagine">Infinite scrolling o pagine</a></li>
+          <li class="lvl-3"><a href="#la-pagina-completa">La pagina completa</a></li>
+          <li class="lvl-3"><a href="#il-nome-e-la-promessa">Il nome e la promessa</a></li>
+          <li class="lvl-3"><a href="#il-totale-accanto-al-titolo-listtotal">Il totale accanto al titolo: <code>ListTotal</code></a></li>
+          <li class="lvl-3"><a href="#il-fondo-della-lista">Il fondo della lista</a></li>
+          <li class="lvl-3"><a href="#le-liste-che-non-passano-da-useservertable">Le liste che non passano da <code>useServerTable</code></a></li>
           <li class="lvl-3"><a href="#lo-stato-nell-indirizzo">Lo stato nell'indirizzo</a></li>
           <li class="lvl-3"><a href="#la-lista-vuota-listemptystate">La lista vuota: <code>ListEmptyState</code></a></li>
           <li class="lvl-3"><a href="#telefono-e-tablet">Telefono e tablet</a></li>
           <li class="lvl-2"><a href="#la-pagina-di-dettaglio">La pagina di dettaglio</a></li>
+          <li class="lvl-3"><a href="#i-campi-in-sola-lettura">I campi in sola lettura</a></li>
           <li class="lvl-3"><a href="#le-modifiche-non-salvate-useunsavedchanges">Le modifiche non salvate: <code>useUnsavedChanges</code></a></li>
           <li class="lvl-3"><a href="#il-ritorno-usebacknavigation">Il ritorno: <code>useBackNavigation</code></a></li>
           <li class="lvl-2"><a href="#i-dialog">I dialog</a></li>
@@ -123,6 +130,7 @@
           <li class="lvl-2"><a href="#dimensioni-quando-spezzare">Dimensioni: quando spezzare</a></li>
           <li class="lvl-2"><a href="#formattazione-useformatters">Formattazione: <code>useFormatters</code></a></li>
           <li class="lvl-2"><a href="#chiamate-api-e-sessione">Chiamate API e sessione</a></li>
+          <li class="lvl-3"><a href="#inviare-un-file">Inviare un file</a></li>
           <li class="lvl-2"><a href="#test">Test</a></li>
           <li class="lvl-2"><a href="#verifica">Verifica</a></li>
           <li class="lvl-2"><a href="#gli-errori-che-la-review-cerca">Gli errori che la review cerca</a></li>
@@ -130,7 +138,7 @@
         </ul>
       </nav>
 <p><a href="struttura.html">Struttura del progetto</a> dice <em>dove</em> sta ogni cosa. Questa pagina dice <em>come</em> le
-parti collaborano quando si scrive una feature: il giro di una lista paginata, la gestione degli
+parti collaborano quando si scrive una feature: il giro di una lista, che scorra a infinite o a pagine, la gestione degli
 errori, i dialog, i permessi, la navigazione, i test. Sono le regole che le skill <code>vue-feature</code>,
 <code>detail-page</code> e <code>vuetify-dialog-form</code> applicano, e che <code>/revisione</code> verifica.</p>
 <h2 id="il-flusso-di-una-feature">Il flusso di una feature</h2>
@@ -269,9 +277,9 @@ messaggio diventa generico.</li>
 <li><strong><code>run</code> su una scrittura</strong>: il dialog si chiude anche se il salvataggio è fallito, perché la
 promise si risolve comunque.</li>
 </ul>
-<h3 id="liste-paginate-reload-con-l-ultima-query">Liste paginate: <code>reload()</code> con l'ultima query</h3>
-<p>Le liste sono paginate e ordinate dal server, quindi dopo una scrittura <strong>non si appende</strong> alla
-lista: si ricarica. Lo store tiene l'ultima query e la riusa, così l'utente non torna a pagina 1 e
+<h3 id="liste-lette-a-pagine-reload-con-l-ultima-query">Liste lette a pagine: <code>reload()</code> con l'ultima query</h3>
+<p>Le liste sono lette a pagine e ordinate dal server, anche quando sullo schermo scorrono a infinite:
+quindi dopo una scrittura <strong>non si appende</strong> alla lista, si ricarica. Lo store tiene l'ultima query e la riusa, così l'utente non torna a pagina 1 e
 non perde la ricerca:</p>
 <pre><code class="language-typescript"><span class="hljs-keyword">let</span> <span class="hljs-attr">lastQuery</span>: <span class="hljs-title class_">SupplierListParams</span> | <span class="hljs-literal">undefined</span>
 
@@ -294,21 +302,84 @@ non perde la ricerca:</p>
 <p>Lo svuotamento dopo una lettura fallita non è un dettaglio: riaprendo la lista dal menu con il
 backend giù, senza, resterebbero le righe della volta prima, e chiuso l'avviso sembrerebbero dati
 appena caricati. Lo store espone <code>loadFailed</code> insieme a <code>loading</code> ed <code>error</code>.</p>
+<p>Un'azione di lettura <strong>restituisce la sua promessa</strong> (qui lo fa da sola, perché è <code>async</code>): chi
+scorre la lista deve sapere quando le righe sono arrivate. Il perché è in
+<a href="#il-nome-e-la-promessa">Il nome e la promessa</a>.</p>
 <h2 id="la-pagina-lista-useservertable">La pagina lista: <code>useServerTable</code></h2>
 <p><code>useServerTable</code> raccoglie la meccanica che ogni lista ripeteva: tradurre le opzioni di
-<code>v-data-table-server</code> in parametri di query, azzerare la pagina quando cambiano ricerca o filtri,
-evitare la doppia fetch quando Vuetify emette più eventi per la stessa azione, e tenere tutto
-<strong>nell'indirizzo</strong>.</p>
+<code>v-data-table-server</code> in parametri di query, ripartire dall'inizio quando cambiano ricerca o filtri,
+evitare la doppia fetch quando Vuetify emette più eventi per la stessa azione, tenere tutto
+<strong>nell'indirizzo</strong> e far scorrere la lista nel modo scelto dal progetto.</p>
+<h3 id="infinite-scrolling-o-pagine">Infinite scrolling o pagine</h3>
+<p>Tutte le liste dell'app scorrono allo stesso modo, su desktop e sul telefono. Lo decide <strong>una sola
+impostazione</strong>, <code>VITE_LIST_PAGING</code> in <code>apps/frontend/.env</code>, che il codice legge come
+<code>appConfig.listPaging</code>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Valore</th>
+<th>Come si scorre</th>
+<th>Fondo della lista</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>infinite</code> (<strong>default</strong>)</td>
+<td>25 righe, poi altre 25 ogni volta che il fondo si avvicina allo schermo</td>
+<td><code>ListInfiniteFooter</code>: &quot;Fine dei risultati&quot; quando non c'è altro, &quot;Riprova&quot; se una lettura fallisce</td>
+</tr>
+<tr>
+<td><code>pagination</code></td>
+<td>una pagina alla volta, scelta da chi usa l'app</td>
+<td><code>ListPageFooter</code>: numeri di pagina e frecce al centro, &quot;Righe per pagina&quot; a destra. Sul telefono le frecce di <code>MobileListPager</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>L'infinite scrolling è il default dalla 9.3.0, ed è il valore di qualsiasi testo diverso da
+<code>pagination</code>. Non c'è una scelta per singola lista né una diversa per il telefono: chi usa l'app
+trova lo stesso gesto ovunque. Il valore entra nella build, quindi cambiarlo chiede di ricostruire il
+frontend. Il <strong>backend non cambia</strong>: le liste chiamano le stesse API con <code>page</code> e <code>pageSize</code>.</p>
+<blockquote>
+<p><strong>Quando conviene <code>pagination</code>.</strong> Quando chi usa l'app ragiona per pagine: deve dire a un collega
+&quot;è a pagina 7&quot;, saltare verso la fine, o confrontare blocchi fissi di righe. Per cercare un
+elemento e aprirlo, che è il caso comune, l'infinite scrolling chiede un gesto in meno.</p>
+</blockquote>
+<p>Che cosa cambia per chi usa l'app con <code>infinite</code>:</p>
+<ul>
+<li>cambiando <strong>ricerca, filtri o ordinamento</strong> la lista riparte dalle prime 25 righe;</li>
+<li>tornando dal dettaglio con <strong>&quot;indietro&quot;</strong> si ritrovano le righe già caricate, alla stessa altezza;
+dal menu o da un link la lista riparte dall'inizio;</li>
+<li><strong>dopo una scrittura</strong>, o con &quot;Aggiorna&quot;, si rileggono tutte le righe già mostrate: una riga
+eliminata sparisce, e non si torna in cima;</li>
+<li>se una pagina <strong>non arriva</strong>, le righe già mostrate restano e in fondo compare &quot;Riprova&quot;;</li>
+<li><strong>uscendo</strong> (logout o sessione scaduta) le righe ricordate per &quot;indietro&quot; si cancellano: chi entra
+dopo nella stessa scheda non le vede.</li>
+</ul>
+<h3 id="la-pagina-completa">La pagina completa</h3>
 <pre><code class="language-vue"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;ts&quot;</span>&gt;</span><span class="language-javascript">
 <span class="hljs-keyword">const</span> store = <span class="hljs-title function_">useSuppliersStore</span>()
 <span class="hljs-keyword">const</span> { can } = <span class="hljs-title function_">usePermission</span>()
+<span class="hljs-keyword">const</span> { mobile } = <span class="hljs-title function_">useDisplay</span>()
 <span class="hljs-keyword">const</span> toast = <span class="hljs-title function_">useToastStore</span>()
 
 <span class="hljs-comment">// un filtro della pagina: il valore iniziale del ref è il default</span>
 <span class="hljs-keyword">const</span> active = ref&lt;boolean | <span class="hljs-literal">null</span>&gt;(<span class="hljs-literal">null</span>)
-<span class="hljs-keyword">const</span> { search, page, itemsPerPage, sortBy, onOptionsUpdate, reload, clearFilters } = <span class="hljs-title function_">useServerTable</span>(
+<span class="hljs-keyword">const</span> {
+  rows, total, infinite, footer, loadMore,      <span class="hljs-comment">// che cosa mostrare, e il fondo a infinite</span>
+  page, itemsPerPage, goToPage, setItemsPerPage, <span class="hljs-comment">// il fondo a pagine</span>
+  search, sortBy, onOptionsUpdate, reload, clearFilters,
+} = <span class="hljs-title function_">useServerTable</span>(
+  <span class="hljs-comment">// la lettura restituisce la promessa dello store: niente graffe</span>
   <span class="hljs-function"><span class="hljs-params">query</span> =&gt;</span> store.<span class="hljs-title function_">fetchSuppliers</span>({ ...query, <span class="hljs-attr">isActive</span>: active.<span class="hljs-property">value</span> ?? <span class="hljs-literal">undefined</span> }),
-  { <span class="hljs-attr">totalCount</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">totalCount</span>, <span class="hljs-attr">filters</span>: { active } }
+  {
+    <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;fornitori&#x27;</span>,                      <span class="hljs-comment">// diverso da quello delle altre liste della pagina</span>
+    <span class="hljs-attr">items</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">suppliers</span>,
+    <span class="hljs-attr">totalCount</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">totalCount</span>,
+    <span class="hljs-attr">failed</span>: <span class="hljs-function">() =&gt;</span> store.<span class="hljs-property">loadFailed</span>,
+    <span class="hljs-attr">filters</span>: { active },
+  }
 )
 
 <span class="hljs-comment">// lista senza righe: caricamento fallito, nessun risultato o lista davvero vuota</span>
@@ -325,40 +396,151 @@ evitare la doppia fetch quando Vuetify emette più eventi per la stessa azione, 
 </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
 
 <span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;d-flex align-center flex-wrap ga-2&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;text-h5&quot;</span>&gt;</span>{{ t(&#x27;suppliers.title&#x27;) }}<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list-total</span> <span class="hljs-attr">:total</span>=<span class="hljs-string">&quot;total&quot;</span> <span class="hljs-attr">:loading</span>=<span class="hljs-string">&quot;store.loading&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+
   <span class="hljs-tag">&lt;<span class="hljs-name">v-text-field</span> <span class="hljs-attr">v-model</span>=<span class="hljs-string">&quot;search&quot;</span> <span class="hljs-attr">:label</span>=<span class="hljs-string">&quot;t(&#x27;common.search&#x27;)&quot;</span> <span class="hljs-attr">prepend-inner-icon</span>=<span class="hljs-string">&quot;mdi-magnify&quot;</span> <span class="hljs-attr">clearable</span> /&gt;</span>
 
   <span class="hljs-tag">&lt;<span class="hljs-name">v-data-table-server</span>
-    <span class="hljs-attr">:headers</span>=<span class="hljs-string">&quot;headers&quot;</span> <span class="hljs-attr">:items</span>=<span class="hljs-string">&quot;store.suppliers&quot;</span> <span class="hljs-attr">:items-length</span>=<span class="hljs-string">&quot;store.totalCount&quot;</span>
-    <span class="hljs-attr">:loading</span>=<span class="hljs-string">&quot;store.loading&quot;</span> <span class="hljs-attr">:page</span>=<span class="hljs-string">&quot;page&quot;</span> <span class="hljs-attr">:items-per-page</span>=<span class="hljs-string">&quot;itemsPerPage&quot;</span>
-    <span class="hljs-attr">:items-per-page-options</span>=<span class="hljs-string">&quot;ITEMS_PER_PAGE_OPTIONS&quot;</span> <span class="hljs-attr">:sort-by</span>=<span class="hljs-string">&quot;sortBy&quot;</span>
+    <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;!mobile&quot;</span>
+    <span class="hljs-attr">:headers</span>=<span class="hljs-string">&quot;headers&quot;</span> <span class="hljs-attr">:items</span>=<span class="hljs-string">&quot;rows&quot;</span> <span class="hljs-attr">:items-length</span>=<span class="hljs-string">&quot;store.totalCount&quot;</span>
+    <span class="hljs-attr">:loading</span>=<span class="hljs-string">&quot;store.loading&quot;</span> <span class="hljs-attr">:page</span>=<span class="hljs-string">&quot;infinite ? 1 : page&quot;</span> <span class="hljs-attr">:items-per-page</span>=<span class="hljs-string">&quot;itemsPerPage&quot;</span>
+    <span class="hljs-attr">:sort-by</span>=<span class="hljs-string">&quot;sortBy&quot;</span>
     @<span class="hljs-attr">update:options</span>=<span class="hljs-string">&quot;onOptionsUpdate&quot;</span>
   &gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">template</span> #<span class="hljs-attr">no-data</span>&gt;</span>
       <span class="hljs-tag">&lt;<span class="hljs-name">list-empty-state</span> <span class="hljs-attr">v-bind</span>=<span class="hljs-string">&quot;emptyState&quot;</span> @<span class="hljs-attr">retry</span>=<span class="hljs-string">&quot;reload&quot;</span> @<span class="hljs-attr">clear-filters</span>=<span class="hljs-string">&quot;clearFilters&quot;</span> @<span class="hljs-attr">create</span>=<span class="hljs-string">&quot;openCreate&quot;</span> /&gt;</span>
     <span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">template</span> #<span class="hljs-attr">bottom</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">list-infinite-footer</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;infinite &amp;&amp; rows.length &gt; 0&quot;</span> <span class="hljs-attr">v-bind</span>=<span class="hljs-string">&quot;footer&quot;</span> @<span class="hljs-attr">load</span>=<span class="hljs-string">&quot;loadMore&quot;</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">list-page-footer</span>
+        <span class="hljs-attr">v-else-if</span>=<span class="hljs-string">&quot;!infinite &amp;&amp; store.totalCount &gt; 0&quot;</span>
+        <span class="hljs-attr">:page</span>=<span class="hljs-string">&quot;page&quot;</span> <span class="hljs-attr">:items-per-page</span>=<span class="hljs-string">&quot;itemsPerPage&quot;</span> <span class="hljs-attr">:total</span>=<span class="hljs-string">&quot;store.totalCount&quot;</span>
+        @<span class="hljs-attr">update:page</span>=<span class="hljs-string">&quot;goToPage&quot;</span> @<span class="hljs-attr">update:items-per-page</span>=<span class="hljs-string">&quot;setItemsPerPage&quot;</span>
+      /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
   <span class="hljs-tag">&lt;/<span class="hljs-name">v-data-table-server</span>&gt;</span>
+  <span class="hljs-comment">&lt;!-- sul telefono l&#x27;elenco: vedi &quot;Telefono e tablet&quot; --&gt;</span>
 
   <span class="hljs-tag">&lt;<span class="hljs-name">supplier-dialog</span> <span class="hljs-attr">v-model</span>=<span class="hljs-string">&quot;showDialog&quot;</span> <span class="hljs-attr">:item</span>=<span class="hljs-string">&quot;editing&quot;</span> @<span class="hljs-attr">saved</span>=<span class="hljs-string">&quot;reload(); toast.success(t(&#x27;common.saved&#x27;))&quot;</span> /&gt;</span>
 <span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
 </code></pre>
 <p>Da notare:</p>
 <ul>
-<li>Si ascolta <strong>solo <code>@update:options</code></strong>, non i singoli <code>@update:page</code> / <code>@update:sort-by</code>: un cambio
-di &quot;righe per pagina&quot; fa emettere a Vuetify anche <code>update:page</code>, e con listener separati si
-avrebbero due fetch per un gesto.</li>
-<li>La <strong>ricerca è in debounce</strong> (400 ms) e riporta a pagina 1: con un filtro nuovo, la pagina 5 può
-non esistere più.</li>
-<li><code>:items-per-page-options</code> è <strong>esplicito</strong>: il default di Vuetify include &quot;Tutti&quot; (<code>-1</code>), che con
-migliaia di record è una risposta enorme. Per estrarre tutto c'è l'export CSV.</li>
-<li><code>totalCount</code> riporta all'ultima pagina valida quando un'eliminazione svuota quella corrente.</li>
+<li>Si mostra <strong><code>rows</code>, mai <code>store.suppliers</code></strong>. Lo store tiene solo l'ultima pagina letta; <code>rows</code> è
+quella pagina con <code>pagination</code>, e tutte quelle caricate finora con <code>infinite</code>. Con
+<code>store.suppliers</code> la lista a infinite mostrerebbe sempre e solo le ultime 25 righe.</li>
+<li><strong><code>:page=&quot;infinite ? 1 : page&quot;</code></strong>: a infinite per la tabella c'è una pagina sola, che si allunga.</li>
+<li>Si ascolta <strong>solo <code>@update:options</code></strong>, non i singoli <code>@update:page</code> / <code>@update:sort-by</code>: con
+listener separati un gesto solo farebbe partire due fetch.</li>
+<li>La <strong>ricerca è in debounce</strong> (400 ms) e fa ripartire la lista dall'inizio: con un filtro nuovo, la
+pagina 5 può non esistere più.</li>
+<li>Le righe per pagina si scelgono fra 10, 25, 50 e 100 (<code>ITEMS_PER_PAGE_OPTIONS</code>), senza &quot;Tutti&quot;: con
+migliaia di record sarebbe una risposta enorme. Per estrarre tutto c'è l'export CSV.</li>
+<li><code>totalCount</code>, a pagine, riporta all'ultima pagina valida quando un'eliminazione svuota quella
+corrente; a infinite dice se ci sono altre righe da chiedere.</li>
+</ul>
+<h3 id="il-nome-e-la-promessa">Il nome e la promessa</h3>
+<p>A infinite una lista ha due obblighi in più. Se mancano, <strong>in sviluppo</strong> la pagina dà un errore che
+dice che cosa manca; <strong>in produzione</strong> solo un avviso in console, per non rompere la pagina a chi la
+usa.</p>
+<p><strong>Un <code>name</code> univoco nella pagina.</strong> Le righe da ritrovare con &quot;indietro&quot; si salvano sotto due
+chiavi: l'indirizzo della pagina e il nome della lista. Se una pagina ha due liste, per esempio gli
+ordini e i resi di un cliente in due tab, e tutte e due si chiamano <code>'ordini'</code>, non si distinguono:
+tornando indietro una potrebbe mostrare le righe dell'altra. Per questo due liste aperte insieme con
+lo stesso nome non salvano niente, con un avviso in sviluppo.</p>
+<pre><code class="language-typescript"><span class="hljs-title function_">useServerTable</span>(<span class="hljs-function"><span class="hljs-params">query</span> =&gt;</span> orders.<span class="hljs-title function_">fetchOrders</span>(query),   { <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;ordini&#x27;</span>, <span class="hljs-comment">/* … */</span> })
+<span class="hljs-title function_">useServerTable</span>(<span class="hljs-function"><span class="hljs-params">query</span> =&gt;</span> returns.<span class="hljs-title function_">fetchReturns</span>(query), { <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;resi&#x27;</span>,   <span class="hljs-comment">/* … */</span> })
+</code></pre>
+<p>In due pagine diverse lo stesso nome va bene: l'indirizzo le distingue già.</p>
+<p><strong>Una funzione di lettura che restituisce la promessa dello store.</strong> Per aggiungere le righe in coda
+<code>useServerTable</code> deve sapere <em>quando</em> sono arrivate, e glielo dice la promessa. La differenza sta in
+due graffe:</p>
+<pre><code class="language-typescript">query =&gt; store.<span class="hljs-title function_">fetchSuppliers</span>(query)        <span class="hljs-comment">// sì: la freccia restituisce la promessa</span>
+query =&gt; { store.<span class="hljs-title function_">fetchSuppliers</span>(query) }    <span class="hljs-comment">// no: con le graffe, senza return, restituisce undefined</span>
+</code></pre>
+<p>Nel secondo caso la lettura parte, ma la lista non sa quando finisce. In produzione si ferma alle
+righe che ha e in fondo lo dice: &quot;La lista si è fermata: ricarica la pagina per vedere le altre
+righe&quot;. Non c'è &quot;Riprova&quot;, perché riprovare non cambierebbe niente.</p>
+<p>A pagine i due obblighi non ci sono, ma conviene rispettarli comunque: la lista è già pronta se il
+progetto cambia impostazione.</p>
+<blockquote>
+<p><strong>Una lista non adattata resta a pagine.</strong> Se a <code>useServerTable</code> manca <code>items</code>, <code>totalCount</code> o
+<code>failed</code>, quella lista resta a pagine anche con <code>infinite</code>, e in sviluppo la console lo dice. È ciò
+che succede alle liste scritte prima della 9.2.0: continuano a funzionare finché non le si adatta
+(vedi <a href="../progetto/generazione.html#adattare-una-lista-all-infinite-scrolling">Generare e aggiornare</a>).</p>
+</blockquote>
+<h3 id="il-totale-accanto-al-titolo-listtotal">Il totale accanto al titolo: <code>ListTotal</code></h3>
+<p>Quante righe ci sono lo dice un chip accanto al titolo: &quot;61 risultati&quot;, &quot;1 risultato&quot;, &quot;Nessun
+risultato&quot;. È il numero di righe che <strong>corrispondono a ricerca e filtri</strong>, contate dal server
+(<code>totalCount</code>), non quelle caricate finora: cercando &quot;rossi&quot; fra 61 utenti il chip passa a &quot;3
+risultati&quot;, e scorrendo non cambia.</p>
+<p>Sta <strong>in un posto solo</strong>, uguale nelle due modalità e sul telefono: in fondo alla lista non c'è nessun
+conteggio. Si passa <code>total</code> di <code>useServerTable</code>, con <code>loading</code>: durante una lettura senza righe il chip
+non compare, così non dice &quot;Nessun risultato&quot; prima che arrivi la risposta. Il testo è la chiave
+<code>common.results</code>, con le forme singolare e plurale.</p>
+<blockquote>
+<p><strong>Un limite della 9.3.1.</strong> Il chip non sa se una lettura è fallita: con il backend giù può dire
+&quot;Nessun risultato&quot; sopra l'errore. Chi vuole evitarlo da subito mette sul componente
+<code>v-if=&quot;!store.loadFailed || rows.length &gt; 0&quot;</code>, come fa <code>app-demo</code>.</p>
+</blockquote>
+<h3 id="il-fondo-della-lista">Il fondo della lista</h3>
+<p><strong>A infinite, <code>ListInfiniteFooter</code>.</strong> Quando il fondo arriva a 200 px dallo schermo chiede la pagina
+successiva con l'evento <code>load</code>. Il suo stato arriva già pronto in <code>footer</code>, da passare con <code>v-bind</code>.
+Mostra una di queste cose:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Situazione</th>
+<th>Che cosa mostra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sta leggendo</td>
+<td>un cerchio che gira</td>
+</tr>
+<tr>
+<td>non c'è altro</td>
+<td>&quot;Fine dei risultati&quot;, piccolo e grigio, sotto una linea sottile</td>
+</tr>
+<tr>
+<td>la lettura è fallita</td>
+<td>&quot;Non è stato possibile caricare altri elementi&quot; con <strong>Riprova</strong></td>
+</tr>
+<tr>
+<td>la lista non può leggere altre pagine</td>
+<td>&quot;La lista si è fermata: ricarica la pagina per vedere le altre righe&quot;</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>&quot;Fine dei risultati&quot; serve perché, senza numeri di pagina, chi scorre non saprebbe distinguere una
+lista finita da una che non sta caricando.</p>
+<p><strong>A pagine, <code>ListPageFooter</code>.</strong> Prende il posto del fondo di Vuetify: numeri di pagina e frecce <strong>al
+centro</strong>, &quot;Righe per pagina&quot; con il suo selettore <strong>a destra</strong>. Cambiando le righe per pagina si
+riparte dalla prima. <code>goToPage</code> e <code>setItemsPerPage</code> di <code>useServerTable</code> si legano ai suoi due eventi.</p>
+<h3 id="le-liste-che-non-passano-da-useservertable">Le liste che non passano da <code>useServerTable</code></h3>
+<ul>
+<li><strong>Lette a pagine, ma con la paginazione nello store</strong> (Audit log, Log errori): chiamano direttamente
+<code>useListPaging</code>, il composable che <code>useServerTable</code> usa al suo interno. Le opzioni sono le stesse,
+con <code>key</code> (che cosa decide la lista: ricerca, filtri, ordinamento) e <code>pageSize</code> se le pagine non
+sono di 25 righe.</li>
+<li><strong>Lette tutte in una volta</strong> (Gruppi, Ruoli, Permessi): usano <code>v-data-table</code>. Con <code>infinite</code> mostrano
+tutte le righe, senza fondo; con <code>pagination</code> usano <code>ListPageFooter</code>. Il chip riceve il numero di
+righe filtrate. Il riferimento è <code>GroupsPage</code>.</li>
 </ul>
 <h3 id="lo-stato-nell-indirizzo">Lo stato nell'indirizzo</h3>
-<p>Pagina, righe per pagina, ricerca, ordinamento e filtri stanno nella query:
-<code>?page=3&amp;q=rossi&amp;sort=name&amp;desc=1&amp;active=1</code>. Tornando dal dettaglio con &quot;indietro&quot;, ricaricando o
+<p>Ricerca, ordinamento e filtri stanno nella query, e a pagine anche pagina e righe per pagina:
+<code>?q=rossi&amp;sort=name&amp;desc=1&amp;active=1</code> a infinite, con <code>&amp;page=3</code> in più a pagine. A infinite la pagina
+non c'è: un link copiato deve aprire la lista dall'inizio, non a metà. Tornando dal dettaglio con &quot;indietro&quot;, ricaricando o
 aprendo un link copiato, la lista si ripresenta com'era. Le regole:</p>
 <ul>
 <li>i <strong>filtri della pagina</strong> vanno in <code>filters</code>: la chiave è il nome nell'indirizzo, il valore
-iniziale del ref è il default. Un filtro cambiato riporta a pagina 1 e ricarica da solo, senza un
+iniziale del ref è il default. Un filtro cambiato fa ripartire la lista e ricarica da solo, senza un
 <code>watch</code> scritto a mano; il fetcher li legge dai ref;</li>
 <li><strong><code>:sort-by=&quot;sortBy&quot;</code> va legato</strong>: l'ordinamento letto dall'indirizzo deve arrivare alla tabella,
 altrimenti la lista è ordinata ma l'intestazione non lo mostra;</li>
@@ -369,8 +551,8 @@ e i valori uguali al default non compaiono. Le altre chiavi, come <code>from</co
 <li>un clic nel menu sulla lista in cui si è già la riporta all'indirizzo pulito, e la lista ricarica.</li>
 </ul>
 <p>Il meccanismo è <code>useRouteQueryState</code>, che si usa anche da solo nelle liste <strong>non paginate dal
-server</strong> (<code>v-data-table</code>, come <code>GroupsPage</code>, <code>RolesPage</code>, <code>PermissionsPage</code>) per tenere ricerca e
-pagina nell'indirizzo.</p>
+server</strong> (<code>v-data-table</code>, come <code>GroupsPage</code>, <code>RolesPage</code>, <code>PermissionsPage</code>) per tenere la ricerca
+nell'indirizzo, e a pagine anche la pagina.</p>
 <h3 id="la-lista-vuota-listemptystate">La lista vuota: <code>ListEmptyState</code></h3>
 <p>Una tabella senza righe direbbe sempre &quot;Nessun dato&quot;, ma i casi sono tre e chiedono gesti diversi.
 <code>ListEmptyState</code>, nello slot <code>#no-data</code> della tabella e sotto l'elenco per telefono, li distingue:</p>
@@ -409,15 +591,22 @@ pagina: <code>ListEmptyState</code> offre solo di riprovare.</p>
 <p>Sotto i <strong>960 px</strong> la tabella lascia il posto a una <code>v-list</code>: decide <code>useDisplay().mobile</code>, con la
 soglia fissata in <code>plugins/vuetify.ts</code> (<code>display.mobileBreakpoint: 'md'</code>). Si usa <code>mobile</code>, non
 <code>smAndDown</code> (600 px): così il tablet verticale ha l'elenco e quello orizzontale la tabella.</p>
-<p>L'elenco non ha il piè di pagina della tabella: lo pagina <code>MobileListPager</code>, con <code>page</code>, <code>total</code> e
-<code>itemsPerPage</code> e l'evento <code>update:page</code>, che la pagina gira a <code>useServerTable</code>:</p>
-<pre><code class="language-typescript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">goToPage</span>(<span class="hljs-params"><span class="hljs-attr">newPage</span>: <span class="hljs-built_in">number</span></span>) {
-  page.<span class="hljs-property">value</span> = newPage
-  <span class="hljs-title function_">reload</span>()
-}
+<p>L'elenco mostra le stesse <code>rows</code> della tabella e ha sotto il fondo della modalità scelta:
+<code>ListInfiniteFooter</code> a infinite, <code>MobileListPager</code> a pagine, con frecce e &quot;2 / 3&quot;:</p>
+<pre><code class="language-vue"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">v-else</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">v-list</span> <span class="hljs-attr">lines</span>=<span class="hljs-string">&quot;two&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">v-list-item</span> <span class="hljs-attr">v-for</span>=<span class="hljs-string">&quot;item in rows&quot;</span> <span class="hljs-attr">:key</span>=<span class="hljs-string">&quot;item.id&quot;</span> <span class="hljs-attr">:title</span>=<span class="hljs-string">&quot;item.name&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">v-list</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">list-empty-state</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;!store.loading &amp;&amp; rows.length === 0&quot;</span> <span class="hljs-attr">v-bind</span>=<span class="hljs-string">&quot;emptyState&quot;</span>
+                    @<span class="hljs-attr">retry</span>=<span class="hljs-string">&quot;reload&quot;</span> @<span class="hljs-attr">clear-filters</span>=<span class="hljs-string">&quot;clearFilters&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">list-infinite-footer</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;infinite &amp;&amp; rows.length &gt; 0&quot;</span> <span class="hljs-attr">v-bind</span>=<span class="hljs-string">&quot;footer&quot;</span> @<span class="hljs-attr">load</span>=<span class="hljs-string">&quot;loadMore&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">mobile-list-pager</span> <span class="hljs-attr">v-else-if</span>=<span class="hljs-string">&quot;!infinite&quot;</span> <span class="hljs-attr">:page</span>=<span class="hljs-string">&quot;page&quot;</span> <span class="hljs-attr">:total</span>=<span class="hljs-string">&quot;store.totalCount&quot;</span>
+                     <span class="hljs-attr">:items-per-page</span>=<span class="hljs-string">&quot;itemsPerPage&quot;</span> @<span class="hljs-attr">update:page</span>=<span class="hljs-string">&quot;goToPage&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
 </code></pre>
-<p>I suoi pulsanti sono da 48 px (<code>density=&quot;default&quot;</code>), grandi abbastanza per il dito; gli altri
-pulsanti dell'app restano <code>compact</code>. Il riferimento completo, tabella ed elenco, è <code>UsersPage</code>.</p>
+<p>I pulsanti di <code>MobileListPager</code> sono da 48 px (<code>density=&quot;default&quot;</code>), grandi abbastanza per il dito;
+gli altri pulsanti dell'app restano <code>compact</code>. Il riferimento completo, tabella ed elenco, è
+<code>UsersPage</code>.</p>
 <h2 id="la-pagina-di-dettaglio">La pagina di dettaglio</h2>
 <p>La stessa pagina serve <strong>creazione e modifica</strong>: la distinzione è la presenza di <code>:id</code>.</p>
 <pre><code class="language-typescript"><span class="hljs-keyword">const</span> isCreate = route.<span class="hljs-property">name</span> === <span class="hljs-string">&#x27;supplier-create&#x27;</span>
@@ -447,6 +636,52 @@ sul suo campo.</p>
 <p>Dopo il salvataggio: toast di successo e <code>goBack()</code>. Il breadcrumb non lo costruisce la pagina —
 lo genera <code>AppBreadcrumb</code> dai <code>meta.title</code> delle rotte, e la barra resta fissa in cima anche nelle
 pagine lunghe.</p>
+<h3 id="i-campi-in-sola-lettura">I campi in sola lettura</h3>
+<p>Un campo che si legge ma non si cambia (il nome di un ruolo di sistema, un codice assegnato dal
+server) vuole <strong>solo <code>readonly</code></strong>:</p>
+<pre><code class="language-vue"><span class="hljs-tag">&lt;<span class="hljs-name">v-text-field</span> <span class="hljs-attr">v-model</span>=<span class="hljs-string">&quot;form.code&quot;</span> <span class="hljs-attr">:label</span>=<span class="hljs-string">&quot;t(&#x27;suppliers.code&#x27;)&quot;</span> <span class="hljs-attr">readonly</span> /&gt;</span>
+
+<span class="hljs-comment">&lt;!-- tutto il form, per chi può solo guardare --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">v-form</span> <span class="hljs-attr">:readonly</span>=<span class="hljs-string">&quot;!can(&#x27;suppliers.write&#x27;)&quot;</span>&gt;</span> … <span class="hljs-tag">&lt;/<span class="hljs-name">v-form</span>&gt;</span>
+</code></pre>
+<p>Sfondo grigio e lucchetto a destra compaiono da soli, nel tema chiaro e in quello scuro, per testo,
+textarea, select, autocomplete, combobox, numeri e file. Se il campo ha già un'icona a destra, come la
+freccia di una select, il lucchetto va prima di lei. Li mette una regola CSS globale,
+<code>styles/readonly-field.css</code>: nella pagina non si aggiungono né classi né icone, altrimenti i
+lucchetti diventano due.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>readonly</code></th>
+<th><code>disabled</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Che cosa dice</td>
+<td>&quot;questo valore non lo cambi tu&quot;</td>
+<td>&quot;adesso questo campo non si può usare&quot;</td>
+</tr>
+<tr>
+<td>Aspetto</td>
+<td>testo pieno, sfondo grigio, lucchetto</td>
+<td>sbiadito</td>
+</tr>
+<tr>
+<td>Il valore si seleziona e si copia</td>
+<td>sì</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Esempio</td>
+<td>il codice assegnato dal server</td>
+<td>la provincia, finché non si sceglie la nazione</td>
+</tr>
+</tbody>
+</table>
+</div>
 <h3 id="le-modifiche-non-salvate-useunsavedchanges">Le modifiche non salvate: <code>useUnsavedChanges</code></h3>
 <p>Un form con modifiche non si perde in silenzio:</p>
 <pre><code class="language-typescript"><span class="hljs-keyword">const</span> { markClean } = <span class="hljs-title function_">useUnsavedChanges</span>(<span class="hljs-function">() =&gt;</span> form)
@@ -640,6 +875,49 @@ un refresh;</li>
 <li>avvia e ferma il timer del banner &quot;server in riattivazione&quot;.</li>
 </ul>
 <p>Nessuna chiamata <code>axios</code> o <code>fetch</code> fuori dai service.</p>
+<h3 id="inviare-un-file">Inviare un file</h3>
+<p>Un file parte dentro un <code>FormData</code>, e il service <strong>non imposta il <code>Content-Type</code></strong>:</p>
+<pre><code class="language-typescript"><span class="hljs-attr">uploadImage</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">id</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">file</span>: <span class="hljs-title class_">File</span></span>) =&gt;</span> {
+  <span class="hljs-keyword">const</span> formData = <span class="hljs-keyword">new</span> <span class="hljs-title class_">FormData</span>()
+  formData.<span class="hljs-title function_">append</span>(<span class="hljs-string">&#x27;file&#x27;</span>, file)                <span class="hljs-comment">// lo stesso nome del parametro IFormFile dell&#x27;endpoint</span>
+  <span class="hljs-keyword">return</span> api.<span class="hljs-property">post</span>&lt;<span class="hljs-title class_">UploadProductImageResponse</span>&gt;(<span class="hljs-string">`/api/products/<span class="hljs-subst">${id}</span>/image`</span>, formData).<span class="hljs-title function_">then</span>(<span class="hljs-function"><span class="hljs-params">r</span> =&gt;</span> r.<span class="hljs-property">data</span>)
+},
+</code></pre>
+<p>Il perché: il <code>Content-Type</code> di un invio con file contiene anche il <em>boundary</em>, il separatore fra le
+parti del messaggio (<code>multipart/form-data; boundary=----X7a…</code>), che il browser inventa a ogni invio.
+Scritto a mano, il boundary manca e il server non sa dove finisce il file.</p>
+<p>Per lo stesso motivo l'istanza <code>api</code> non ha <code>application/json</code> fra i default. Fino alla 9.1.0 l'aveva,
+e axios trasformava il <code>FormData</code> in JSON: al server arrivava <code>{&quot;file&quot;:{}}</code>, senza il file, e la
+risposta era un 415. Ora axios sceglie da sé: JSON per un oggetto, <code>multipart/form-data</code> per un
+<code>FormData</code>.</p>
+<p>Due errori sono tipici dell'invio di file, e hanno un messaggio proprio:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Stato</th>
+<th>Che cosa vuol dire</th>
+<th>Messaggio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>413</strong></td>
+<td>il corpo supera il limite del server, o di un proxy davanti</td>
+<td>&quot;Il file o i dati inviati sono troppo grandi per il server&quot;</td>
+</tr>
+<tr>
+<td><strong>415</strong></td>
+<td>il <code>Content-Type</code> non è fra quelli che l'endpoint legge</td>
+<td>&quot;Il server non accetta il formato del file o dei dati inviati&quot;</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Il messaggio c'è anche quando a rispondere è un proxy con una sua pagina HTML, senza ProblemDetails.
+Come il backend produce questi errori è in
+<a href="../infrastructure/implementazione.html#corpo-troppo-grande-o-formato-non-accettato-413-e-415">Il codice</a>;
+la ricetta completa, con anteprima e controlli, è nella skill <code>file-upload</code>.</p>
 <h2 id="test">Test</h2>
 <p>Vitest + jsdom, test <strong>accanto al file</strong> (<code>users.store.test.ts</code>, <code>RolePermissionsPicker.test.ts</code>).
 <code>vitest.setup.ts</code> installa a ogni <code>mount</code> i plugin i18n e Vuetify dell'app, quindi i <code>v-*</code> si
@@ -743,8 +1021,13 @@ pnpm build                <span class="hljs-comment"># vue-tsc + vite build, lo 
 <li>Lista che dopo una scrittura ricarica da pagina 1 invece di <code>reload()</code>.</li>
 <li>Un <code>watch</code> scritto a mano per riportare a pagina 1 quando cambia un filtro, invece di <code>filters</code>;
 <code>:sort-by</code> non legato; lista senza <code>ListEmptyState</code>.</li>
+<li>Lista che mostra <code>store.xxx</code> invece di <code>rows</code>; <code>useServerTable</code> senza <code>name</code>, <code>items</code>, <code>totalCount</code> o
+<code>failed</code>; una lettura fra graffe che non restituisce la promessa.</li>
+<li>Un totale scritto in fondo alla lista o nel titolo invece di <code>ListTotal</code>.</li>
 <li>Store di una lista che dopo una lettura fallita tiene le righe di prima.</li>
 <li>Form senza <code>useUnsavedChanges</code>; dialog con un form non a schermo intero sul telefono.</li>
+<li>Classi, icone o suggerimenti messi a mano su un campo <code>readonly</code>; <code>Content-Type</code> scritto a mano per un
+<code>FormData</code>.</li>
 <li><code>smAndDown</code> per decidere fra tabella ed elenco, invece di <code>mobile</code>.</li>
 <li>Rotta con <code>'\d+'</code> invece di <code>'\\d+'</code>: non matcha mai.</li>
 <li>Tipo dell'API scritto a mano invece di generato (di solito perché manca <code>.Produces&lt;T&gt;()</code> nel backend).</li>
@@ -767,7 +1050,7 @@ pnpm build                <span class="hljs-comment"># vue-tsc + vite build, lo 
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

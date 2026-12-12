@@ -742,13 +742,18 @@ lato server, lo store terrebbe l'ultima query e la riuserebbe in <code>reload()<
 <span class="hljs-keyword">const</span> { can } = <span class="hljs-title function_">usePermission</span>()
 <span class="hljs-keyword">const</span> toast = <span class="hljs-title function_">useToastStore</span>()
 
-<span class="hljs-comment">// ricerca e pagina nell&#x27;indirizzo: tornando dal dettaglio, o ricaricando, la lista è com&#x27;era</span>
 <span class="hljs-keyword">const</span> search = ref&lt;string | <span class="hljs-literal">null</span>&gt;(<span class="hljs-string">&#x27;&#x27;</span>)
 <span class="hljs-keyword">const</span> page = <span class="hljs-title function_">ref</span>(<span class="hljs-number">1</span>)
-<span class="hljs-keyword">const</span> itemsPerPage = <span class="hljs-title function_">ref</span>(<span class="hljs-number">10</span>)
-<span class="hljs-title function_">useRouteQueryState</span>({ <span class="hljs-attr">q</span>: search, page, <span class="hljs-attr">size</span>: itemsPerPage })
+<span class="hljs-comment">// lista letta tutta in una volta: con l&#x27;infinite scrolling (il default) si mostrano tutte le righe</span>
+<span class="hljs-keyword">const</span> infinite = appConfig.<span class="hljs-property">listPaging</span> === <span class="hljs-string">&#x27;infinite&#x27;</span>
+<span class="hljs-keyword">const</span> itemsPerPage = <span class="hljs-title function_">ref</span>(infinite ? -<span class="hljs-number">1</span> : <span class="hljs-number">10</span>)
+<span class="hljs-comment">// lo stato nell&#x27;indirizzo: tornando dal dettaglio, o ricaricando, la lista è com&#x27;era</span>
+<span class="hljs-title function_">useRouteQueryState</span>(infinite ? { <span class="hljs-attr">q</span>: search } : { <span class="hljs-attr">q</span>: search, page, <span class="hljs-attr">size</span>: itemsPerPage })
 
-<span class="hljs-comment">// l&#x27;elenco per telefono filtra da sé: la ricerca di v-data-table vale solo per la tabella</span>
+<span class="hljs-comment">// una ricerca nuova riparte dalla prima pagina</span>
+<span class="hljs-title function_">watch</span>(search, <span class="hljs-function">() =&gt;</span> { page.<span class="hljs-property">value</span> = <span class="hljs-number">1</span> })
+
+<span class="hljs-comment">// le righe filtrate: le stesse per la tabella, l&#x27;elenco per telefono e il totale</span>
 <span class="hljs-keyword">const</span> filteredItems = <span class="hljs-title function_">computed</span>(<span class="hljs-function">() =&gt;</span> {
   <span class="hljs-keyword">const</span> q = search.<span class="hljs-property">value</span>?.<span class="hljs-title function_">toLowerCase</span>()
   <span class="hljs-keyword">return</span> q ? store.<span class="hljs-property">items</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">c</span> =&gt;</span> c.<span class="hljs-property">descIt</span>.<span class="hljs-title function_">toLowerCase</span>().<span class="hljs-title function_">includes</span>(q)) : store.<span class="hljs-property">items</span>
@@ -770,7 +775,11 @@ lato server, lo store terrebbe l'ultima query e la riuserebbe in <code>reload()<
 </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
 
 <span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
-  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;text-h5&quot;</span>&gt;</span>{{ t(&#x27;categories.title&#x27;) }}<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+  <span class="hljs-comment">&lt;!-- il totale sta accanto al titolo, e solo lì --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;d-flex align-center flex-wrap ga-2&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;text-h5&quot;</span>&gt;</span>{{ t(&#x27;categories.title&#x27;) }}<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list-total</span> <span class="hljs-attr">:total</span>=<span class="hljs-string">&quot;filteredItems.length&quot;</span> <span class="hljs-attr">:loading</span>=<span class="hljs-string">&quot;store.loading&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
 
   <span class="hljs-comment">&lt;!-- il pulsante non esiste se manca il permesso; ?from= dichiara la provenienza al dettaglio --&gt;</span>
   <span class="hljs-tag">&lt;<span class="hljs-name">v-btn</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;can(&#x27;categories.write&#x27;)&quot;</span> <span class="hljs-attr">color</span>=<span class="hljs-string">&quot;primary&quot;</span> <span class="hljs-attr">prepend-icon</span>=<span class="hljs-string">&quot;mdi-plus&quot;</span>
@@ -784,9 +793,13 @@ lato server, lo store terrebbe l'ultima query e la riuserebbe in <code>reload()<
 
   <span class="hljs-comment">&lt;!-- tabella sopra i 960 px, elenco sotto: telefono e tablet verticale --&gt;</span>
   <span class="hljs-tag">&lt;<span class="hljs-name">v-data-table</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;!mobile&quot;</span> <span class="hljs-attr">v-model:page</span>=<span class="hljs-string">&quot;page&quot;</span> <span class="hljs-attr">v-model:items-per-page</span>=<span class="hljs-string">&quot;itemsPerPage&quot;</span>
-                <span class="hljs-attr">:headers</span>=<span class="hljs-string">&quot;headers&quot;</span> <span class="hljs-attr">:items</span>=<span class="hljs-string">&quot;store.items&quot;</span> <span class="hljs-attr">:search</span>=<span class="hljs-string">&quot;search ?? &#x27;&#x27;&quot;</span> <span class="hljs-attr">:loading</span>=<span class="hljs-string">&quot;store.loading&quot;</span>&gt;</span>
+                <span class="hljs-attr">:headers</span>=<span class="hljs-string">&quot;headers&quot;</span> <span class="hljs-attr">:items</span>=<span class="hljs-string">&quot;filteredItems&quot;</span> <span class="hljs-attr">:loading</span>=<span class="hljs-string">&quot;store.loading&quot;</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">template</span> #<span class="hljs-attr">no-data</span>&gt;</span>
       <span class="hljs-tag">&lt;<span class="hljs-name">list-empty-state</span> <span class="hljs-attr">v-bind</span>=<span class="hljs-string">&quot;emptyState&quot;</span> @<span class="hljs-attr">retry</span>=<span class="hljs-string">&quot;store.fetchAll()&quot;</span> @<span class="hljs-attr">clear-filters</span>=<span class="hljs-string">&quot;search = &#x27;&#x27;&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">template</span> #<span class="hljs-attr">bottom</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">list-page-footer</span> <span class="hljs-attr">v-if</span>=<span class="hljs-string">&quot;!infinite &amp;&amp; filteredItems.length &gt; 0&quot;</span> <span class="hljs-attr">v-model:page</span>=<span class="hljs-string">&quot;page&quot;</span>
+                        <span class="hljs-attr">v-model:items-per-page</span>=<span class="hljs-string">&quot;itemsPerPage&quot;</span> <span class="hljs-attr">:total</span>=<span class="hljs-string">&quot;filteredItems.length&quot;</span> /&gt;</span>
     <span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
   <span class="hljs-tag">&lt;/<span class="hljs-name">v-data-table</span>&gt;</span>
   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">v-else</span>&gt;</span>
@@ -809,14 +822,22 @@ l'operazione è il backend.</li>
 <li><strong>Componenti Vuetify</strong>, colori dal tema (<code>color=&quot;primary&quot;</code>, <code>color=&quot;error&quot;</code>), mai valori esadecimali.</li>
 <li><strong><code>store.error</code></strong> è già il messaggio da mostrare, tradotto dal codice di errore del backend: la
 pagina lo mostra, non lo costruisce.</li>
-<li><strong>Lo stato della lista sta nell'indirizzo</strong> (<code>?q=…&amp;page=2</code>), con <code>useRouteQueryState</code>. Una lista
-paginata dal server usa invece <code>useServerTable</code>, che lo fa da solo e ha <code>filters</code> e
+<li><strong>Lo stato della lista sta nell'indirizzo</strong> (<code>?q=…</code>, e a pagine <code>&amp;page=2</code>), con <code>useRouteQueryState</code>. Una
+lista letta a pagine dal server usa invece <code>useServerTable</code>, che lo fa da solo e ha <code>filters</code> e
 <code>clearFilters()</code> per i filtri propri della pagina — vedi
 <a href="../frontend/convenzioni.html#lo-stato-nell-indirizzo">Convenzioni e flussi</a>.</li>
+<li><strong>La lista scorre come tutte le altre</strong>: a infinite scrolling, o a pagine con
+<code>VITE_LIST_PAGING=pagination</code>. Qui le categorie sono poche e si leggono tutte insieme, quindi a infinite
+si vedono tutte e basta. Una lista che cresce (ordini, clienti) si legge dal server con
+<code>useServerTable</code>, a cui si danno un <code>name</code> univoco nella pagina e una lettura che restituisce la
+promessa dello store (<code>query =&gt; store.fetchOrders(query)</code>, senza graffe) — vedi
+<a href="../frontend/convenzioni.html#la-pagina-completa">La pagina completa</a>.</li>
+<li><strong><code>ListTotal</code></strong> mostra accanto al titolo quante righe corrispondono alla ricerca (&quot;12 risultati&quot;). In
+fondo alla lista non c'è nessun conteggio.</li>
 <li><strong><code>ListEmptyState</code></strong> distingue lettura fallita (Riprova), nessun risultato (Azzera filtri) e lista
 vuota (il pulsante per creare, se si ha il permesso), nella tabella e sotto l'elenco.</li>
 <li><strong><code>mobile</code></strong> di <code>useDisplay()</code> vale sotto i 960 px: elenco al posto della tabella anche sul tablet
-verticale. Un elenco paginato dal server ha sotto <code>MobileListPager</code>.</li>
+verticale. Un elenco letto dal server ha sotto <code>ListInfiniteFooter</code>, o <code>MobileListPager</code> a pagine.</li>
 <li><strong>La conferma di cancellazione è <code>ConfirmDialog</code></strong> di <code>components/shared/</code> e nomina l'elemento,
 accorciato da <code>shortName</code> (<code>src/utils/text.ts</code>) oltre i 40 caratteri; dopo la cancellazione
 <code>toast.success(t('common.deleted'))</code>.</li>
@@ -826,6 +847,8 @@ accorciato da <code>shortName</code> (<code>src/utils/text.ts</code>) oltre i 40
 <code>markClean()</code> dopo il caricamento (anche in creazione) e dopo il salvataggio riuscito.</li>
 <li>Un <strong>dialog con un form</strong> va a schermo intero sul telefono (<code>:fullscreen=&quot;mobile&quot;</code>) e usa
 <code>useUnsavedChanges</code> con <code>active: () =&gt; props.modelValue</code>; &quot;Annulla&quot; passa da <code>confirmDiscard()</code>.</li>
+<li>Un campo che non si può modificare vuole solo <strong><code>readonly</code></strong>: sfondo grigio e lucchetto compaiono da
+soli. <code>&lt;v-form :readonly=&quot;!can('categories.write')&quot;&gt;</code> vale per tutto il form.</li>
 <li>Una pagina oltre le ~300 righe e un componente oltre le ~200 vanno spezzati: dialog in
 <code>components/&lt;dominio&gt;/</code>, sezioni con stato proprio in card o picker. ESLint lo segnala
 (<code>max-lines</code>).</li>
@@ -987,7 +1010,7 @@ dichiarano <code>query: { from: '...' }</code></li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

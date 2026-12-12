@@ -219,6 +219,7 @@ file).
 | `VITE_API_BASE_URL` | `http://localhost:<api_port>` in sviluppo, l'URL pubblico del **backend** in produzione | Senza slash finale |
 | `VITE_AUTH_STRATEGY` | `jwt` · `msal` · `windows` | Quale schermata di login mostrare. Il backend accetta sempre tutte e tre |
 | `VITE_APP_ACCESS_MODE` | `public` · `private` | Impostata dalla variabile Copier `access_mode`. `private` manda al login qualsiasi anonimo; con `msal` il login va direttamente a Microsoft (non dopo "Esci", non di ritorno da Microsoft con un errore, non dopo una sessione scaduta) |
+| `VITE_LIST_PAGING` | `infinite` (default) · `pagination` | Come scorrono **tutte** le liste, su desktop e sul telefono: le righe arrivano scorrendo, 25 alla volta, oppure a pagine numerate. Ogni valore diverso da `pagination` vale `infinite` |
 | `VITE_MSAL_CLIENT_ID` · `VITE_MSAL_TENANT_ID` | dal portale Azure | Solo con `msal`: l'app registration della **SPA** |
 | `VITE_MSAL_API_CLIENT_ID` | dal portale Azure | Solo con `msal` e due app registration distinte: l'app dell'**API**, per lo scope del token. Vuota = SPA e API condividono la stessa app |
 | `VITE_APP_VERSION` | per esempio `v1.0.0` | Facoltativa, commentata in `.env.production`. La versione nel piè di pagina viene da `git describe --tags` quando Vite parte; questa serve solo se la build non vede la cartella `.git`, per esempio in un'immagine Docker. Senza nessuna delle due, "sviluppo" |
@@ -226,6 +227,25 @@ file).
 Nel codice nessun file legge `import.meta.env` direttamente: lo fa solo `config/app.config.ts`,
 che espone valori già normalizzati. Una variabile nuova si aggiunge in tre posti: `.env`,
 `vite-env.d.ts` (il tipo) e `app.config.ts`.
+
+### Scegliere come scorrono le liste
+
+Di base non c'è niente da fare: le liste sono a infinite scrolling. Per averle a pagine si cambia una
+riga in `apps/frontend/.env`, che è committato e vale per tutti:
+
+```bash
+VITE_LIST_PAGING=pagination
+```
+
+Poi si riavvia Vite, o in produzione si ricostruisce il frontend. Non serve ripeterla in
+`.env.production`: Vite legge `.env` anche con `vite build`.
+
+Attenzione a `.env.local`, che vince su `.env`. In `.env.local.example` la riga è commentata apposta:
+se la si attiva lì, si cambia modalità solo sulla propria macchina, e può sembrare che il valore di
+`.env` non abbia effetto. Serve per provare l'altra modalità in locale, poi si ricommenta.
+
+Come si comportano le due modalità, e che cosa deve avere una lista, è in
+[Convenzioni e flussi](../frontend/convenzioni.md#infinite-scrolling-o-pagine).
 
 ## Le variabili Copier
 
@@ -266,6 +286,9 @@ La tabella completa per il deploy, con i valori, è in [Deploy su Render](../dep
   schema compreso.
 - **Login MSAL "utente non trovato"** → `Seed:AdminUsername` non coincide con l'email dell'account
   Entra ID, oppure il seed è già stato fatto con un altro username.
+- **Ho cambiato `VITE_LIST_PAGING` e le liste scorrono come prima** → Vite non è stato riavviato, o
+  `.env.local` ha una riga `VITE_LIST_PAGING` che vince su `.env`. Se resta a pagine una lista sola, non
+  è adattata: lo dice la console.
 - **Il frontend chiama `localhost` in produzione** → `VITE_API_BASE_URL` non è stata impostata
   prima della build.
 

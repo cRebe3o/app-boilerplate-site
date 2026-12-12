@@ -128,6 +128,8 @@
 a quando gira nei progetti generati, è descritta su questo sito ed è online sul server. È scritta per
 chi non conosce il processo. Ogni passo ha una scheda con sette righe: che cos'è, che cosa
 controlla, perché c'è, quando parte, chi lo avvia, che cosa succede se fallisce e quanto dura.</p>
+<p>Dalla 9.3.1 le durate si misurano: Claude segna inizio e fine di ogni attività in un file per repository, in
+<code>C:\repos\_tempi\</code> (vedi <a href="contribuire.html#i-tempi">Contribuire al template</a>).</p>
 <p>I dettagli dei singoli passi stanno in altre pagine, citate di volta in volta. Qui c'è il filo che li
 lega.</p>
 <h2 id="chi-c-e-nel-giro">Chi c'è nel giro</h2>
@@ -413,7 +415,8 @@ controlla niente.</li>
 <li>Se <code>docs/backlog.md</code> ha righe in &quot;Da provare nel browser a fine lotto&quot;, la <strong>prova nel
 browser</strong>: Claude avvia backend e frontend di un progetto di prova e prova l'app con Chrome,
 raggiungendo le pagine solo cliccando.</li>
-<li>Cancella i progetti di prova e il database di prova.</li>
+<li>Cancella il database di prova e sposta i progetti di prova in <code>C:\tmp\_cestino</code>: spostarli è
+istantaneo, cancellarli è arrivato a durare 17 minuti.</li>
 </ol>
 </li>
 <li><strong>Perché.</strong> È l'ultimo momento in cui un errore costa poco: dopo il tag lo ricevono tutti i
@@ -588,7 +591,8 @@ sta accanto al titolo e il paginatore dice &quot;2 / 3&quot;, il logout porta al
 commit di rilascio, <code>git push --atomic origin main v9.3.0</code>: <strong>2 minuti</strong>, CHANGELOG già scritto. La
 Action non è ripartita: il commit di rilascio tocca solo CHANGELOG e backlog, e vale l'esito verde
 del commit prima.</li>
-<li><strong>Pulizia.</strong> Server di prova fermati, database e cartelle di prova cancellati.</li>
+<li><strong>Pulizia.</strong> Server di prova fermati, database e cartelle di prova cancellati. Dalla 9.3.1 le cartelle
+si spostano nel cestino.</li>
 <li><strong>Dopo il tag.</strong> L'update di <code>app-demo</code>, il confronto, il sito con <code>templateVersion</code> a 9.3.0, gli
 altri progetti quando lo decide chi li mantiene, e per ciascuno il suo tag e il suo deploy.</li>
 </ol>
@@ -667,7 +671,7 @@ progetto generato</li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -164,7 +164,7 @@ attiva <code>backend-slice</code>; parlare di paginazione attiva <code>paginatio
 </tr>
 <tr>
 <td><strong><code>pagination</code></strong></td>
-<td>Una lista che deve paginare lato server: <code>PagedResponse</code> sul backend, <code>v-data-table-server</code> sul frontend</td>
+<td>Una lista letta a pagine dal server: <code>PagedResponse</code> sul backend; sul frontend <code>useServerTable</code> con <code>name</code>, <code>items</code> e <code>failed</code>, il totale accanto al titolo (<code>ListTotal</code>) e il fondo per l'infinite scrolling, che è il default, o per le pagine</td>
 </tr>
 <tr>
 <td><strong><code>search-filter</code></strong></td>
@@ -180,7 +180,7 @@ attiva <code>backend-slice</code>; parlare di paginazione attiva <code>paginatio
 </tr>
 <tr>
 <td><strong><code>file-upload</code></strong></td>
-<td>Upload di file con <code>IFormFile</code>, storage e anteprima lato client</td>
+<td>Upload di file con <code>IFormFile</code>, storage e anteprima lato client. Il service invia un <code>FormData</code> senza impostare <code>Content-Type</code>, e un file troppo grande o di un formato non accettato (413, 415) ha il suo messaggio</td>
 </tr>
 <tr>
 <td><strong><code>soft-delete</code></strong></td>
@@ -274,7 +274,7 @@ genera migration).</p>
 </tr>
 <tr>
 <td><code>/aggiorna-dal-template [versione]</code></td>
-<td>Porta nel progetto una versione nuova del template: prima elenca le domande nuove di Copier e chiede la risposta (che passa con <code>--data</code>), poi <code>copier update</code> su un branch nuovo, conflitti risolti conservando il codice del progetto, i task saltati da <code>--skip-tasks</code> (dipendenze, strumenti, chiavi di Grafana), <code>pnpm verify</code>. Merge e push solo dopo una conferma. Copre anche un <code>.copier-answers.yml</code> mancante e la scelta del suo <code>_commit</code></td>
+<td>Porta nel progetto una versione nuova del template: prima elenca le domande nuove di Copier e chiede la risposta (che passa con <code>--data</code>), poi <code>copier update</code> su un branch nuovo, conflitti risolti conservando il codice del progetto, i task saltati da <code>--skip-tasks</code> (dipendenze, strumenti, chiavi di Grafana), <code>pnpm verify</code>. Merge e push solo dopo una conferma. Misura i suoi passi e chiude con la tabella dei tempi e la riga di stato. Copre anche un <code>.copier-answers.yml</code> mancante e la scelta del suo <code>_commit</code></td>
 </tr>
 </tbody>
 </table>
@@ -316,7 +316,7 @@ migliorare il template: portate in <code>app-boilerplate</code>, arrivano a tutt
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

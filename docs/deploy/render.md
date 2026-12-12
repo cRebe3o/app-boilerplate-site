@@ -131,6 +131,7 @@ con `npm install && npm run build`.
 | `VITE_API_BASE_URL` | `https://<progetto>-backend.onrender.com` |
 | `VITE_AUTH_STRATEGY` | `jwt`, `msal` oppure `windows` |
 | `VITE_APP_ACCESS_MODE` | `public` o `private` |
+| `VITE_LIST_PAGING` | Facoltativa: `pagination` per le liste a pagine. Senza, vale `apps/frontend/.env`, di base `infinite` |
 | `VITE_MSAL_CLIENT_ID` · `VITE_MSAL_TENANT_ID` · `VITE_MSAL_API_CLIENT_ID` | Solo con `msal` |
 
 `NODE_VERSION` sceglie la versione di Node e vale prima di ogni altra indicazione. Senza, Render usa

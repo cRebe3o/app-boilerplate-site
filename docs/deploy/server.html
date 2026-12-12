@@ -327,6 +327,50 @@ la versione nuova dopo aver ricaricato la pagina.</p>
 rilasciato. Valgono le stesse protezioni del tag spinto (solo il proprietario, anche come chi
 lancia l'esecuzione; tag esistente con commit su <code>main</code>); <code>build</code> si salta e parte solo <code>deploy</code>.
 Serve a rimettere in pari un server rimasto spento durante un rilascio.</p>
+<p><strong>Run workflow non torna indietro</strong> (dalla 9.2.0). Prima del backup e di <code>deploy.sh</code>, il job confronta il
+tag scelto con quello in uso sul server (<code>APP_TAG</code> nel <code>.env</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Tag in uso</th>
+<th>Tag scelto</th>
+<th>Che cosa succede</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v1.9.0</code></td>
+<td><code>v1.10.0</code></td>
+<td>parte: è più nuovo (conta la versione, non l'ordine alfabetico)</td>
+</tr>
+<tr>
+<td><code>v1.9.0</code></td>
+<td><code>v1.9.0</code></td>
+<td>parte: è un rilancio</td>
+</tr>
+<tr>
+<td><code>v1.9.0</code></td>
+<td><code>v1.8.0</code></td>
+<td><strong>si ferma</strong> senza toccare niente: tornare indietro si fa a mano, con il backup</td>
+</tr>
+<tr>
+<td><code>v1.3.0</code></td>
+<td><code>v1.3.0-rc1</code></td>
+<td><strong>si ferma</strong>: la versione finale è più nuova della sua pre-release</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Il motivo è il database: se il tag più nuovo ha applicato una migration, il codice vecchio non la
+conosce. Per questo conta anche un rilascio <strong>fallito a metà</strong>: <code>deploy.sh</code> scrive il tag che sta
+provando in <code>APP_TAG_ATTEMPTED</code> prima di avviarlo, e il confronto si fa con il più recente dei due. Se
+<code>v1.4.0</code> è fallito dopo la migration, si può rilanciare <code>v1.4.0</code> ma non <code>v1.3.0</code>.</p>
+<p><strong>Un Run workflow può cancellare un rilascio in attesa.</strong> Su un server parte un rilascio alla volta e ne
+aspetta al massimo uno: accodandone un altro, GitHub cancella, senza errore, quello che aspettava. Per
+esempio: <code>v1.3.0</code> è in corso, <code>v1.4.0</code> aspetta, si lancia Run workflow di <code>v1.3.0</code>: <code>v1.4.0</code> sparisce.
+Prima di un Run workflow si controlla in <strong>Actions</strong> che non ci sia niente in corso o in attesa; un
+rilascio cancellato si rilancia.</p>
 <p><strong>Le immagini vengono dal commit del tag.</strong> Il build mette in ogni immagine la label
 <code>org.opencontainers.image.revision</code> con il commit da cui viene. Prima di <code>deploy.sh</code>, il job
 <code>deploy</code> chiede a Compose le immagini dell'app (tutte tranne quella del database), le scarica da
@@ -341,7 +385,8 @@ torna indietro:</p>
 <ol>
 <li><strong>Il backup</strong>, se il rilascio ha applicato una migration: il codice vecchio non la conosce. Si
 ripristina il backup fatto subito prima di quel rilascio; il suo nome è nel log del job, alla
-riga <code>Backup:</code>. I dati scritti dopo si perdono.</li>
+riga <code>Backup:</code>. Se lo stesso tag è fallito più volte, serve quello di prima del <strong>primo</strong> tentativo: i
+successivi sono già migrati, e <code>deploy.sh</code> lo ricorda. I dati scritti dopo si perdono.</li>
 <li><strong>Il tag precedente</strong>, lanciando <code>deploy.sh &lt;tag&gt;</code> dal server come utente <code>deploy</code>. Le immagini
 degli ultimi tre tag sono già sul server, quindi non serve il login a GHCR. <code>deploy.sh</code> mette
 sul server il <code>backup.sh</code> della cartella da cui lo lanci: dal checkout dell'ultimo rilascio,
@@ -421,7 +466,7 @@ Lo spazio delle immagini su GHCR oggi è gratuito.</p>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -423,6 +423,16 @@ scrivono.</li>
 <li><strong>Git lo usi tu.</strong> Branch, stage, commit, push, merge e tag li fai tu; Claude li fa solo quando
 glielo chiedi esplicitamente, e solo l'operazione chiesta. Può leggere lo stato del repository
 (<code>git status</code>, <code>git diff</code>, <code>git log</code>) per capire che cosa è cambiato.</li>
+<li><strong>Ogni attività si misura</strong>, con l'ora di inizio e di fine: ogni <code>pnpm verify</code>, le revisioni, la prova
+nel browser, <code>copier update</code>, l'attesa della Action. Alla fine del lavoro Claude mostra la tabella dei
+tempi, e ogni messaggio finisce con una <strong>riga di stato</strong>. Come si leggono è in
+<a href="lavorare-con-claude.html#la-tabella-dei-tempi-e-la-riga-di-stato">Lavorare con Claude</a>.</li>
+<li><strong>Le cartelle di prova vanno nel cestino, non si cancellano.</strong> Progetti generati, copie e cartelle
+temporanee create da Claude si spostano in <code>C:\tmp\_cestino</code>, con data e ora nel nome: per esempio
+<code>C:\tmp\_cestino\2026-12-12_093142_prova</code>. Sullo stesso disco spostare è una rinomina, istantanea;
+cancellare una cartella con <code>node_modules</code> può durare minuti, e non si può annullare. Prima Claude
+chiude i processi che ha avviato lì dentro. Il database di prova invece si cancella. Il cestino lo
+svuoti tu, quando vuoi.</li>
 <li><strong>Le decisioni che spettano a te restano tue</strong>: un soft delete, il nome di un permesso, una
 migration che cancella dati. Claude chiede, invece di scegliere un default con conseguenze.</li>
 </ul>
@@ -443,7 +453,7 @@ rispettare da soli</li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

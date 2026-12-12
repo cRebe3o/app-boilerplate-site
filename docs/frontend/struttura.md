@@ -22,7 +22,7 @@ apps/frontend/
 │   ├── pages/<dominio>/         # una pagina per rotta
 │   ├── components/
 │   │   ├── layout/              # AppShell, AppTopBar, AppNav, AppBreadcrumb, AppFooter
-│   │   ├── shared/              # ConfirmDialog, GlobalConfirm, ListEmptyState, MobileListPager, ServerWakeBanner
+│   │   ├── shared/              # AppLogo, dialog di conferma, pezzi delle liste (List*, MobileListPager), ServerWakeBanner
 │   │   └── <dominio>/           # dialog, card e picker di una feature
 │   ├── stores/                  # Pinia: uno per dominio + auth, toast, confirm, navigation, server-wake
 │   ├── services/                # le chiamate HTTP, un file per dominio
@@ -32,8 +32,8 @@ apps/frontend/
 │   ├── locales/                 # it.ts ed en.ts — entrambi obbligatori
 │   ├── types/                   # api.generated.ts (generato) · api.types.ts (alias) · auth.types.ts
 │   ├── styles/                  # CSS globale, il meno possibile
-│   └── assets/                  # logo e immagini importate dal codice
-├── public/                      # file serviti così come sono (favicon, _redirects)
+│   └── assets/                  # brand/: il logo per sfondi chiari e per sfondi scuri
+├── public/                      # file serviti così come sono (favicon e icone, _redirects)
 ├── scripts/generate-api-types.mjs   # `pnpm gen:api`
 ├── vite.config.ts · vitest.config.ts · vitest.setup.ts
 ├── eslint.config.js · .prettierrc · tsconfig.json
@@ -82,13 +82,19 @@ poche righe di "impianto":
 const store = useUsersStore()
 const { can } = usePermission()
 const { mobile } = useDisplay()        // sotto i 960 px: elenco al posto della tabella
-const { search, page, itemsPerPage, sortBy, onOptionsUpdate, reload, clearFilters } =
-  useServerTable(query => store.fetchUsers(query), { totalCount: () => store.totalCount })
+const { rows, total, infinite, footer, loadMore, page, goToPage, search, sortBy, onOptionsUpdate, reload } =
+  useServerTable(query => store.fetchUsers(query), {
+    name: 'utenti',                         // univoco fra le liste della pagina
+    items: () => store.users,
+    totalCount: () => store.totalCount,
+    failed: () => store.loadFailed,
+  })
 ```
 
-Pagina, ricerca, ordinamento e filtri finiscono nell'indirizzo (`?page=3&q=rossi`): tornando dal
-dettaglio la lista è com'era. Il giro completo, con i filtri, la lista vuota e l'elenco per
-telefono, è in [Convenzioni e flussi](convenzioni.md#la-pagina-lista-useservertable).
+La lista scorre a **infinite scrolling** (il default) o a pagine, secondo `VITE_LIST_PAGING`, e il totale
+sta in un chip accanto al titolo. Ricerca, ordinamento e filtri finiscono nell'indirizzo
+(`?q=rossi&sort=username`): tornando dal dettaglio la lista è com'era. Il giro completo, con le due
+modalità, i filtri, la lista vuota e l'elenco per telefono, è in [Convenzioni e flussi](convenzioni.md#la-pagina-lista-useservertable).
 
 **Le due forme.** Ogni dominio ha di norma **due pagine**:
 
@@ -119,7 +125,7 @@ adatta da solo.
 | `AppTopBar.vue` | Le **tab di sezione** (una per voce di `SECTIONS`), il toggle del tema, il menu utente con logout, il pulsante Login per l'anonimo |
 | `AppNav.vue` | Le voci della sezione attiva, già filtrate per permesso da `navigation.store` |
 | `AppBreadcrumb.vue` | Le briciole generate da `useBreadcrumb` dai `meta.title` delle rotte |
-| `AppFooter.vue` | Logo e versione del progetto via `useAppVersion`, con la versione del template nel tooltip |
+| `AppFooter.vue` | Logo (con `AppLogo`) e versione del progetto via `useAppVersion`, con la versione del template nel tooltip |
 
 Una voce di menu nuova **non** è un `v-if` in `AppNav`: è una riga in `sections.config.ts`.
 
@@ -127,6 +133,8 @@ Una voce di menu nuova **non** è un `v-if` in `AppNav`: è una riga in `section
 
 Componenti senza dominio, riusati ovunque:
 
+- **`AppLogo.vue`** — il logo del progetto, nella versione adatta allo sfondo su cui sta. Vedi
+  [Il logo](#il-logo-per-sfondi-chiari-e-scuri).
 - **`ConfirmDialog.vue`** — la conferma "sei sicuro?" con `v-model`, `message`, `loading`,
   `confirmText` facoltativo ed evento `confirm`. Ogni cancellazione nel progetto passa da qui.
 - **`GlobalConfirm.vue`** — la stessa domanda fatta da codice, `await useConfirmStore().ask(...)`,
@@ -135,8 +143,15 @@ Componenti senza dominio, riusati ovunque:
 - **`ListEmptyState.vue`** — che cosa mostrare quando una lista non ha righe: "Dati non caricati"
   con Riprova, "Nessun risultato" con Azzera filtri, "Ancora nessun elemento" con il pulsante per
   creare. Nello slot `#no-data` della tabella e sotto l'elenco per telefono.
-- **`MobileListPager.vue`** — la paginazione dell'elenco per telefono, che non ha il piè di pagina
-  della tabella; pulsanti da 48 px, per il dito.
+- **`ListTotal.vue`** — il chip del totale accanto al titolo di ogni lista: "61 risultati", "1
+  risultato", "Nessun risultato". È l'unico posto in cui il totale compare.
+- **`ListInfiniteFooter.vue`** — il fondo di una lista a infinite scrolling: chiede la pagina
+  successiva quando si avvicina allo schermo, mostra "Fine dei risultati" alla fine e "Riprova" se
+  una lettura fallisce.
+- **`ListPageFooter.vue`** — il fondo di una tabella a pagine: numeri di pagina e frecce al centro,
+  "Righe per pagina" a destra.
+- **`MobileListPager.vue`** — a pagine, le frecce sotto l'elenco per telefono, che non ha il piè di
+  pagina della tabella; pulsanti da 48 px, per il dito.
 - **`ServerWakeBanner.vue`** — il banner mostrato se la prima richiesta della sessione tarda più di
   tre secondi (cold start di un hosting free tier). Lo pilota `server-wake.store`, alimentato
   dall'interceptor axios.
@@ -244,7 +259,8 @@ di uno store, un composable **non ha stato globale**: ogni chiamata crea il prop
 | Composable | Quando lo usi |
 |---|---|
 | `useAsyncAction` | In **ogni store**: `loading`, `error`, `loadFailed` (l'ultima lettura è fallita), `run` (letture), `runOrThrow` (scritture), `attempt` (nei dialog, restituisce `true`/`false`) |
-| `useServerTable` | In ogni **pagina lista** con `v-data-table-server`: pagina, righe per pagina, ordinamento (`sortBy`), ricerca con debounce, `filters`, `clearFilters()`, `reload()`; tutto nell'indirizzo |
+| `useServerTable` | In ogni **pagina lista** con `v-data-table-server`: pagina, righe per pagina, ordinamento (`sortBy`), ricerca con debounce, `filters`, `clearFilters()`, `reload()`, con lo stato nell'indirizzo; e le righe da mostrare (`rows`), il totale (`total`) e il fondo (`footer`, `loadMore`, `goToPage`, `setItemsPerPage`) nella modalità scelta |
+| `useListPaging` | Il motore delle due modalità: con `infinite` accumula le pagine in `rows` e le ricorda per "indietro". Lo usa `useServerTable`; si chiama direttamente solo se la paginazione sta nello store (Audit log, Log errori) |
 | `useRouteQueryState` | Tiene dei `ref` allineati alla query dell'indirizzo. Lo usa `useServerTable`, e da solo le liste non paginate dal server (`GroupsPage`, `RolesPage`, `PermissionsPage`) |
 | `useUnsavedChanges` | Nei **form** di pagine e dialog: chiede conferma prima di perdere modifiche non salvate (`markClean()`, `confirmDiscard()`) |
 | `useApiErrors` | Nei **form**: separa gli errori per campo (400 di FluentValidation) dall'errore generale. `extractApiError` è la funzione di base usata anche da `useAsyncAction` |
@@ -273,6 +289,7 @@ modulo basta.
 | `apiBaseUrl` | `VITE_API_BASE_URL` | URL del backend, senza slash finale |
 | `authStrategy` | `VITE_AUTH_STRATEGY` | `jwt` · `msal` · `windows` — quale schermata di login mostrare |
 | `accessMode` | `VITE_APP_ACCESS_MODE` | `public` · `private` — vedi [Panoramica](../progetto/panoramica.md#modalita-di-accesso-pubblica-o-privata) |
+| `listPaging` | `VITE_LIST_PAGING` | `infinite` (default) · `pagination` — come scorrono tutte le liste, vedi [Convenzioni e flussi](convenzioni.md#infinite-scrolling-o-pagine) |
 | `msal.*` | `VITE_MSAL_*` | client id, tenant id, app registration dell'API |
 | `isDev` | `import.meta.env.DEV` | abilita gli aiuti di sviluppo (credenziali demo nel login) |
 
@@ -318,7 +335,7 @@ stesso comportamento fra le tre strategie di autenticazione.
 
 | File | Che cosa configura |
 |---|---|
-| `axios.ts` | L'istanza `api`: `baseURL`, `withCredentials` (per il cookie del refresh token), header `Authorization` e `Accept-Language` su ogni richiesta; su **401** un tentativo di refresh e la ripetizione della richiesta, poi logout; su **5xx** l'invio di un `ErrorLog` al backend; il timer del banner di riattivazione |
+| `axios.ts` | L'istanza `api`: `baseURL`, `withCredentials` (per il cookie del refresh token), header `Authorization` e `Accept-Language` su ogni richiesta; nessun `Content-Type` fra i default, perché axios lo sceglie dal dato e i file partono come `multipart/form-data` (vedi [Inviare un file](convenzioni.md#inviare-un-file)); su **401** un tentativo di refresh e la ripetizione della richiesta, poi logout; su **5xx** l'invio di un `ErrorLog` al backend; il timer del banner di riattivazione |
 | `i18n.ts` | vue-i18n con `it` ed `en`, lingua ripristinata da `localStorage`; contiene anche i testi dei componenti Vuetify, sotto `$vuetify` |
 | `vuetify.ts` | Tema chiaro e scuro (colori delle barre inclusi: `navigation`, grigio scuro `#4A4A4A` con testi bianchi, per la barra in alto nel chiaro e per menu laterale e percorso nello scuro), `defaults` dei componenti: `outlined` + `compact` per gli input, `rounded: 0` ovunque; la soglia di telefono e tablet a 960 px (`display.mobileBreakpoint: 'md'`); l'adapter che fa seguire ai componenti la lingua di vue-i18n |
 | `msal.ts` | L'istanza MSAL, creata solo con la strategia `msal` |
@@ -371,17 +388,55 @@ perché arriva dal claim `sub` del JWT.
 ## `constants/`
 
 Valori condivisi che non sono configurazione d'ambiente. Nel template `pagination.ts`
-(`ITEMS_PER_PAGE_OPTIONS`, allineato al tetto `Pagination.MaxPageSize` del backend). È anche il
+(`ITEMS_PER_PAGE_OPTIONS`, le righe per pagina di `ListPageFooter`, allineato al tetto `Pagination.MaxPageSize` del backend). È anche il
 posto per le **costanti di stato di un dominio** — etichette i18n e colori di un `EquipmentStatus`,
 per esempio — quando liste, dettagli e dialog le condividono.
 
-## `styles/` e `assets/`
+## `styles/`, `assets/` e `public/`
 
 `styles/` contiene il CSS globale, e ne contiene poco: il template preferisce le classi e i
-`defaults` di Vuetify. `readonly-field.css` è l'esempio di ciò che ci va: un overlay che usa la
-variabile di tema `--v-theme-on-surface`, non un grigio fisso. `assets/` tiene il logo importato dal
-codice; ciò che deve essere servito tale e quale (favicon, `_redirects` per l'hosting statico) sta in
-`public/`.
+`defaults` di Vuetify. `readonly-field.css` è l'esempio di ciò che ci va: una regola che vale per tutti
+i componenti di input, e che Vuetify non offre. Dà sfondo grigio e lucchetto a ogni campo `readonly`,
+con la variabile di tema `--v-theme-on-surface` e non un grigio fisso, così si adatta al tema scuro.
+Come si usa è in [Convenzioni e flussi](convenzioni.md#i-campi-in-sola-lettura).
+
+`assets/brand/` tiene il logo, che passa dal codice; ciò che deve essere servito tale e quale (favicon,
+icone, `_redirects` per l'hosting statico) sta in `public/`.
+
+### Il logo per sfondi chiari e scuri
+
+Un logo con il testo nero sparisce su una barra scura. Per questo il progetto ne fornisce **due
+versioni**, in `src/assets/brand/`:
+
+| File | Per | Dove si vede nel template |
+|---|---|---|
+| `logo-on-light.svg` (o `.png`) | sfondi **chiari** | login e fondo del menu laterale, nel tema chiaro |
+| `logo-on-dark.svg` (o `.png`) | sfondi **scuri** | login e fondo del menu laterale, nel tema scuro |
+
+Il template porta due segnaposto neutri: si sostituiscono i file tenendo il nome, senza toccare il
+codice. Se ci sono SVG e PNG con lo stesso nome vince l'SVG, quindi passando a PNG si toglie l'SVG. Un
+PNG va fornito almeno al doppio dell'altezza a cui si vede: 80 px bastano. Con un logo solo lo si mette
+con uno dei due nomi e si toglie l'altro segnaposto: si usa quello ovunque.
+
+A scegliere il file è il componente `AppLogo`, che guarda **il colore su cui sta il logo, non il
+tema**. La differenza conta: nel tema chiaro la barra in alto è grigio scuro, e lì serve il logo per
+sfondi scuri. Per un logo in un punto nuovo si dice il nome del colore del tema che c'è sotto:
+
+```vue
+<app-logo :height="40" />                             <!-- su una card: surface, il default -->
+<app-logo background="navigation" :height="32" />     <!-- sulla barra in alto -->
+<app-logo background="breadcrumb-bg" :height="20" />  <!-- in fondo al menu laterale -->
+```
+
+**Le icone** stanno in `public/`: `favicon.svg` per la scheda del browser, `favicon.ico` per i browser
+che non leggono l'SVG, `apple-touch-icon-180x180.png` per iPhone e iPad. Si sostituisce `favicon.svg`
+con l'icona del progetto, quadrata, e si rigenerano le altre due:
+
+```bash
+cd apps/frontend/public
+pnpm dlx @vite-pwa/assets-generator --preset minimal-2023 favicon.svg
+rm pwa-64x64.png pwa-192x192.png pwa-512x512.png maskable-icon-512x512.png   # servono solo a una PWA
+```
 
 ## I file di configurazione
 
@@ -407,6 +462,9 @@ codice; ciò che deve essere servito tale e quale (favicon, `_redirects` per l'h
 | una conferma "sei sicuro?" | `ConfirmDialog` già esistente; da codice, `useConfirmStore().ask()` | un nuovo dialog |
 | il messaggio di una lista senza righe | `ListEmptyState` | un testo nello slot `#no-data` |
 | lo stato di una lista (pagina, filtri) | l'indirizzo, con `useServerTable` o `useRouteQueryState` | `ref` che si perdono uscendo dalla pagina |
+| il totale di una lista | `ListTotal`, accanto al titolo | un conteggio in fondo alla lista |
+| il logo | `AppLogo`, con il `background` giusto | un `<img>` con il file |
+| un campo che non si modifica | `readonly` sul campo | classi e icone messe a mano |
 | una chiamata HTTP | `services/<dominio>.service.ts` | store, pagina, composable |
 | stato letto da più componenti, `loading`/`error` | `stores/<dominio>.store.ts` | componente |
 | logica riusabile con `ref`/`computed` | `composables/useXxx.ts` | store (se non serve stato globale) |

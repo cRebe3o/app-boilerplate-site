@@ -166,6 +166,16 @@ Indipendentemente dal compito:
 - **Git lo usi tu.** Branch, stage, commit, push, merge e tag li fai tu; Claude li fa solo quando
   glielo chiedi esplicitamente, e solo l'operazione chiesta. Può leggere lo stato del repository
   (`git status`, `git diff`, `git log`) per capire che cosa è cambiato.
+- **Ogni attività si misura**, con l'ora di inizio e di fine: ogni `pnpm verify`, le revisioni, la prova
+  nel browser, `copier update`, l'attesa della Action. Alla fine del lavoro Claude mostra la tabella dei
+  tempi, e ogni messaggio finisce con una **riga di stato**. Come si leggono è in
+  [Lavorare con Claude](lavorare-con-claude.md#la-tabella-dei-tempi-e-la-riga-di-stato).
+- **Le cartelle di prova vanno nel cestino, non si cancellano.** Progetti generati, copie e cartelle
+  temporanee create da Claude si spostano in `C:\tmp\_cestino`, con data e ora nel nome: per esempio
+  `C:\tmp\_cestino\2026-12-12_093142_prova`. Sullo stesso disco spostare è una rinomina, istantanea;
+  cancellare una cartella con `node_modules` può durare minuti, e non si può annullare. Prima Claude
+  chiude i processi che ha avviato lì dentro. Il database di prova invece si cancella. Il cestino lo
+  svuoti tu, quando vuoi.
 - **Le decisioni che spettano a te restano tue**: un soft delete, il nome di un permesso, una
   migration che cancella dati. Claude chiede, invece di scegliere un default con conseguenze.
 

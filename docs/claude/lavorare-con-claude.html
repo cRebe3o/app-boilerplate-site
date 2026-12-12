@@ -111,6 +111,7 @@
           <li class="lvl-3"><a href="#le-domande">Le domande</a></li>
           <li class="lvl-3"><a href="#il-piano">Il piano</a></li>
           <li class="lvl-3"><a href="#il-riepilogo-finale">Il riepilogo finale</a></li>
+          <li class="lvl-3"><a href="#la-tabella-dei-tempi-e-la-riga-di-stato">La tabella dei tempi e la riga di stato</a></li>
           <li class="lvl-2"><a href="#correggere-la-rotta">Correggere la rotta</a></li>
           <li class="lvl-2"><a href="#tenere-in-buono-stato-la-sessione">Tenere in buono stato la sessione</a></li>
           <li class="lvl-2"><a href="#seguire-la-sessione-dal-telefono">Seguire la sessione dal telefono</a></li>
@@ -232,6 +233,78 @@ verifica che lo sia davvero;</li>
 <li><strong>prova l'applicazione</strong> sul caso che hai chiesto: i test dicono che il codice fa ciò che i test
 verificano, non che fa ciò che volevi.</li>
 </ul>
+<h3 id="la-tabella-dei-tempi-e-la-riga-di-stato">La tabella dei tempi e la riga di stato</h3>
+<p>Dalla 9.3.1 ogni lavoro si chiude con due cose in più.</p>
+<p><strong>La tabella dei tempi</strong>, con le attività più lunghe in cima e, se c'era una stima, il confronto. Serve a
+capire dove va il tempo e a fare stime migliori la volta dopo. Per esempio, dall'update di <code>app-demo</code>
+alla 9.3.1:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Attività</th>
+<th>Durata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prova nel browser</td>
+<td>7 min</td>
+</tr>
+<tr>
+<td><code>pnpm verify</code>, primo giro</td>
+<td>2 min 44 s</td>
+</tr>
+<tr>
+<td><code>/code-review high</code></td>
+<td>2 min 12 s</td>
+</tr>
+<tr>
+<td><code>copier update</code></td>
+<td>1 min 43 s</td>
+</tr>
+<tr>
+<td>Conflitti, 4 file</td>
+<td>33 s</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Le stesse misure si aggiungono a un file CSV fuori dal repository, uno per progetto:
+<code>C:\repos\_tempi\&lt;repository&gt;.csv</code>, con le colonne
+<code>data,progetto,lavoro,attività,inizio,fine,durata_s,note</code>. Sta fuori perché riguarda il modo di lavorare
+e non il codice: non compare nei diff e non viene toccato da un update. Claude lo crea alla prima misura,
+e si apre con Excel.</p>
+<p><strong>La riga di stato</strong>, l'ultima di ogni messaggio. Dice a colpo d'occhio se tocca a te, anche leggendo dal
+telefono:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Riga</th>
+<th>Che cosa vuol dire</th>
+<th>Che cosa fai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>✅ FINITO</code></td>
+<td>il lavoro chiesto è fatto e verificato</td>
+<td>niente, o la richiesta successiva</td>
+</tr>
+<tr>
+<td><code>⏸️ ASPETTO TE: confermi il merge su main?</code></td>
+<td>Claude non può andare avanti senza di te, e dice che cosa serve</td>
+<td>rispondi</td>
+</tr>
+<tr>
+<td><code>⛔ FERMO: Docker Desktop è spento</code></td>
+<td>qualcosa impedisce di continuare, e dice che cosa</td>
+<td>togli l'ostacolo, o cambi strada</td>
+</tr>
+</tbody>
+</table>
+</div>
 <h2 id="correggere-la-rotta">Correggere la rotta</h2>
 <p>Puoi interrompere Claude in qualsiasi momento (Esc) e scrivere una correzione. Conviene farlo
 appena vedi che va nella direzione sbagliata, non alla fine.</p>
@@ -306,7 +379,7 @@ toglie l'ultimo livello.</li>
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.0.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -638,13 +638,18 @@ const store = useCategoriesStore()
 const { can } = usePermission()
 const toast = useToastStore()
 
-// ricerca e pagina nell'indirizzo: tornando dal dettaglio, o ricaricando, la lista è com'era
 const search = ref<string | null>('')
 const page = ref(1)
-const itemsPerPage = ref(10)
-useRouteQueryState({ q: search, page, size: itemsPerPage })
+// lista letta tutta in una volta: con l'infinite scrolling (il default) si mostrano tutte le righe
+const infinite = appConfig.listPaging === 'infinite'
+const itemsPerPage = ref(infinite ? -1 : 10)
+// lo stato nell'indirizzo: tornando dal dettaglio, o ricaricando, la lista è com'era
+useRouteQueryState(infinite ? { q: search } : { q: search, page, size: itemsPerPage })
 
-// l'elenco per telefono filtra da sé: la ricerca di v-data-table vale solo per la tabella
+// una ricerca nuova riparte dalla prima pagina
+watch(search, () => { page.value = 1 })
+
+// le righe filtrate: le stesse per la tabella, l'elenco per telefono e il totale
 const filteredItems = computed(() => {
   const q = search.value?.toLowerCase()
   return q ? store.items.filter(c => c.descIt.toLowerCase().includes(q)) : store.items
@@ -666,7 +671,11 @@ onMounted(() => store.fetchAll())
 </script>
 
 <template>
-  <h1 class="text-h5">{{ t('categories.title') }}</h1>
+  <!-- il totale sta accanto al titolo, e solo lì -->
+  <div class="d-flex align-center flex-wrap ga-2">
+    <h1 class="text-h5">{{ t('categories.title') }}</h1>
+    <list-total :total="filteredItems.length" :loading="store.loading" />
+  </div>
 
   <!-- il pulsante non esiste se manca il permesso; ?from= dichiara la provenienza al dettaglio -->
   <v-btn v-if="can('categories.write')" color="primary" prepend-icon="mdi-plus"
@@ -680,9 +689,13 @@ onMounted(() => store.fetchAll())
 
   <!-- tabella sopra i 960 px, elenco sotto: telefono e tablet verticale -->
   <v-data-table v-if="!mobile" v-model:page="page" v-model:items-per-page="itemsPerPage"
-                :headers="headers" :items="store.items" :search="search ?? ''" :loading="store.loading">
+                :headers="headers" :items="filteredItems" :loading="store.loading">
     <template #no-data>
       <list-empty-state v-bind="emptyState" @retry="store.fetchAll()" @clear-filters="search = ''" />
+    </template>
+    <template #bottom>
+      <list-page-footer v-if="!infinite && filteredItems.length > 0" v-model:page="page"
+                        v-model:items-per-page="itemsPerPage" :total="filteredItems.length" />
     </template>
   </v-data-table>
   <div v-else>
@@ -706,14 +719,22 @@ Le convenzioni che si vedono qui:
 - **Componenti Vuetify**, colori dal tema (`color="primary"`, `color="error"`), mai valori esadecimali.
 - **`store.error`** è già il messaggio da mostrare, tradotto dal codice di errore del backend: la
   pagina lo mostra, non lo costruisce.
-- **Lo stato della lista sta nell'indirizzo** (`?q=…&page=2`), con `useRouteQueryState`. Una lista
-  paginata dal server usa invece `useServerTable`, che lo fa da solo e ha `filters` e
+- **Lo stato della lista sta nell'indirizzo** (`?q=…`, e a pagine `&page=2`), con `useRouteQueryState`. Una
+  lista letta a pagine dal server usa invece `useServerTable`, che lo fa da solo e ha `filters` e
   `clearFilters()` per i filtri propri della pagina — vedi
   [Convenzioni e flussi](../frontend/convenzioni.md#lo-stato-nell-indirizzo).
+- **La lista scorre come tutte le altre**: a infinite scrolling, o a pagine con
+  `VITE_LIST_PAGING=pagination`. Qui le categorie sono poche e si leggono tutte insieme, quindi a infinite
+  si vedono tutte e basta. Una lista che cresce (ordini, clienti) si legge dal server con
+  `useServerTable`, a cui si danno un `name` univoco nella pagina e una lettura che restituisce la
+  promessa dello store (`query => store.fetchOrders(query)`, senza graffe) — vedi
+  [La pagina completa](../frontend/convenzioni.md#la-pagina-completa).
+- **`ListTotal`** mostra accanto al titolo quante righe corrispondono alla ricerca ("12 risultati"). In
+  fondo alla lista non c'è nessun conteggio.
 - **`ListEmptyState`** distingue lettura fallita (Riprova), nessun risultato (Azzera filtri) e lista
   vuota (il pulsante per creare, se si ha il permesso), nella tabella e sotto l'elenco.
 - **`mobile`** di `useDisplay()` vale sotto i 960 px: elenco al posto della tabella anche sul tablet
-  verticale. Un elenco paginato dal server ha sotto `MobileListPager`.
+  verticale. Un elenco letto dal server ha sotto `ListInfiniteFooter`, o `MobileListPager` a pagine.
 - **La conferma di cancellazione è `ConfirmDialog`** di `components/shared/` e nomina l'elemento,
   accorciato da `shortName` (`src/utils/text.ts`) oltre i 40 caratteri; dopo la cancellazione
   `toast.success(t('common.deleted'))`.
@@ -723,6 +744,8 @@ Le convenzioni che si vedono qui:
   `markClean()` dopo il caricamento (anche in creazione) e dopo il salvataggio riuscito.
 - Un **dialog con un form** va a schermo intero sul telefono (`:fullscreen="mobile"`) e usa
   `useUnsavedChanges` con `active: () => props.modelValue`; "Annulla" passa da `confirmDiscard()`.
+- Un campo che non si può modificare vuole solo **`readonly`**: sfondo grigio e lucchetto compaiono da
+  soli. `<v-form :readonly="!can('categories.write')">` vale per tutto il form.
 - Una pagina oltre le ~300 righe e un componente oltre le ~200 vanno spezzati: dialog in
   `components/<dominio>/`, sezioni con stato proprio in card o picker. ESLint lo segnala
   (`max-lines`).

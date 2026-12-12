@@ -87,6 +87,37 @@ Prima di committare:
 - **prova l'applicazione** sul caso che hai chiesto: i test dicono che il codice fa ciò che i test
   verificano, non che fa ciò che volevi.
 
+### La tabella dei tempi e la riga di stato
+
+Dalla 9.3.1 ogni lavoro si chiude con due cose in più.
+
+**La tabella dei tempi**, con le attività più lunghe in cima e, se c'era una stima, il confronto. Serve a
+capire dove va il tempo e a fare stime migliori la volta dopo. Per esempio, dall'update di `app-demo`
+alla 9.3.1:
+
+| Attività | Durata |
+|---|---|
+| Prova nel browser | 7 min |
+| `pnpm verify`, primo giro | 2 min 44 s |
+| `/code-review high` | 2 min 12 s |
+| `copier update` | 1 min 43 s |
+| Conflitti, 4 file | 33 s |
+
+Le stesse misure si aggiungono a un file CSV fuori dal repository, uno per progetto:
+`C:\repos\_tempi\<repository>.csv`, con le colonne
+`data,progetto,lavoro,attività,inizio,fine,durata_s,note`. Sta fuori perché riguarda il modo di lavorare
+e non il codice: non compare nei diff e non viene toccato da un update. Claude lo crea alla prima misura,
+e si apre con Excel.
+
+**La riga di stato**, l'ultima di ogni messaggio. Dice a colpo d'occhio se tocca a te, anche leggendo dal
+telefono:
+
+| Riga | Che cosa vuol dire | Che cosa fai |
+|---|---|---|
+| `✅ FINITO` | il lavoro chiesto è fatto e verificato | niente, o la richiesta successiva |
+| `⏸️ ASPETTO TE: confermi il merge su main?` | Claude non può andare avanti senza di te, e dice che cosa serve | rispondi |
+| `⛔ FERMO: Docker Desktop è spento` | qualcosa impedisce di continuare, e dice che cosa | togli l'ostacolo, o cambi strada |
+
 ## Correggere la rotta
 
 Puoi interrompere Claude in qualsiasi momento (Esc) e scrivere una correzione. Conviene farlo

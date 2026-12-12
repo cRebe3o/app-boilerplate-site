@@ -207,7 +207,8 @@ tag", e senza tag non ha una versione a cui puntare.
 
 ### Le versioni che chiedono qualcosa a mano
 
-Una versione **maggiore** del template vuol dire che dopo l'update qualcosa si fa a mano. Il
+Una versione **maggiore** del template vuol dire che dopo l'update qualcosa si fa a mano; a volte
+anche una minore chiede un passo a chi ha personalizzato ciò che cambia. Il
 dettaglio è nel `CHANGELOG.md` del template, alla voce *Che cosa fa chi aggiorna* di ogni versione.
 
 **7.0.0 — correzioni di sicurezza.** Dopo l'update:
@@ -274,6 +275,78 @@ prima del merge rilegge l'update con `/code-review high` e `/security-review`. C
 dettaglio: [Deploy sul tuo server](../deploy/server.md#i-backup) per i backup e Run workflow,
 [Il ciclo di una modifica](../claude/ciclo-di-una-modifica.md#5-revisionare) per `/revisione`,
 `/code-review` e `REVIEW.md`.
+
+**9.2.0 — logo in due versioni, campi in sola lettura, invio dei file.** È minore, ma chi ha
+personalizzato queste parti ha qualcosa da fare:
+
+| Chi | Che cosa fa |
+|---|---|
+| Chi aveva sostituito `src/assets/logo.svg` | Quel file sparisce. Sposta il suo logo in `src/assets/brand/` come `logo-on-light` (per sfondi chiari) e prepara `logo-on-dark` (per sfondi scuri), SVG o PNG. Con un logo solo lo mette con uno dei due nomi e toglie l'altro segnaposto. La favicon va in `public/favicon.svg`. Vedi [Il logo](../frontend/struttura.md#il-logo-per-sfondi-chiari-e-scuri) |
+| Chi aveva aggiunto il logo in altri punti | Usa `<app-logo background="…" />`, con il colore del tema che c'è sotto |
+| Chi ha campi `readonly` con stile messo a mano | Toglie `class="field-readonly"`, `append-inner-icon="mdi-lock-outline"` e `hint="t('common.readonlyFieldHint')"`: ora basta `readonly`, e il lucchetto comparirebbe due volte. La chiave non c'è più, e `locales.test.ts` lo segnala. Vedi [I campi in sola lettura](../frontend/convenzioni.md#i-campi-in-sola-lettura) |
+| Chi invia file e imposta `Content-Type` a mano | Lo toglie: lo mette il browser. Vedi [Inviare un file](../frontend/convenzioni.md#inviare-un-file) |
+| Chi ha server senza Docker, e chi sviluppa | Installa .NET **10.0.16**: il runtime ASP.NET Core sul server, l'SDK sul computer. Corregge una vulnerabilità (CVE-2026-128145) anche nel runtime, che l'update non può aggiornare. Con Docker, una build locale vuole `docker build --pull`; `deploy.yml` prende già l'immagine nuova. Altri pacchetti `Microsoft.*` 10.0.x del progetto si portano alla 10.0.16 |
+| Chi ha `include_deploy` | Niente: **Run workflow** ora si ferma davanti a un tag più vecchio di quello in uso. Vedi [Deploy sul tuo server](../deploy/server.md#rilasciare-e-controllare) |
+
+**9.3.0 — infinite scrolling di default.** È minore, ma **si vede**: dopo l'update le liste del template
+scorrono a infinite, e con loro quelle del progetto già adattate. Si sceglie una delle due strade:
+
+| Voglio… | Che cosa faccio |
+|---|---|
+| restare a pagine | `VITE_LIST_PAGING=pagination` in `apps/frontend/.env`. Basta questo |
+| passare all'infinite scrolling | Adatto le liste del progetto, come qui sotto. Finché una lista non è adattata resta a pagine e continua a funzionare |
+
+In tutti e due i casi:
+
+- in `.env.local` si toglie, o si commenta, una riga `VITE_LIST_PAGING`: vincerebbe su `.env`;
+- le chiavi `common.allShown` ("Hai visto tutto") e `common.shownOf` ("X di Y") non ci sono più. Se il
+  progetto le usava, `locales.test.ts` lo segnala: al loro posto `common.endOfResults` e
+  `common.results`.
+
+**9.3.1** non chiede niente: porta due regole di lavoro per Claude, sui
+[tempi](../claude/lavorare-con-claude.md#la-tabella-dei-tempi-e-la-riga-di-stato) e sulle
+[cartelle di prova](../claude/come-lavora.md#le-regole-che-valgono-sempre).
+
+Per tornare indietro da una di queste tre versioni basta il `git revert` del commit dell'update.
+
+#### Adattare una lista all'infinite scrolling
+
+Una lista del progetto scritta prima della 9.2.0 si adatta in quattro passi. Il riferimento è
+`UsersPage`; per una lista letta tutta in una volta (`v-data-table`) è `GroupsPage`.
+
+1. **Le opzioni di `useServerTable`.** Si aggiungono `name`, `items` e `failed` a `totalCount`, e si
+   controlla che la lettura restituisca la promessa dello store:
+
+   ```typescript
+   // prima
+   const { search, page, itemsPerPage, sortBy, onOptionsUpdate, reload } = useServerTable(
+     query => { store.fetchOrders(query) },
+     { totalCount: () => store.totalCount }
+   )
+
+   // dopo
+   const { rows, total, infinite, footer, loadMore, goToPage, setItemsPerPage,
+           search, page, itemsPerPage, sortBy, onOptionsUpdate, reload } = useServerTable(
+     query => store.fetchOrders(query),       // senza graffe: restituisce la promessa
+     {
+       name: 'ordini',                        // diverso dalle altre liste della stessa pagina
+       items: () => store.orders,
+       failed: () => store.loadFailed,
+       totalCount: () => store.totalCount,
+     }
+   )
+   ```
+
+2. **Le righe.** Tabella ed elenco per telefono mostrano `rows` invece di `store.orders`, e la tabella
+   prende `:page="infinite ? 1 : page"`.
+3. **Il fondo.** Nello slot `#bottom` della tabella `ListInfiniteFooter` se `infinite`, altrimenti
+   `ListPageFooter`; sotto l'elenco `ListInfiniteFooter`, o `MobileListPager` se non `infinite`.
+4. **Il totale.** `<list-total :total="total" :loading="store.loading" />` accanto al titolo, e via ogni
+   altro conteggio.
+
+Il fondo a pagine e il totale sono facoltativi: servono ad avere liste uguali a quelle del template. Il
+codice completo è in [Convenzioni e flussi](../frontend/convenzioni.md#la-pagina-completa). In sviluppo,
+un nome o una promessa che mancano danno un errore che dice che cosa manca.
 
 ## Problemi tipici in locale
 

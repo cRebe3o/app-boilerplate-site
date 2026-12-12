@@ -5,6 +5,9 @@ a quando gira nei progetti generati, è descritta su questo sito ed è online su
 chi non conosce il processo. Ogni passo ha una scheda con sette righe: che cos'è, che cosa
 controlla, perché c'è, quando parte, chi lo avvia, che cosa succede se fallisce e quanto dura.
 
+Dalla 9.3.1 le durate si misurano: Claude segna inizio e fine di ogni attività in un file per repository, in
+`C:\repos\_tempi\` (vedi [Contribuire al template](contribuire.md#i-tempi)).
+
 I dettagli dei singoli passi stanno in altre pagine, citate di volta in volta. Qui c'è il filo che li
 lega.
 
@@ -274,7 +277,8 @@ La skill che trasforma un lotto in una versione. Ha due parti.
   5. Se `docs/backlog.md` ha righe in "Da provare nel browser a fine lotto", la **prova nel
      browser**: Claude avvia backend e frontend di un progetto di prova e prova l'app con Chrome,
      raggiungendo le pagine solo cliccando.
-  6. Cancella i progetti di prova e il database di prova.
+  6. Cancella il database di prova e sposta i progetti di prova in `C:\tmp\_cestino`: spostarli è
+     istantaneo, cancellarli è arrivato a durare 17 minuti.
 - **Perché.** È l'ultimo momento in cui un errore costa poco: dopo il tag lo ricevono tutti i
   progetti.
 - **Quando parte.** Quando il lotto è pronto. Si rilascia subito solo per una vulnerabilità o un bug
@@ -443,7 +447,8 @@ al titolo. Ecco come è passata dal giro, con i tempi misurati il 12 dicembre 20
    commit di rilascio, `git push --atomic origin main v9.3.0`: **2 minuti**, CHANGELOG già scritto. La
    Action non è ripartita: il commit di rilascio tocca solo CHANGELOG e backlog, e vale l'esito verde
    del commit prima.
-7. **Pulizia.** Server di prova fermati, database e cartelle di prova cancellati.
+7. **Pulizia.** Server di prova fermati, database e cartelle di prova cancellati. Dalla 9.3.1 le cartelle
+   si spostano nel cestino.
 8. **Dopo il tag.** L'update di `app-demo`, il confronto, il sito con `templateVersion` a 9.3.0, gli
    altri progetti quando lo decide chi li mantiene, e per ciascuno il suo tag e il suo deploy.
 
