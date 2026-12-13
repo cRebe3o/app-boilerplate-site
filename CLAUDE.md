@@ -24,6 +24,8 @@ La stessa regola del `CLAUDE.md` del template.
   `--csv C:/repos/_tempi/app-boilerplate-site.csv --lavoro "<lavoro>"`: le riempie e stampa la tabella.
   Un'attività che non si può separare resta vuota e il lavoro riceve la riga "Totale del lavoro",
   spiegata nelle note, da non sommare alle altre. Il costo è una stima a listino, non una fattura.
+- **L'ora di fine si prende alla fine dell'ultimo comando dell'attività** (`date` in coda), non all'inizio del
+  comando dopo: altrimenti i token spesi per scrivere quel comando finiscono nell'attività prima.
 - **Alla fine di ogni lavoro si mostra la tabella di tempi e token**, con le attività più costose in
   cima, confrontata con la stima.
 - **Ogni messaggio all'utente finisce con una riga di stato**:
