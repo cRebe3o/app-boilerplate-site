@@ -26,13 +26,17 @@ La stessa regola del `CLAUDE.md` del template.
   spiegata nelle note, da non sommare alle altre. Il costo è una stima a listino, non una fattura.
 - **L'ora di fine si prende alla fine dell'ultimo comando dell'attività** (`date` in coda), non all'inizio del
   comando dopo: altrimenti i token spesi per scrivere quel comando finiscono nell'attività prima.
-- **Alla fine di ogni lavoro si mostra la tabella di tempi e token**, con le attività più costose in
-  cima, confrontata con la stima.
+- **Alla fine di ogni lavoro si mostra la tabella di tempi e token**: i token
+  (input, output, cache, totale) prima di tutto e le attività con più token totali in cima; il costo in
+  dollari è solo l'ultima colonna, indicativa.
+  Si confronta con la stima.
 - **Ogni messaggio all'utente finisce con una riga di stato**:
   - `✅ FINITO`;
-  - `⏸️ ASPETTO TE:` con che cosa serve;
+  - `⏳ IN CORSO:` quando si aspetta un proprio processo (Action, verify, build) e dall'utente non serve
+    niente: che cosa sta girando e quanto manca circa;
+  - `⏸️ ASPETTO TE:` con che cosa serve, solo quando serve una risposta dell'utente;
   - `⛔ FERMO:` con il motivo.
 - **Non ci si ferma mai senza riga di stato.** Un turno non finisce dopo un comando o con un
   aggiornamento a metà: o si va avanti fino alla fine del lavoro, o si scrive un messaggio che si chiude
-  con `⏸️ ASPETTO TE:` o `⛔ FERMO:`. Il 2026-12-12 un lavoro è rimasto fermo 4 ore e mezza dopo la
+  con `⏳ IN CORSO:`, `⏸️ ASPETTO TE:` o `⛔ FERMO:`. Il 2026-12-12 un lavoro è rimasto fermo 4 ore e mezza dopo la
   build, senza che l'utente potesse accorgersene.
