@@ -7,16 +7,25 @@ e come si tiene allineato al template: `README.md`.
 
 La stessa regola del `CLAUDE.md` del template.
 
-- **Prima di iniziare un lavoro si dà una stima** della durata.
-- **Ogni singola attività si misura**, con l'ora di inizio e di fine. Per esempio: lettura del
+- **Prima di iniziare un lavoro si dà una stima** della durata e del costo.
+- **Ogni singola attività si misura**, con l'ora di inizio e di fine e con i token consumati fra le due.
+  Per esempio: lettura del
   CHANGELOG, scrittura delle pagine, `npm run build` e controlli, commit e push, attesa della Action,
   pulizia.
 - **Le misure si aggiungono a un file fuori dal repository**:
   `C:\repos\_tempi\app-boilerplate-site.csv`. Colonne:
-  `data,progetto,lavoro,attività,inizio,fine,durata_s,note` (durata in secondi). Se la cartella o il
-  file non esistono, si creano, con la riga d'intestazione. Si registra ogni attività di ogni lavoro.
-- **Alla fine di ogni lavoro si mostra la tabella dei tempi**, con le attività più lunghe in cima,
-  confrontata con la stima.
+  `data,progetto,lavoro,attività,inizio,fine,durata_s,note,token_input,token_output,token_cache,costo_stimato_usd`
+  (durata in secondi). Se la cartella o il file non esistono, si creano, con la riga d'intestazione.
+  Si registra ogni attività di ogni lavoro.
+- **I token non si contano a mano**: li legge dai log della sessione lo script del template,
+  `C:/repos/app-boilerplate/template/scripts/tempi-token.mjs`. All'inizio, con `--richiesta`, dà l'ora
+  della richiesta, da cui parte la prima attività; ogni attività comincia dove finisce quella prima. A
+  fine lavoro si aggiungono le righe con le colonne dei token vuote e si lancia con
+  `--csv C:/repos/_tempi/app-boilerplate-site.csv --lavoro "<lavoro>"`: le riempie e stampa la tabella.
+  Un'attività che non si può separare resta vuota e il lavoro riceve la riga "Totale del lavoro",
+  spiegata nelle note, da non sommare alle altre. Il costo è una stima a listino, non una fattura.
+- **Alla fine di ogni lavoro si mostra la tabella di tempi e token**, con le attività più costose in
+  cima, confrontata con la stima.
 - **Ogni messaggio all'utente finisce con una riga di stato**:
   - `✅ FINITO`;
   - `⏸️ ASPETTO TE:` con che cosa serve;
