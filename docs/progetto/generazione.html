@@ -164,8 +164,8 @@ ne è il riassunto ragionato.</p>
 </tr>
 <tr>
 <td><strong>Database</strong></td>
-<td>SQL Server o PostgreSQL</td>
-<td>In locale: LocalDB (arriva con Visual Studio), un container Docker (<code>include_docker=true</code> genera il <code>docker-compose.yml</code>), o un'installazione nativa di PostgreSQL</td>
+<td>SQL Server</td>
+<td>In locale: LocalDB (arriva con Visual Studio) o un container Docker (<code>include_docker=true</code> genera il <code>docker-compose.yml</code>)</td>
 </tr>
 <tr>
 <td><strong>Docker Desktop</strong></td>
@@ -217,7 +217,7 @@ definite in <code>copier.yml</code> e determinano com'è fatto il progetto che n
 </tr>
 <tr>
 <td><code>db_provider</code></td>
-<td><code>SqlServer</code> o <code>PostgreSQL</code></td>
+<td>non più chiesta: solo <code>SqlServer</code> (<a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">PostgreSQL è dormiente</a>)</td>
 <td><code>SqlServer</code></td>
 <td><code>Database:Provider</code> in <code>appsettings.json</code>, immagine del <code>docker-compose.yml</code></td>
 </tr>
@@ -332,16 +332,15 @@ sviluppo una password vuota vale <code>Admin@1234</code>, che la pagina di login
 <code>access_mode</code> <code>private</code> in produzione il login con password è spento: l'admin entra con
 Microsoft o Windows (vedi <a href="configurazione.html#auth">Configurazione</a>).</li>
 <li>Copiare <code>apps/frontend/.env.local.example</code> in <code>apps/frontend/.env.local</code> e valorizzarlo.</li>
-<li><strong>Avviare il backend.</strong> La migration <code>InitialCreate</code> è già inclusa per entrambi i provider: si
+<li><strong>Avviare il backend.</strong> La migration <code>InitialCreate</code> è già inclusa: si
 applica da sola all'avvio (<code>MigrateAsync</code>), crea il database se non esiste e, su un database
 vuoto, parte il seed di permessi, ruoli e utenti.</li>
 </ol>
-<p>Le migration <strong>successive</strong> — quelle del tuo dominio — vanno generate una per provider:</p>
+<p>Le migration <strong>successive</strong> — quelle del tuo dominio — si generano solo per SQL Server: quelle
+Postgres restano ferme, perché PostgreSQL è dormiente.</p>
 <pre><code class="language-bash"><span class="hljs-built_in">cd</span> apps/backend/&lt;Progetto&gt;.Api
 
 dotnet dotnet-ef migrations add &lt;Nome&gt;   --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj   --startup-project &lt;Progetto&gt;.Api.csproj   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add &lt;Nome&gt;   --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj   --startup-project &lt;Progetto&gt;.Api.csproj   --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 </code></pre>
 <blockquote>
 <p><strong>Perché <code>InitialCreate</code> è nel template.</strong> Descrive lo schema dell'impianto (utenti, ruoli,

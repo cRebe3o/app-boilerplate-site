@@ -201,7 +201,7 @@ corretto per <em>quella</em> operazione è un giudizio, ed è lì che serve il r
 ├── architecture-security-reviewer    subagente · Sonnet · sola lettura
 │                                     permessi, confini fra layer, dati esposti
 ├── ef-sql-reviewer                   subagente · Sonnet · sola lettura
-│                                     query, mapping, migration sui due provider
+│                                     query, mapping, migration, codice portabile
 │
 ├── Istruzioni                        CLAUDE.md (root, backend, frontend) · skill · comandi
 │
@@ -271,7 +271,7 @@ proposta), e il lead decide che cosa farne. Come si chiamano, che cosa ricevono 
 </tr>
 <tr>
 <td><strong>ef-sql-reviewer</strong></td>
-<td>Query che diventano N+1 o caricano colonne inutili; indici mancanti sui filtri; mapping (lunghezze, delete behavior, conversioni); migration che non reggono su una tabella già piena; differenze fra SQL Server e PostgreSQL (<code>Contains</code> case-sensitive, tipi, default)</td>
+<td>Query che diventano N+1 o caricano colonne inutili; indici mancanti sui filtri; mapping (lunghezze, delete behavior, conversioni); migration che non reggono su una tabella già piena; codice non portabile a PostgreSQL, che è dormiente (<code>Contains</code> case-sensitive, SQL a mano, tipi specifici)</td>
 <td>Che le due migration esistano e siano allineate al modello — lo verificherà la CI <em>(in arrivo)</em>; fino ad allora è nella checklist di <code>/revisione</code></td>
 <td>presente</td>
 </tr>

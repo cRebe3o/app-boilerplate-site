@@ -122,6 +122,11 @@
 <p>Questa pagina spiega <strong>come</strong> l'applicazione riesce a girare su due provider SQL diversi con un solo
 modello: dove le due strade si separano, dove si riuniscono, e quali vincoli tengono in piedi la
 portabilità. Il codice corrispondente è in <a href="implementazione.html">Implementazione</a>.</p>
+<blockquote>
+<p><strong>PostgreSQL è dormiente.</strong> Dal 16 dicembre 2026 si sviluppa e si generano migration solo per SQL
+Server: la struttura descritta qui resta tutta nel codice, ed è ciò che permette di riattivarlo.
+Vedi <a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">Il database: solo SQL Server</a>.</p>
+</blockquote>
 <h2 id="vista-d-insieme">Vista d'insieme</h2>
 <pre><code>                     appsettings.json / appsettings.local.json
                               / variabili d'ambiente

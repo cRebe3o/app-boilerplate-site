@@ -266,6 +266,44 @@ pnpm verify --backend    <span class="hljs-comment"># solo la parte .NET (--fron
 </code></pre>
 <p>Un esito per passo e, per quelli rossi, solo le righe d'errore: vedi
 <a href="permessi-e-hook.html#la-verifica-pnpm-verify">La verifica</a>.</p>
+<p><strong>La verifica è proporzionata alla modifica.</strong> Una verifica completa dura minuti, quasi tutti nei test
+del backend, e ripeterla dopo ogni passo è il tempo che si perde di più:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Che cosa cambia</th>
+<th>Che cosa si lancia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>solo frontend o testi (traduzioni, pagine, componenti)</td>
+<td><code>pnpm verify --frontend</code></td>
+</tr>
+<tr>
+<td>solo backend</td>
+<td><code>pnpm verify --backend</code></td>
+</tr>
+<tr>
+<td>tutti e due, o il contratto fra i due (endpoint, <code>api.generated.ts</code>)</td>
+<td><code>pnpm verify</code></td>
+</tr>
+<tr>
+<td>un lotto chiuso, prima del merge o del tag</td>
+<td><code>pnpm verify</code>, una volta</td>
+</tr>
+<tr>
+<td>un merge senza conflitti nel codice, di un branch già verde</td>
+<td>niente</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Un <strong>lotto</strong> è un gruppo di modifiche che si rilascerebbe insieme: una funzione, una correzione con
+il suo test. All'avvio, su Windows, <code>pnpm verify</code> ferma i processi di test rimasti da una verifica
+interrotta, che terrebbero bloccate le DLL: solo quelli con la cartella del progetto nella riga di
+comando; per quelli di cui non riesce a leggerla stampa un avviso con il PID.</p>
 <p>Fa parte della verifica anche <strong>scrivere i test</strong> che la modifica richiede: un'invariante nuova ha
 il suo test in <code>Domain.Tests</code>, un handler nuovo il suo in <code>Application.Tests</code> (vedi
 <a href="../guide/test-backend.html">Testare il backend</a>).</p>
@@ -348,7 +386,7 @@ va paginata? Con ricerca su quali campi? La partita IVA è univoca? Quali ruoli 
 modificano i fornitori?</li>
 <li><strong>Pianificare</strong> — plan mode, perché tocca tutti i layer e il modello dati. Il piano elenca
 l'aggregato <code>Supplier</code> con l'unicità della partita IVA, la configuration con l'indice univoco,
-le due migration, le slice CRUD, i permessi <code>suppliers.read/write/delete</code>, la pagina con
+la migration SqlServer, le slice CRUD, i permessi <code>suppliers.read/write/delete</code>, la pagina con
 <code>pagination</code> e <code>search-filter</code>, i test.</li>
 <li><strong>Implementare</strong> — <code>/new-feature Supplier</code>, che combina <code>db-entity</code>, <code>backend-slice</code>,
 <code>permissions</code>, <code>vue-feature</code>, <code>vuetify-dialog-form</code>.</li>

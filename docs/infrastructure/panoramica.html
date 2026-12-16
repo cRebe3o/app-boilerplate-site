@@ -120,6 +120,11 @@
 il sistema una richiesta, che cosa succede all'avvio. È la parte che non si riscrive per ogni
 progetto, ed è la ragione per cui il template esiste.</p>
 <h2 id="in-una-frase">In una frase</h2>
+<blockquote>
+<p><strong>PostgreSQL è dormiente.</strong> Dal 16 dicembre 2026 si sviluppa e si generano migration solo per SQL
+Server. Il supporto a PostgreSQL resta nel codice, con le migration ferme alla 9.3.1, pronto da
+riattivare; Copier non lo offre più alla generazione. Vedi <a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">Il database: solo SQL Server</a>.</p>
+</blockquote>
 <p>L'applicazione salva i propri dati su <strong>SQL Server</strong> oppure su <strong>PostgreSQL</strong>, tramite <strong>Entity
 Framework Core</strong>: la scelta si fa in configurazione, senza modificare una riga di codice
 applicativo.</p>
@@ -331,18 +336,18 @@ contract.Confirm(clock.UtcNow);
     db.Groups.Select(g =&gt; <span class="hljs-keyword">new</span> GroupResponse(g.Id, g.Name, g.Description)), ct);
 </code></pre>
 <p>Il perché di questa asimmetria è in <a href="../architettura/comandi-e-query.html">Comandi e query</a>.</p>
-<p><strong>Una nuova entità richiede due migration</strong>, una per provider. Vivono in
+<p><strong>Una nuova entità richiede una migration</strong>, SQL Server: quelle Postgres restano ferme. Vivono in
 <code>&lt;Progetto&gt;.Infrastructure</code>, ma il comando ha bisogno di <code>&lt;Progetto&gt;.Api</code> come startup project
 (è lì la configurazione):</p>
 <pre><code class="language-bash"><span class="hljs-built_in">cd</span> apps/backend/&lt;Progetto&gt;.Api
 
 dotnet dotnet-ef migrations add &lt;Nome&gt;   --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj   --startup-project &lt;Progetto&gt;.Api.csproj   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add &lt;Nome&gt;   --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj   --startup-project &lt;Progetto&gt;.Api.csproj   --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 </code></pre>
 <p>Il percorso completo, passo per passo, è nella pagina
 <a href="../guide/nuova-feature.html">Aggiungere una feature</a>.</p>
-<p>La regola da non violare mai: <strong>ogni query LINQ deve essere traducibile da entrambi i provider</strong>.
+<p>La regola da non violare mai: <strong>il codice resta portabile</strong>. Ogni query LINQ deve essere traducibile
+anche su PostgreSQL, niente SQL scritto a mano né tipi o funzioni specifici di SQL Server: è ciò che
+tiene PostgreSQL riattivabile.
 Le uniche query provider-specifiche ammesse sono le due implementazioni di
 <code>IDatabaseStatsProvider</code> in <code>Infrastructure/Services/</code>, una per provider, dietro l'interfaccia.</p>
 <p>⚠️ <strong>Trappola nota</strong>: <code>Contains</code> su stringa è <strong>case-insensitive su SQL Server</strong> (per la collation
@@ -352,15 +357,16 @@ e si confronta con input già normalizzato.</p>
 <p><strong>Posso usare i due database contemporaneamente?</strong>
 No. Un'istanza dell'applicazione usa un solo provider; lo switch è globale, non per entità.
 Istanze diverse possono usare provider diversi.</p>
-<p><strong>Ho scelto <code>SqlServer</code> alla generazione: posso passare a PostgreSQL?</strong>
-Sì, ed è il punto di questa architettura. Si cambia <code>Database:Provider</code> e la connection string
-corrispondente. Il codice generato supporta entrambi in ogni caso.</p>
+<p><strong>Posso passare a PostgreSQL?</strong>
+Il codice lo supporta ancora, ma oggi no senza riattivarlo: le migration Postgres sono ferme alla
+9.3.1, e lo schema non avrebbe le tabelle aggiunte dopo. La procedura è nel template,
+<code>docs/riattivare-postgresql.md</code>: una migration iniziale nuova dal modello di oggi, poi le verifiche.</p>
 <p><strong>Posso migrare i dati da SQL Server a PostgreSQL, o viceversa?</strong>
 Non con gli strumenti inclusi. Lo schema è equivalente sui due provider, quindi un export/import è
 fattibile, ma è un lavoro a sé.</p>
 <p><strong>Serve creare lo schema a mano?</strong>
-No. La migration <code>InitialCreate</code> dell'impianto è inclusa nel template per entrambi i provider;
-quelle del tuo dominio le generi tu, una per provider (vedi
+No. La migration <code>InitialCreate</code> dell'impianto è inclusa nel template;
+quelle del tuo dominio le generi tu, per SQL Server (vedi
 <a href="../progetto/generazione.html">Generare e aggiornare</a>). Tutte si applicano da sole all'avvio con
 <code>MigrateAsync()</code>, che crea anche il database se non esiste.</p>
 <p><strong><code>MigrateAsync</code> crea sempre il database?</strong>

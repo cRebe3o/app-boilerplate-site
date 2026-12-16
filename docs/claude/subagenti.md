@@ -32,7 +32,7 @@ il **rapporto** deve avere un formato che il lead possa valutare punto per punto
 | **Explore** | integrato | quello predefinito | sola lettura | Ricerca a ventaglio: trova dove sta qualcosa e restituisce la conclusione | presente |
 | **Plan** | integrato | quello del lead | sola lettura | Critica un piano già scritto: file dimenticati, rischi, alternative più semplici | presente |
 | **architecture-security-reviewer** | del progetto | Sonnet | `Read`, `Grep`, `Glob` | Permessi, posto delle regole di business, dati esposti, aderenza all'architettura | presente |
-| **ef-sql-reviewer** | del progetto | Sonnet | `Read`, `Grep`, `Glob` | Query, mapping, migration e differenze fra SQL Server e PostgreSQL | presente |
+| **ef-sql-reviewer** | del progetto | Sonnet | `Read`, `Grep`, `Glob` | Query, mapping, migration SqlServer e codice portabile a PostgreSQL (dormiente) | presente |
 
 Che cosa guarda ciascun reviewer, e che cosa lascia ai test, è descritto in
 [I reviewer](come-lavora.md#i-reviewer).
@@ -83,12 +83,11 @@ File:
 - Domain/Suppliers/Supplier.cs (nuovo)
 - Infrastructure/Persistence/Configurations/SupplierConfiguration.cs (nuovo)
 - Infrastructure/Persistence/Migrations/SqlServer/…_AddSuppliers.cs (nuovo)
-- Infrastructure/Persistence/Migrations/Postgres/…_AddSuppliers.cs (nuovo)
 - Application/Suppliers/GetSuppliers/GetSuppliersHandler.cs (nuovo)
 
 Diff: <diff dei file sopra>
 
-Attenzione in particolare a: la ricerca deve comportarsi allo stesso modo sui due provider.
+Attenzione in particolare a: la ricerca deve restare portabile, con lo stesso risultato anche su PostgreSQL.
 ```
 
 ## Il rapporto: che cosa restituiscono
@@ -134,7 +133,7 @@ strumenti e modello, e un corpo che è il suo prompt di sistema:
 ---
 name: ef-sql-reviewer
 description: Revisiona entità, configuration, migration e query EF Core su SQL Server
-  e PostgreSQL. Usalo dopo modifiche al modello dati o a query di lettura non banali.
+  (PostgreSQL dormiente, codice portabile). Usalo dopo modifiche al modello dati o a query di lettura non banali.
 tools: Read, Grep, Glob
 model: sonnet
 ---

@@ -287,49 +287,72 @@ mostra solo ciò che esce da quell'elenco. La tabella qui sotto ne spiega il sen
 è il controllo più rapido.</p>
 <h2 id="verificare">Verificare</h2>
 <p>Il template non compila: lo si verifica <strong>generando</strong> un progetto in una cartella temporanea e
-lanciando <code>pnpm verify</code>. La parte di verifica di <code>/rilascio-template</code>, alla radice di
-<code>app-boilerplate</code>, si può usare a ogni modifica: genera dal commit corrente sei progetti, SQL Server
-e PostgreSQL con e senza lavori programmati, più PostgreSQL con lavori e Grafana e SQL Server con
-Grafana; lancia <code>pnpm verify</code> su tutti e sei, uno alla volta (insieme, un worker di Vitest può
-morire per memoria); poi introduce apposta un errore, per provare che il controllo sappia diventare
-rosso. Se la Action ha già un esito verde per lo stesso commit, si genera solo il progetto che serve
-all'errore introdotto e alla prova nel browser.</p>
+lanciando <code>pnpm verify</code>. Durante il lavoro basta la combinazione che la modifica tocca: di solito
+SQL Server senza lavori, con i lavori programmati o Grafana se la modifica li riguarda. Le
+combinazioni sono quattro, tutte su SQL Server (PostgreSQL è dormiente, vedi
+<a href="ciclo-di-lavoro.html#il-database-solo-sql-server">Il database</a>), e tutte e quattro le prova la Action
+completa al rilascio. La verifica di <code>/rilascio-template</code> legge l'esito della Action completa, o la
+lancia; solo come ripiego genera le quattro combinazioni in locale e lancia <code>pnpm verify</code> su
+ciascuna, una alla volta (insieme, un worker di Vitest può morire per memoria). Poi introduce apposta
+un errore, per provare che il controllo sappia diventare rosso.</p>
 <blockquote>
 <p><strong>Percorsi brevi.</strong> Su Windows una cartella temporanea con un percorso lungo fa fallire pnpm in
 modo silenzioso: i link dentro <code>node_modules/.pnpm</code> superano i 260 caratteri e Vitest o Vite non
 trovano più i pacchetti. <code>C:\tmp\prova</code> va bene; una cartella annidata sotto <code>AppData</code> no.</p>
 </blockquote>
 <h3 id="la-action">La Action</h3>
-<p><code>.github/workflows/verify.yml</code> fa la stessa cosa su GitHub a ogni push su <code>main</code> e a ogni pull
-request. Non parte quando cambiano solo <code>docs/**</code>, <code>CHANGELOG.md</code>, <code>renovate.json</code> e il <code>CLAUDE.md</code>
-della radice, che non entrano nei progetti generati. I job sono <strong>nove</strong>:</p>
+<p><code>.github/workflows/verify.yml</code> fa la stessa cosa su GitHub, in due livelli, perché la quota
+gratuita di Actions è la somma dei minuti di tutti i job (vedi
+<a href="ciclo-di-lavoro.html#la-quota-di-github-actions">La quota di GitHub Actions</a>):</p>
+<ul>
+<li><strong>leggero</strong>, a ogni push e pull request su <code>main</code>, anche di Renovate: <code>migration rilasciate</code> e
+<code>pnpm verify (SqlServer)</code>, circa 6 minuti di quota;</li>
+<li><strong>completo</strong>, solo a mano, da <code>/rilascio-template</code>:
+<code>gh workflow run verify.yml -f livello=completo</code>. Tutti i job qui sotto; i due <code>deploy</code> solo se
+dall'ultimo tag cambiano i file del deploy. Circa 20 minuti di quota, 40 con il deploy.</li>
+</ul>
+<p>Nessuno dei due parte quando cambiano solo <code>docs/**</code>, <code>CHANGELOG.md</code>, <code>renovate.json</code> e il
+<code>CLAUDE.md</code> della radice, che non entrano nei progetti generati. Un push nuovo annulla la run leggera
+ancora in corso sullo stesso branch, ma non una completa: il livello fa parte del gruppo di
+<code>concurrency</code>.</p>
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
 <th>Job</th>
+<th>Livello</th>
 <th>Che cosa fa</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>migration rilasciate</code></td>
-<td>Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare. In più <code>controlla-delimitatori.mjs</code>, in un secondo e senza Copier: un <code>[[</code> di bash o un <code>{#</code> nei file del template romperebbero <code>copier copy</code></td>
+<td>tutti e due</td>
+<td>Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare. In più <code>controlla-delimitatori.mjs</code>, in un secondo e senza Copier: un <code>[[</code> di bash o un <code>{#</code> nei file del template romperebbero <code>copier copy</code>; e le prove degli script dei tempi e dei processi di test</td>
 </tr>
 <tr>
-<td><code>pnpm verify (SqlServer)</code> · <code>(PostgreSQL)</code></td>
-<td>Genera il progetto con quel provider e lancia <code>pnpm verify</code></td>
+<td><code>pnpm verify (SqlServer)</code></td>
+<td>tutti e due</td>
+<td>Genera il progetto e lancia <code>pnpm verify</code></td>
 </tr>
 <tr>
-<td><code>pnpm verify (SqlServer, lavori)</code> · <code>(PostgreSQL, lavori)</code></td>
+<td><code>pnpm verify (SqlServer, lavori)</code></td>
+<td>completo</td>
 <td>Lo stesso, con <code>include_jobs</code></td>
 </tr>
 <tr>
-<td><code>pnpm verify (PostgreSQL, lavori, Grafana)</code> · <code>(SqlServer, Grafana)</code></td>
-<td>Lo stesso, con <code>include_grafana</code>: due combinazioni e non il doppio, così ogni provider e ogni risposta sui lavori passa almeno una volta con Grafana</td>
+<td><code>pnpm verify (SqlServer, Grafana)</code> · <code>(SqlServer, lavori, Grafana)</code></td>
+<td>completo</td>
+<td>Lo stesso, con <code>include_grafana</code>, senza e con i lavori</td>
 </tr>
 <tr>
-<td><code>deploy (SqlServer)</code> · <code>(PostgreSQL, lavori, Grafana)</code></td>
+<td><code>filtro del deploy</code></td>
+<td>completo</td>
+<td>Cerca i file del deploy cambiati dall'ultimo tag (<code>template/deploy</code>, i <code>Dockerfile</code>, i compose, <code>deploy.yml</code>, gli script di prova del deploy, <code>verify.yml</code>) e li stampa. Se non ce ne sono, i due job <code>deploy</code> restano saltati</td>
+</tr>
+<tr>
+<td><code>deploy (SqlServer)</code> · <code>(SqlServer, lavori, Grafana)</code></td>
+<td>completo, se il deploy è cambiato</td>
 <td>Genera il progetto con <code>include_deploy</code>, costruisce le immagini e lancia <code>deploy/deploy.sh</code> due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner. Prima, <code>prova-backup.sh</code> prova <code>backup.sh</code> con un <code>docker</code> finto (cartella dei backup, nomi, rotazione, backup insieme, <code>.env</code>), e <code>controlla-deploy-workflow.mjs</code> prova <code>deploy.yml</code>: il commit controllato da <code>check</code>, la label <code>revision</code> nelle immagini e il passo che la confronta</td>
 </tr>
 </tbody>
@@ -342,9 +365,11 @@ combinazione rossa non ferma le altre.</p>
 <p>Niente resta fermo senza dire dove: in <code>pnpm verify</code> ogni passo ha un limite di 8 minuti, e scaduto
 il passo è rosso con il suo nome e le ultime righe del suo output. Un job <code>pnpm verify</code> scade a 15
 minuti, uno di deploy a 30.</p>
-<p><code>/rilascio-template</code> legge il suo esito: se riguarda esattamente ciò che si sta rilasciando (stesso
-commit, o dopo cambiati solo file che la Action salta) e i nove job sono verdi, non ripete in
-locale <code>pnpm verify</code> sulle sei combinazioni. La Action gira su Linux: non prova Windows, ma vede le
+<p><code>/rilascio-template</code> legge l'esito della run <strong>completa</strong>: se riguarda esattamente ciò che si sta
+rilasciando (stesso commit, o dopo cambiati solo file che la Action salta) e i job sono verdi (i
+<code>deploy</code> possono essere saltati dal filtro), non ripete in locale <code>pnpm verify</code> sulle quattro
+combinazioni. Se la run completa non c'è, la lancia, dopo averlo detto con i minuti di quota stimati,
+e ne aspetta l'esito. La Action gira su Linux: non prova Windows, ma vede le
 maiuscole nei percorsi, il fuso orario e i fine riga, che contano per chi fa il deploy su Linux.</p>
 <h4 id="se-e-rossa">Se è rossa</h4>
 <p>Un job rosso è un rosso anche se in locale passa, e non si rilascia finché non torna verde.</p>
@@ -353,7 +378,8 @@ maiuscole nei percorsi, il fuso orario e i fine riga, che contano per chi fa il 
 <code>pnpm verify</code> stampa solo le righe d'errore dei passi rossi.</li>
 <li>Si rigenera in locale <strong>la stessa combinazione</strong> dallo stesso commit (le risposte sono nel nome
 del job) e si lancia <code>pnpm verify</code> lì.</li>
-<li>Si corregge nel template, si rigenera, si riverifica, si fa un push nuovo.</li>
+<li>Si corregge nel template, si rigenera, si riverifica. La correzione parte con il lotto dopo; al
+rilascio la verifica è comunque la run completa sul commit finale.</li>
 </ol>
 <p>Vale anche per le pull request di Renovate: la correzione va nel branch della pull request, o in
 <code>main</code> prima di unirla.</p>
@@ -365,8 +391,13 @@ progetto: che cosa cambia e che cosa deve fare.</li>
 vulnerabilità o un bug grave.</li>
 <li>Il rilascio lo avvia chi mantiene il template, con <code>/rilascio-template [versione]</code>. Claude dice
 quando il lotto è pronto o quando c'è un caso urgente, ma non lo avvia da solo.</li>
-<li>Prima di ogni push su <code>main</code> Claude lancia <code>/security-review</code>, che guarda solo i commit non
-ancora su <code>origin/main</code>. Il lotto intero lo rilegge <code>/code-review high</code> dentro
+<li>Durante il lavoro Claude fa commit in locale a ogni modifica, quando chi mantiene il template lo
+chiede; il push su <code>main</code> si fa una volta per lotto. Un <strong>lotto</strong> è un gruppo di modifiche che si
+rilascerebbe insieme (una funzione, una correzione con il suo test): è chiuso quando a &quot;lo
+rilascerei così?&quot; si risponde sì.</li>
+<li>Prima del push di un lotto Claude lancia <code>/security-review</code>, una volta sola: guarda tutti i commit
+non ancora su <code>origin/main</code>. Dopo il push non si aspetta la Action leggera: il suo esito si legge
+al lotto dopo o al rilascio. Il lotto intero lo rilegge <code>/code-review high</code> dentro
 <code>/rilascio-template</code>: su un problema importante o una vulnerabilità si ferma, e il tag resta
 locale.</li>
 <li>Ogni voce del CHANGELOG finisce con <strong>Come tornare indietro</strong>: il <code>git revert</code> del commit
@@ -394,7 +425,7 @@ chi fa una modifica da vedere aggiunge la sua riga, con che cosa cliccare e che 
 La lista si svuota quando il lotto esce, nello stesso commit del CHANGELOG. Vuota, la prova
 non si fa.</li>
 <li><strong>Come si prepara.</strong> Claude scrive <code>appsettings.local.json</code> (segreto JWT casuale, database con un
-nome nuovo: LocalDB per SQL Server, un container su una porta diversa dalla 5432 per PostgreSQL)
+nome nuovo, su LocalDB)
 e <code>.env.local</code>, poi avvia backend e frontend. Se 5080 o 5173 sono occupate, di solito da
 app-demo, usa altre porte (per esempio 5081 e 5174) e non ferma processi che non ha avviato lui.</li>
 <li><strong>Come si clicca.</strong> Le pagine si raggiungono con menu, voci e link, come fa chi usa l'app, mai
@@ -419,7 +450,9 @@ lo svuota chi mantiene il template, cancellandolo tutto.</p>
 <h3 id="i-tempi">I tempi</h3>
 <p>Ogni passo si misura, e le misure vanno in <code>C:\repos\_tempi\</code>, un CSV per repository
 (<code>app-boilerplate.csv</code>, <code>app-demo.csv</code>, <code>app-boilerplate-site.csv</code>). Sono queste misure a dire quale
-passo vale la pena accorciare: lo spostamento nel cestino è nato così. Il formato e la riga di stato
+passo vale la pena accorciare: lo spostamento nel cestino è nato così, e così i tre ritmi. Le attese
+di una risposta di chi mantiene il template vanno su una riga a parte, <code>Attesa dell'utente</code>, fuori dai
+totali; sulle righe di push e di rilascio, nelle note, i minuti di quota della run della Action. Il formato e la riga di stato
 con cui finisce ogni messaggio sono in
 <a href="../claude/lavorare-con-claude.html#la-tabella-dei-tempi-e-la-riga-di-stato">Lavorare con Claude</a>.</p>
 <h3 id="l-ordine-template-app-demo-sito">L'ordine: template → app-demo → sito</h3>

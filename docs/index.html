@@ -103,8 +103,8 @@
 <h1 id="documentazione-app-boilerplate">Documentazione app-boilerplate</h1>
 <p><strong>app-boilerplate</strong> è un template <a href="https://copier.readthedocs.io" target="_blank" rel="noopener">Copier</a> da cui nascono
 applicazioni gestionali già impiantate: un monorepo con <strong>API .NET 10</strong> in <strong>Clean Architecture</strong>
-e <strong>frontend Vue 3 + Vuetify</strong>, che gira indifferentemente su <strong>SQL Server o PostgreSQL</strong>
-(via Entity Framework Core) e autentica gli utenti con credenziali locali, con <strong>Azure AD</strong> o con
+e <strong>frontend Vue 3 + Vuetify</strong>, che gira su <strong>SQL Server</strong> (via Entity Framework Core; il supporto a
+PostgreSQL c'è ma è <a href="progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">dormiente</a>) e autentica gli utenti con credenziali locali, con <strong>Azure AD</strong> o con
 l'<strong>identità Windows</strong>.</p>
 <p>Il template non porta un dominio applicativo: porta tutto ciò che in un gestionale viene <em>prima</em>
 del dominio — accesso, utenti, gruppi, ruoli e permessi, audit log, log degli errori,

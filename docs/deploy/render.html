@@ -150,7 +150,7 @@ identici su qualunque altro hosting.</p>
 </div>
 <blockquote>
 <p><strong>Prerequisiti</strong>: repository su GitHub, account Render collegato, e le credenziali del database
-(SQL Server, oppure PostgreSQL se si usa quel provider — su Render è disponibile nativamente).</p>
+(SQL Server; PostgreSQL, che su Render è disponibile nativamente, è <a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">dormiente</a>).</p>
 </blockquote>
 <h2 id="1-backend-web-service">1. Backend — Web Service</h2>
 <p><strong>New → Web Service</strong>, collega il repository e configura:</p>
@@ -249,7 +249,7 @@ default e obbligatorietà, è in <a href="../progetto/configurazione.html">Confi
 </tbody>
 </table>
 </div>
-<p><strong>Per usare PostgreSQL</strong> al posto di SQL Server, due variabili — e nient'altro:</p>
+<p><strong>Per usare PostgreSQL</strong> al posto di SQL Server, due variabili, dopo averlo riattivato nel template: oggi è <a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">dormiente</a> e le sue migration sono ferme alla 9.3.1.</p>
 <pre><code class="language-bash">Database__Provider=PostgreSQL
 ConnectionStrings__PostgreSQL=<span class="hljs-string">&quot;Host=…;Database=…;Username=…;Password=…;SSL Mode=Require&quot;</span>
 </code></pre>

@@ -235,7 +235,9 @@ verificano, non che fa ciò che volevi.</li>
 </ul>
 <h3 id="la-tabella-dei-tempi-e-la-riga-di-stato">La tabella dei tempi e la riga di stato</h3>
 <p>Dalla 9.3.1 ogni lavoro si chiude con due cose in più.</p>
-<p><strong>La tabella dei tempi</strong>, con le attività più lunghe in cima e, se c'era una stima, il confronto. Serve a
+<p><strong>La tabella dei tempi</strong>, con i token di ogni attività (input, output, cache, totale), la durata e, come
+ultima colonna indicativa, il costo; in cima le attività con più token, e se c'era una stima, il
+confronto. L'esempio qui sotto è di prima dei token, con la sola durata. Serve a
 capire dove va il tempo e a fare stime migliori la volta dopo. Per esempio, dall'update di <code>app-demo</code>
 alla 9.3.1:</p>
 <div class="table-wrap">
@@ -272,9 +274,19 @@ alla 9.3.1:</p>
 </div>
 <p>Le stesse misure si aggiungono a un file CSV fuori dal repository, uno per progetto:
 <code>C:\repos\_tempi\&lt;repository&gt;.csv</code>, con le colonne
-<code>data,progetto,lavoro,attività,inizio,fine,durata_s,note</code>. Sta fuori perché riguarda il modo di lavorare
+<code>data,progetto,lavoro,attività,inizio,fine,durata_s,note,token_input,token_output,token_cache,costo_stimato_usd</code>.
+Le colonne dei token (input senza la cache, output, cache scritta e letta) e il costo stimato le riempie
+lo script del template <code>scripts/tempi-token.mjs</code>, che legge i log della sessione di Claude Code: Claude
+scrive le righe con quelle colonne vuote e lo lancia a fine lavoro. Il costo è una stima ai prezzi di
+listino dell'API, non una fattura. Sta fuori perché riguarda il modo di lavorare
 e non il codice: non compare nei diff e non viene toccato da un update. Claude lo crea alla prima misura,
 e si apre con Excel.</p>
+<p>Due regole tengono le misure oneste. Le <strong>attese</strong> di una tua risposta, o una sessione rimasta ferma,
+vanno su una riga a parte, <code>Attesa dell'utente</code>, e non entrano nei totali del lavoro: nei registri del
+12 e 13 dicembre 2026 due righe con dentro le attese valevano più di sette ore, e il lavoro vero era
+circa la metà del totale. Sulle righe di push, rilascio e deploy, nelle note, ci sono i <strong>minuti di
+quota</strong> di GitHub Actions consumati dalla run, perché la quota gratuita è una sola per tutti i
+repository.</p>
 <p><strong>La riga di stato</strong>, l'ultima di ogni messaggio. Dice a colpo d'occhio se tocca a te, anche leggendo dal
 telefono:</p>
 <div class="table-wrap">

@@ -6,6 +6,10 @@ progetto, ed è la ragione per cui il template esiste.
 
 ## In una frase
 
+> **PostgreSQL è dormiente.** Dal 16 dicembre 2026 si sviluppa e si generano migration solo per SQL
+> Server. Il supporto a PostgreSQL resta nel codice, con le migration ferme alla 9.3.1, pronto da
+> riattivare; Copier non lo offre più alla generazione. Vedi [Il database: solo SQL Server](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server).
+
 L'applicazione salva i propri dati su **SQL Server** oppure su **PostgreSQL**, tramite **Entity
 Framework Core**: la scelta si fa in configurazione, senza modificare una riga di codice
 applicativo.
@@ -189,7 +193,7 @@ var items = await executor.ToListAsync(
 
 Il perché di questa asimmetria è in [Comandi e query](../architettura/comandi-e-query.md).
 
-**Una nuova entità richiede due migration**, una per provider. Vivono in
+**Una nuova entità richiede una migration**, SQL Server: quelle Postgres restano ferme. Vivono in
 `<Progetto>.Infrastructure`, ma il comando ha bisogno di `<Progetto>.Api` come startup project
 (è lì la configurazione):
 
@@ -197,14 +201,14 @@ Il perché di questa asimmetria è in [Comandi e query](../architettura/comandi-
 cd apps/backend/<Progetto>.Api
 
 dotnet dotnet-ef migrations add <Nome>   --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj   --startup-project <Progetto>.Api.csproj   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add <Nome>   --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj   --startup-project <Progetto>.Api.csproj   --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 ```
 
 Il percorso completo, passo per passo, è nella pagina
 [Aggiungere una feature](../guide/nuova-feature.md).
 
-La regola da non violare mai: **ogni query LINQ deve essere traducibile da entrambi i provider**.
+La regola da non violare mai: **il codice resta portabile**. Ogni query LINQ deve essere traducibile
+anche su PostgreSQL, niente SQL scritto a mano né tipi o funzioni specifici di SQL Server: è ciò che
+tiene PostgreSQL riattivabile.
 Le uniche query provider-specifiche ammesse sono le due implementazioni di
 `IDatabaseStatsProvider` in `Infrastructure/Services/`, una per provider, dietro l'interfaccia.
 
@@ -218,17 +222,18 @@ e si confronta con input già normalizzato.
 No. Un'istanza dell'applicazione usa un solo provider; lo switch è globale, non per entità.
 Istanze diverse possono usare provider diversi.
 
-**Ho scelto `SqlServer` alla generazione: posso passare a PostgreSQL?**
-Sì, ed è il punto di questa architettura. Si cambia `Database:Provider` e la connection string
-corrispondente. Il codice generato supporta entrambi in ogni caso.
+**Posso passare a PostgreSQL?**
+Il codice lo supporta ancora, ma oggi no senza riattivarlo: le migration Postgres sono ferme alla
+9.3.1, e lo schema non avrebbe le tabelle aggiunte dopo. La procedura è nel template,
+`docs/riattivare-postgresql.md`: una migration iniziale nuova dal modello di oggi, poi le verifiche.
 
 **Posso migrare i dati da SQL Server a PostgreSQL, o viceversa?**
 Non con gli strumenti inclusi. Lo schema è equivalente sui due provider, quindi un export/import è
 fattibile, ma è un lavoro a sé.
 
 **Serve creare lo schema a mano?**
-No. La migration `InitialCreate` dell'impianto è inclusa nel template per entrambi i provider;
-quelle del tuo dominio le generi tu, una per provider (vedi
+No. La migration `InitialCreate` dell'impianto è inclusa nel template;
+quelle del tuo dominio le generi tu, per SQL Server (vedi
 [Generare e aggiornare](../progetto/generazione.md)). Tutte si applicano da sole all'avvio con
 `MigrateAsync()`, che crea anche il database se non esiste.
 

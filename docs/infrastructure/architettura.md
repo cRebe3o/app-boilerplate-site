@@ -4,6 +4,10 @@ Questa pagina spiega **come** l'applicazione riesce a girare su due provider SQL
 modello: dove le due strade si separano, dove si riuniscono, e quali vincoli tengono in piedi la
 portabilità. Il codice corrispondente è in [Implementazione](implementazione.md).
 
+> **PostgreSQL è dormiente.** Dal 16 dicembre 2026 si sviluppa e si generano migration solo per SQL
+> Server: la struttura descritta qui resta tutta nel codice, ed è ciò che permette di riattivarlo.
+> Vedi [Il database: solo SQL Server](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server).
+
 ## Vista d'insieme
 
 ```

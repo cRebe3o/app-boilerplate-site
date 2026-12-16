@@ -57,10 +57,11 @@ ferma alla prima risposta "sì":
 | È una **sequenza di compiti** che si ripete e che ha conseguenze? (crea file, genera migration) | Un comando, che richiama le skill |
 | È un **giudizio** che non si riesce a scrivere come regola? | La checklist di un reviewer |
 
-Un esempio. "Ogni modifica al modello richiede due migration" sta oggi nel `CLAUDE.md` del backend
-e nella skill `db-entity`. Ma è verificabile: la CI confronta il modello con le migration di
-entrambi i provider *(in arrivo)*. Quando quel controllo esiste, l'istruzione resta solo come
-spiegazione del *perché* servono due migration, non come regola da ricordare.
+Un esempio. "Ogni modifica al modello richiede la sua migration" sta oggi nel `CLAUDE.md` del backend
+e nella skill `db-entity`. Ma è verificabile: la CI potrebbe confrontare il modello con le migration
+*(in arrivo)*. Quando quel controllo esiste, l'istruzione resta solo come spiegazione del *perché*
+serve la migration, non come regola da ricordare. È già successo con la vecchia regola delle due
+migration, SQL Server e Postgres: la controllava `check-migrations.mjs` in `pnpm verify`.
 
 ## Una regola in un solo posto
 

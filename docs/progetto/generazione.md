@@ -18,7 +18,7 @@ migliorie fatte al template dopo.
 | **pnpm** | 12 | Il `packageManager` del progetto è `pnpm@12.18.0`. Si installa in qualsiasi modo, per esempio `npm install -g pnpm`; un pnpm 10 o 11 già installato va bene lo stesso, perché passa da solo alla 12. Node 26 non contiene più Corepack: chi lo preferisce lo installa con `npm install -g corepack`, poi `corepack enable`. Un pnpm 9 avvisa ma resta alla 9: va aggiornato o tolto |
 | **Python + Copier** | Python 3.10+, Copier 9 | Solo per generare e aggiornare; conviene un ambiente virtuale dedicato (sotto) |
 | **Git** | qualsiasi recente | Copier lavora sui tag del template e `git init` fa parte dei task post-generazione |
-| **Database** | SQL Server o PostgreSQL | In locale: LocalDB (arriva con Visual Studio), un container Docker (`include_docker=true` genera il `docker-compose.yml`), o un'installazione nativa di PostgreSQL |
+| **Database** | SQL Server | In locale: LocalDB (arriva con Visual Studio) o un container Docker (`include_docker=true` genera il `docker-compose.yml`) |
 | **Docker Desktop** | facoltativo | Solo per il database in container |
 
 Le versioni esatte dei pacchetti .NET e npm sono pinnate nei `.csproj` e nei `package.json` del
@@ -35,7 +35,7 @@ definite in `copier.yml` e determinano com'è fatto il progetto che ne esce:
 | `project_slug` | Nome tecnico, **PascalCase senza spazi** | `project_name` senza spazi | Namespace C#, nomi di cartelle, `.csproj` e `.sln`, `Issuer`/`Audience` del JWT |
 | `api_port` | Porta dell'API in sviluppo | `5080` | `launchSettings.json`, `VITE_API_BASE_URL` |
 | `frontend_port` | Porta del dev server Vite | `5173` | `vite.config.ts`, origin CORS di sviluppo |
-| `db_provider` | `SqlServer` o `PostgreSQL` | `SqlServer` | `Database:Provider` in `appsettings.json`, immagine del `docker-compose.yml` |
+| `db_provider` | non più chiesta: solo `SqlServer` ([PostgreSQL è dormiente](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server)) | `SqlServer` | `Database:Provider` in `appsettings.json`, immagine del `docker-compose.yml` |
 | `access_mode` | `public` o `private` | `public` | `VITE_APP_ACCESS_MODE`, comportamento del router e della pagina di login |
 | `include_docker` | Generare o no il `docker-compose.yml` del database | `true` | Presenza del file in radice |
 | `include_jobs` | I lavori programmati con Hangfire, e il loro pannello | `false` | Cartelle `Jobs` in Api, Application, Infrastructure e test; voce "Lavori programmati" in Sistema; permesso `jobs.dashboard` |
@@ -121,18 +121,17 @@ Il template lo dice da sé, in coda ai task, ma vale la pena averlo qui:
    `access_mode` `private` in produzione il login con password è spento: l'admin entra con
    Microsoft o Windows (vedi [Configurazione](configurazione.md#auth)).
 2. Copiare `apps/frontend/.env.local.example` in `apps/frontend/.env.local` e valorizzarlo.
-3. **Avviare il backend.** La migration `InitialCreate` è già inclusa per entrambi i provider: si
+3. **Avviare il backend.** La migration `InitialCreate` è già inclusa: si
    applica da sola all'avvio (`MigrateAsync`), crea il database se non esiste e, su un database
    vuoto, parte il seed di permessi, ruoli e utenti.
 
-Le migration **successive** — quelle del tuo dominio — vanno generate una per provider:
+Le migration **successive** — quelle del tuo dominio — si generano solo per SQL Server: quelle
+Postgres restano ferme, perché PostgreSQL è dormiente.
 
 ```bash
 cd apps/backend/<Progetto>.Api
 
 dotnet dotnet-ef migrations add <Nome>   --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj   --startup-project <Progetto>.Api.csproj   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add <Nome>   --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj   --startup-project <Progetto>.Api.csproj   --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 ```
 
 > **Perché `InitialCreate` è nel template.** Descrive lo schema dell'impianto (utenti, ruoli,

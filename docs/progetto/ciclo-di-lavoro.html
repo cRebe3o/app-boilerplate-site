@@ -106,11 +106,14 @@
         <ul>
           <li class="lvl-2"><a href="#chi-c-e-nel-giro">Chi c'è nel giro</a></li>
           <li class="lvl-2"><a href="#il-quadro">Il quadro</a></li>
+          <li class="lvl-2"><a href="#tre-ritmi-per-modifica-per-lotto-per-rilascio">Tre ritmi: per modifica, per lotto, per rilascio</a></li>
+          <li class="lvl-3"><a href="#la-quota-di-github-actions">La quota di GitHub Actions</a></li>
+          <li class="lvl-2"><a href="#il-database-solo-sql-server">Il database: solo SQL Server</a></li>
           <li class="lvl-2"><a href="#i-passi-uno-per-uno">I passi, uno per uno</a></li>
           <li class="lvl-3"><a href="#1-dove-si-fa-una-modifica">1. Dove si fa una modifica</a></li>
           <li class="lvl-3"><a href="#2-gli-hook-di-claude-code">2. Gli hook di Claude Code</a></li>
-          <li class="lvl-3"><a href="#3-pnpm-verify-e-le-sei-combinazioni">3. <code>pnpm verify</code> e le sei combinazioni</a></li>
-          <li class="lvl-3"><a href="#4-security-review-prima-del-push">4. <code>/security-review</code> prima del push</a></li>
+          <li class="lvl-3"><a href="#3-pnpm-verify-sulla-combinazione-toccata">3. <code>pnpm verify</code> sulla combinazione toccata</a></li>
+          <li class="lvl-3"><a href="#4-security-review-e-push-per-lotto">4. <code>/security-review</code> e push, per lotto</a></li>
           <li class="lvl-3"><a href="#5-le-github-action">5. Le GitHub Action</a></li>
           <li class="lvl-3"><a href="#6-code-review-e-security-review-al-rilascio">6. <code>/code-review</code> e <code>/security-review</code> al rilascio</a></li>
           <li class="lvl-3"><a href="#7-rilascio-template">7. <code>/rilascio-template</code></a></li>
@@ -179,7 +182,7 @@ progetti.</li>
 <p>Nessun passaggio fra repository è automatico: un tag del template arriva in un progetto solo
 quando qualcuno lancia l'update in quel progetto.</p>
 <h2 id="il-quadro">Il quadro</h2>
-<svg viewBox="0 0 760 650" role="img" aria-label="Schema del ciclo di lavoro. Nel template: modifica, hook e pnpm verify, security-review e push, Action verify; se è rossa si torna alla modifica; a lotto pronto /rilascio-template, che crea il tag. Il tag va con /aggiorna-dal-template in app-demo e in Del Voltone. Dopo app-demo il confronto con il template, poi l'aggiornamento del sito. I progetti vanno sul server con il loro tag e il deploy." style="width:100%;height:auto;max-width:760px;font-family:var(--font);font-size:13px">
+<svg viewBox="0 0 760 650" role="img" aria-label="Schema del ciclo di lavoro. Nel template: modifica, hook e pnpm verify sulla combinazione toccata, security-review e push per lotto, Action verify leggera; se è rossa si torna alla modifica; a lotto pronto /rilascio-template, che lancia la Action completa e crea il tag. Il tag va con /aggiorna-dal-template in app-demo e in Del Voltone. Dopo app-demo il confronto con il template, poi l'aggiornamento del sito. I progetti vanno sul server con il loro tag e il deploy." style="width:100%;height:auto;max-width:760px;font-family:var(--font);font-size:13px">
   <defs>
     <marker id="freccia-ciclo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="var(--text-soft)"/>
@@ -210,13 +213,13 @@ quando qualcuno lancia l'update in quel progetto.</p>
     <text x="140" y="70" font-weight="600">1 · Modifica</text>
     <text x="140" y="87" fill="var(--text-soft)">nel template o in app-demo</text>
     <text x="140" y="140" font-weight="600">2-3 · Hook e pnpm verify</text>
-    <text x="140" y="157" fill="var(--text-soft)">sei combinazioni</text>
+    <text x="140" y="157" fill="var(--text-soft)">la combinazione toccata</text>
     <text x="140" y="210" font-weight="600">4 · /security-review</text>
-    <text x="140" y="227" fill="var(--text-soft)">poi push su main</text>
+    <text x="140" y="227" fill="var(--text-soft)">per lotto, poi push su main</text>
     <text x="140" y="280" font-weight="600">5 · Action verify</text>
-    <text x="140" y="297" fill="var(--text-soft)">nove job, circa 5 min</text>
+    <text x="140" y="297" fill="var(--text-soft)">leggera, circa 5 min</text>
     <text x="140" y="350" font-weight="600">6-7 · /rilascio-template</text>
-    <text x="140" y="367" fill="var(--text-soft)">verifica, revisioni, tag</text>
+    <text x="140" y="367" fill="var(--text-soft)">Action completa, revisioni, tag</text>
     <text x="140" y="490" font-weight="600">9 · Confronto</text>
     <text x="140" y="507" fill="var(--text-soft)">confronta-app-demo.mjs</text>
     <text x="385" y="420" font-weight="600">8 · app-demo</text>
@@ -255,18 +258,77 @@ quando qualcuno lancia l'update in quel progetto.</p>
 <ol>
 <li>Una modifica si scrive nel template, o prima in <code>app-demo</code> se si vede.</li>
 <li>Gli hook di Claude Code la proteggono e la formattano mentre la si scrive.</li>
-<li><code>pnpm verify</code> la prova su progetti generati.</li>
-<li>Prima del push su <code>main</code>, <code>/security-review</code> sui commit nuovi.</li>
-<li>Il push fa partire la Action <code>verify</code> su GitHub. Rossa, si torna al passo 1.</li>
-<li>Le correzioni si accumulano sotto <em>Non rilasciato</em> nel CHANGELOG. Quando il lotto è pronto,
-<code>/rilascio-template</code> lo verifica e lo fa rivedere da <code>/code-review</code> e <code>/security-review</code>.</li>
+<li><code>pnpm verify</code> la prova su un progetto generato, nella sola combinazione che la modifica tocca.</li>
+<li>Quando il lotto è chiuso, <code>/security-review</code> su tutti i commit nuovi, poi il push su <code>main</code>.</li>
+<li>Il push fa partire la Action <code>verify</code> leggera su GitHub. Rossa, si torna al passo 1.</li>
+<li>Le correzioni si accumulano sotto <em>Non rilasciato</em> nel CHANGELOG. Quando il lotto è pronto per
+uscire, <code>/rilascio-template</code> lancia la Action completa e lo fa rivedere da <code>/code-review</code> e
+<code>/security-review</code>.</li>
 <li>Poi la stessa skill sceglie la versione, scrive il CHANGELOG e pubblica il tag.</li>
 <li>Il tag arriva nei progetti con <code>/aggiorna-dal-template</code>: prima <code>app-demo</code>, poi gli altri.</li>
 <li>Dopo <code>app-demo</code>, il confronto con il template dice se qualcosa si è perso per strada.</li>
 <li>Il sito descrive ciò che è stato rilasciato.</li>
 <li>Ogni progetto va online con un tag suo, che fa partire il deploy sul server.</li>
 </ol>
-<p>I passi da 1 a 5 si ripetono per ogni modifica. Dal 6 all'11 si fanno una volta per rilascio.</p>
+<p>I passi da 1 a 3 si ripetono per ogni modifica, il 4 e il 5 una volta per lotto, dal 6 all'11 una
+volta per rilascio.</p>
+<h2 id="tre-ritmi-per-modifica-per-lotto-per-rilascio">Tre ritmi: per modifica, per lotto, per rilascio</h2>
+<p>Dalla versione dopo la 9.3.1 la verifica non si ripete uguale a ogni passo. Il 13 dicembre 2026 la
+quota gratuita di GitHub Actions è finita a metà mese, e il deploy di un progetto in produzione non
+è partito; lo stesso giorno, in Del Voltone, <code>pnpm verify</code> completo è partito 18 volte, circa un
+quarto del tempo di lavoro. Da allora ogni controllo ha il suo ritmo:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Ritmo</th>
+<th>In locale</th>
+<th>Su GitHub</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Per modifica</strong></td>
+<td><code>pnpm verify</code> sulla sola combinazione toccata, o la parte toccata (<code>--frontend</code>, <code>--backend</code>); commit in locale</td>
+<td>niente</td>
+</tr>
+<tr>
+<td><strong>Per lotto</strong></td>
+<td>prova nel browser; <code>/security-review</code> su tutti i commit nuovi, poi un push</td>
+<td>Action <code>verify</code> <strong>leggera</strong>, che parte da sola; non si aspetta</td>
+</tr>
+<tr>
+<td><strong>Per rilascio</strong></td>
+<td>solo ciò che la Action non prova: Windows, script, hook, percorsi</td>
+<td>Action <code>verify</code> <strong>completa</strong>, lanciata da <code>/rilascio-template</code>; il deploy solo se è cambiato</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Un <strong>lotto</strong> è un gruppo di modifiche che si rilascerebbe insieme: una funzione, una correzione con
+il suo test. È chiuso quando alla domanda &quot;lo rilascerei così?&quot; la risposta è sì.</p>
+<p>Nei progetti generati vale lo stesso principio: <code>pnpm verify --frontend</code> per una modifica solo di
+frontend o di testi, <code>--backend</code> solo di backend, completo una volta per lotto, prima del merge o del
+tag; niente verifica dopo un merge senza conflitti di un branch già verde.</p>
+<h3 id="la-quota-di-github-actions">La quota di GitHub Actions</h3>
+<p>L'account GitHub è gratuito e resta senza limite di spesa: 2.000 minuti al mese per <strong>tutti</strong> i
+repository insieme (template, sito, deploy dei progetti), circa 65 al giorno. GitHub conta la somma
+dei minuti di tutti i job, non la durata a orologio: con nove job in parallelo, una verifica di 5
+minuti ne costava circa 45. Oggi la Action leggera ne costa circa 6, la completa circa 20, circa 40
+se prova anche il deploy. Se a metà mese i minuti consumati superano i 1.000, si spende quota solo
+per la Action completa al rilascio, e più lotti si spingono in un push solo: il deploy di un progetto
+in produzione non deve restare senza quota.</p>
+<h2 id="il-database-solo-sql-server">Il database: solo SQL Server</h2>
+<p>Dal 16 dicembre 2026 si sviluppa, si verifica e si generano migration <strong>solo per SQL Server</strong>.
+PostgreSQL non è stato tolto: è <strong>dormiente</strong>. Ogni progetto generato contiene ancora
+<code>PostgresAppDbContext</code>, le migration Postgres (ferme alla 9.3.1), Npgsql e i file Docker e di deploy
+per PostgreSQL, ma non si mantengono più a ogni modifica, e Copier non offre più la scelta: un
+progetto nuovo su PostgreSQL nascerebbe senza le migration delle versioni successive.</p>
+<p>Perché la porta resti aperta, il codice resta <strong>portabile</strong>: niente SQL scritto a mano, niente
+funzioni o tipi di colonna specifici di SQL Server, sempre dal modello di EF Core. Un caso che li
+richiede si decide prima con chi mantiene il template. Riattivare PostgreSQL ha una procedura
+scritta nel template, <code>docs/riattivare-postgresql.md</code>: una migration iniziale nuova dal modello di
+oggi, le combinazioni PostgreSQL di nuovo nella Action e nelle regole, le prove.</p>
 <h2 id="i-passi-uno-per-uno">I passi, uno per uno</h2>
 <h3 id="1-dove-si-fa-una-modifica">1. Dove si fa una modifica</h3>
 <ul>
@@ -313,38 +375,42 @@ formattazione.</li>
 </ul>
 <p>Non sono hook di git: un commit fatto a mano non passa da qui. Dettagli in
 <a href="../claude/permessi-e-hook.html">Permessi e hook</a>.</p>
-<h3 id="3-pnpm-verify-e-le-sei-combinazioni">3. <code>pnpm verify</code> e le sei combinazioni</h3>
+<h3 id="3-pnpm-verify-sulla-combinazione-toccata">3. <code>pnpm verify</code> sulla combinazione toccata</h3>
 <ul>
 <li><strong>Che cos'è.</strong> Il comando che dice se un progetto è sano: build, test e coverage del backend,
 controllo delle migration e di <code>api.generated.ts</code>, controllo delle vulnerabilità, typecheck, lint,
 formato e test del frontend, chiavi delle traduzioni. Stampa un esito per passo.</li>
-<li><strong>Che cosa controlla.</strong> Nel template lo si lancia su progetti <strong>generati</strong> con Copier dal commit
-corrente, in sei combinazioni: SQL Server e PostgreSQL, con e senza lavori programmati, più
-PostgreSQL con lavori e Grafana e SQL Server con Grafana. Così ogni provider e ogni opzione passano
-almeno una volta.</li>
+<li><strong>Che cosa controlla.</strong> Nel template lo si lancia su un progetto <strong>generato</strong> con Copier dal commit
+corrente, nella combinazione che la modifica tocca: di solito SQL Server senza lavori, con i lavori
+programmati o Grafana se la modifica li riguarda. Le combinazioni sono quattro, tutte su SQL Server
+(con e senza lavori, con e senza Grafana): tutte e quattro le prova la Action completa al rilascio.</li>
 <li><strong>Perché.</strong> Il template non compila: un errore si vede solo nel progetto generato. Un file copiato a
 mano in un progetto di prova non basta, perché salta Copier: un <code>[[ ]]</code> letterale in un test diventa
 un'espressione di Copier e rompe il progetto, e la copia a mano non se ne accorge.</li>
-<li><strong>Quando parte.</strong> Durante una modifica, sulla combinazione che serve; nella verifica di
-<code>/rilascio-template</code>, su tutte e sei, se la Action non ha già un esito verde per lo stesso commit.
-Nei progetti generati, dopo ogni modifica e dopo ogni update.</li>
+<li><strong>Quando parte.</strong> Durante una modifica, sulla combinazione che serve. Le quattro in locale solo come
+ripiego, quando la Action completa non c'è (quota finita, GitHub non raggiungibile), o per ciò che
+la Action non prova: Windows, script, hook, percorsi. Nei progetti generati, la parte toccata dopo
+ogni modifica e il completo una volta per lotto. All'avvio, su Windows, <code>pnpm verify</code> ferma i
+processi di test rimasti da una verifica interrotta, che tenevano bloccate le DLL: solo quelli con
+la cartella del progetto nella riga di comando.</li>
 <li><strong>Chi lo avvia.</strong> Claude.</li>
 <li><strong>Se fallisce.</strong> Si legge il passo rosso (sono stampate solo le righe d'errore), si corregge nel
 template, si rigenera e si riverifica. Al massimo tre giri sullo stesso problema, poi ci si ferma e
 si propone un'altra strada.</li>
-<li><strong>Quanto dura.</strong> Da 1½ a 3 minuti per combinazione su un progetto appena generato; le sei, una alla
-volta, circa 10 minuti, più circa 6 minuti per generarle. Le sei non si lanciano mai insieme: un
-worker di Vitest può morire per memoria. In un progetto con molti test di integrazione dura di più:
+<li><strong>Quanto dura.</strong> Da 1½ a 3 minuti per combinazione su un progetto appena generato, più circa un
+minuto per generarlo. Le combinazioni non si lanciano mai insieme: un worker di Vitest può morire
+per memoria. In un progetto con molti test di integrazione dura di più:
 in Del Voltone i soli test del backend arrivano a circa 13 minuti.</li>
 </ul>
-<h3 id="4-security-review-prima-del-push">4. <code>/security-review</code> prima del push</h3>
+<h3 id="4-security-review-e-push-per-lotto">4. <code>/security-review</code> e push, per lotto</h3>
 <ul>
 <li><strong>Che cos'è.</strong> La revisione di sicurezza di Claude Code, lanciata come skill.</li>
 <li><strong>Che cosa controlla.</strong> Solo i commit non ancora su <code>origin/main</code>: cerca vulnerabilità concrete
 (iniezioni, accessi senza permesso, segreti nel codice, dati esposti).</li>
 <li><strong>Perché.</strong> Dopo il push quei commit non li guarda più nessuno, perché <code>/security-review</code> vede solo
-ciò che non è ancora pubblicato.</li>
-<li><strong>Quando parte.</strong> Prima di ogni push su <code>main</code> del template.</li>
+ciò che non è ancora pubblicato. Una volta per lotto basta: guarda tutti i commit nuovi insieme.</li>
+<li><strong>Quando parte.</strong> Prima del push di un lotto su <code>main</code> del template. Durante il lavoro si fa commit in
+locale a ogni modifica e non si spinge.</li>
 <li><strong>Chi lo avvia.</strong> Claude.</li>
 <li><strong>Se fallisce.</strong> Una vulnerabilità ferma il push: si corregge e si rilancia.</li>
 <li><strong>Quanto dura.</strong> Pochi minuti.</li>
@@ -353,24 +419,31 @@ ciò che non è ancora pubblicato.</li>
 <p>Tre workflow, in tre posti diversi.</p>
 <p><strong><code>verify.yml</code>, nel template.</strong></p>
 <ul>
-<li><strong>Che cos'è.</strong> La verifica del template su GitHub, con nove job in parallelo.</li>
+<li><strong>Che cos'è.</strong> La verifica del template su GitHub, in due livelli.</li>
 <li><strong>Che cosa controlla.</strong>
 <ul>
-<li>Un job controlla le migration già rilasciate (nessuna cambiata dopo un tag) e i delimitatori di
-Copier (<code>controlla-delimitatori.mjs</code>).</li>
-<li>Sei job generano un progetto per ciascuna delle sei combinazioni e lanciano <code>pnpm verify</code>.</li>
-<li>Due job generano un progetto con il deploy, costruiscono le immagini e lanciano <code>deploy.sh</code> due
-volte sullo stesso tag.</li>
+<li>In tutti e due, un job controlla le migration già rilasciate (nessuna cambiata dopo un tag), i
+delimitatori di Copier (<code>controlla-delimitatori.mjs</code>) e gli script dei tempi e dei processi di
+test.</li>
+<li><strong>Leggero</strong>: un solo job genera il progetto SQL Server senza lavori e lancia <code>pnpm verify</code>.</li>
+<li><strong>Completo</strong>: quattro job, uno per combinazione. Il deploy (due job che costruiscono le immagini
+e lanciano <code>deploy.sh</code> due volte sullo stesso tag) solo se dall'ultimo tag sono cambiati i suoi
+file: lo decide un job iniziale, <code>filtro del deploy</code>.</li>
 </ul>
 </li>
-<li><strong>Perché.</strong> Fa da sola, su Linux, ciò che in locale costa dieci minuti; e vede ciò che Windows
-nasconde: maiuscole nei percorsi, fuso orario, fine riga.</li>
-<li><strong>Quando parte.</strong> A ogni push e pull request su <code>main</code>, tranne quando cambiano solo <code>docs/**</code>,
-<code>CHANGELOG.md</code>, <code>CLAUDE.md</code> o <code>renovate.json</code>, che non entrano nei progetti.</li>
-<li><strong>Chi lo avvia.</strong> Il push, da solo; anche le pull request di Renovate.</li>
+<li><strong>Perché.</strong> Fa su Linux ciò che Windows nasconde: maiuscole nei percorsi, fuso orario, fine riga. Il
+leggero tiene d'occhio ogni lotto per pochi minuti di quota; il completo prova tutto una volta, sul
+commit che si rilascia.</li>
+<li><strong>Quando parte.</strong> Il leggero a ogni push e pull request su <code>main</code>, anche di Renovate, tranne quando
+cambiano solo <code>docs/**</code>, <code>CHANGELOG.md</code>, <code>CLAUDE.md</code> o <code>renovate.json</code>, che non entrano nei progetti.
+Il completo solo a mano: <code>gh workflow run verify.yml -f livello=completo</code>. Un push nuovo annulla la
+run leggera ancora in corso, ma non una completa.</li>
+<li><strong>Chi lo avvia.</strong> Il leggero, il push; il completo, <code>/rilascio-template</code>, dopo averlo detto con i
+minuti di quota stimati.</li>
 <li><strong>Se fallisce.</strong> Un job rosso è un rosso anche se in locale passa: non si rilascia. Si rigenera in
-locale la stessa combinazione, si corregge, si fa un push nuovo.</li>
-<li><strong>Quanto dura.</strong> Circa 5 minuti a orologio; il job più lento circa 4 minuti e 50 secondi.</li>
+locale la stessa combinazione e si corregge; il lotto dopo porta la correzione.</li>
+<li><strong>Quanto dura.</strong> Circa 5 minuti a orologio, il leggero come il completo, perché i job girano in
+parallelo; la quota è un'altra cosa (vedi <a href="#la-quota-di-github-actions">La quota di GitHub Actions</a>).</li>
 </ul>
 <p>Dettagli in <a href="contribuire.html#la-action">Contribuire al template</a>.</p>
 <p><strong><code>deploy.yml</code>, nei progetti generati</strong> con <code>include_deploy</code>. Lo descrive il passo 11.</p>
@@ -404,10 +477,11 @@ correzione allunga il diff da rileggere. La 9.2.0 è passata da sette revisioni.
 <li><strong>Che cos'è.</strong> La prova finale del lotto, su progetti generati.</li>
 <li><strong>Che cosa controlla.</strong>
 <ol>
-<li>L'esito della Action: se è verde per lo stesso commit (o dopo cambiati solo file che la Action
-salta), non si ripete in locale.</li>
-<li>Altrimenti genera in <code>C:\tmp</code> le sei combinazioni con Copier e lancia <code>pnpm verify</code> su ciascuna,
-una alla volta.</li>
+<li>L'esito della Action <strong>completa</strong>: se c'è, verde, per lo stesso commit (o dopo cambiati solo file
+che la Action salta), non si ripete in locale; se non c'è, la skill la lancia e ne aspetta
+l'esito. I job del deploy saltati dal filtro vanno bene.</li>
+<li>Solo come ripiego (quota finita, GitHub non raggiungibile), genera in <code>C:\tmp</code> le quattro
+combinazioni con Copier e lancia <code>pnpm verify</code> su ciascuna, una alla volta.</li>
 <li>Introduce apposta un errore in ciò che il lotto ha cambiato e controlla che il test giusto diventi
 rosso, poi lo toglie e controlla che torni verde. Un controllo che non sa diventare rosso non
 controlla niente.</li>
@@ -426,8 +500,8 @@ grave.</li>
 <li><strong>Chi lo avvia.</strong> Solo chi mantiene il template: Claude dice quando il lotto è pronto, ma la skill
 non la lancia da sé.</li>
 <li><strong>Se fallisce.</strong> Un rosso si corregge con il suo test, e la verifica riparte.</li>
-<li><strong>Quanto dura.</strong> Da pochi minuti, con la Action valida, a circa 20 minuti con le sei combinazioni
-in locale; la prova nel browser aggiunge da 5 a 30 minuti, secondo quante righe ha la lista.</li>
+<li><strong>Quanto dura.</strong> Da pochi minuti, con la Action valida, a circa 15 minuti con le quattro
+combinazioni in locale; la prova nel browser aggiunge da 5 a 30 minuti, secondo quante righe ha la lista.</li>
 </ul>
 <p><strong>Il rilascio.</strong></p>
 <ul>
@@ -466,7 +540,8 @@ stessa in <code>app-demo</code> e in Del Voltone.</li>
 <li>Il CHANGELOG fra le due versioni, e le domande nuove di Copier, chieste una per una.</li>
 <li>Un branch <code>chore/template-update-&lt;versione&gt;</code>, poi <code>copier update</code>.</li>
 <li>I conflitti, risolti con regole precise per <code>pnpm-lock.yaml</code>, <code>api.generated.ts</code> e le migration.</li>
-<li>I comandi di installazione, poi <code>pnpm verify</code> completo, backend e frontend.</li>
+<li>I comandi di installazione, poi <code>pnpm verify</code> completo, backend e frontend, una volta sola dopo i
+conflitti; dopo una correzione solo la parte toccata.</li>
 <li><code>/code-review high</code> sul branch, soprattutto sui conflitti risolti a mano, e <code>/security-review</code>.</li>
 <li>Merge su <code>main</code> e push, dopo la conferma.</li>
 </ol>
@@ -474,7 +549,9 @@ stessa in <code>app-demo</code> e in Del Voltone.</li>
 <li><strong>Perché.</strong> Copier applica al progetto solo il delta fra le due versioni del template, lasciando il
 codice del progetto. Ma un conflitto o un passo a mano vanno visti e verificati, non accettati alla
 cieca.</li>
-<li><strong>Quando parte.</strong> Dopo il push del tag. Prima <code>app-demo</code>, che fa da prova per gli altri progetti.</li>
+<li><strong>Quando parte.</strong> Dopo il push del tag. Prima <code>app-demo</code>, che fa da prova per gli altri progetti.
+Un progetto in produzione come Del Voltone si aggiorna alle versioni minor o per una correzione di
+sicurezza, non a ogni patch: lì ogni update costa circa 2 ore.</li>
 <li><strong>Chi lo avvia.</strong> Chi mantiene il template, nel progetto: la skill non si lancia da sola, e nessuno
 avvisa che è uscito un tag.</li>
 <li><strong>Se fallisce.</strong> Un <code>pnpm verify</code> rosso si corregge nel progetto (se la causa è nel progetto) o
@@ -568,7 +645,10 @@ si rompe, o dati che si perdono;</li>
 dice che cosa si è provato e perché non ha funzionato, e decide chi mantiene il template.</p>
 <h2 id="un-esempio-dall-inizio-alla-fine-la-930">Un esempio dall'inizio alla fine: la 9.3.0</h2>
 <p>La 9.3.0 ha reso l'infinite scrolling il default delle liste e ha messo il totale in un chip accanto
-al titolo. Ecco come è passata dal giro, con i tempi misurati il 12 dicembre 2026.</p>
+al titolo. Ecco come è passata dal giro, con i tempi misurati il 12 dicembre 2026: prima dei tre
+ritmi, con le sei combinazioni dei due provider in locale e la Action completa a ogni push. Oggi i
+passi 2 e 3 sarebbero una sola combinazione in locale, un push per lotto e la Action completa
+lanciata al rilascio.</p>
 <ol>
 <li><strong>Modifica.</strong> Liste e totale si vedono, quindi si sono provati su un progetto di prova; ogni bug
 trovato (tre letture al cambio delle righe per pagina, la prima pagina letta più volte) ha avuto
@@ -616,7 +696,7 @@ altri progetti quando lo decide chi li mantiene, e per ciascuno il suo tag e il 
 </tr>
 <tr>
 <td>Action <code>verify</code></td>
-<td>circa 5 minuti</td>
+<td>circa 5 minuti a orologio; di quota circa 6 minuti la leggera, 20 la completa, 40 con il deploy</td>
 </tr>
 <tr>
 <td><code>/security-review</code></td>
@@ -624,7 +704,7 @@ altri progetti quando lo decide chi li mantiene, e per ciascuno il suo tag e il 
 </tr>
 <tr>
 <td><code>/rilascio-template</code>, verifica</td>
-<td>da pochi minuti a circa 20, più la prova nel browser</td>
+<td>da pochi minuti a circa 15, più la prova nel browser</td>
 </tr>
 <tr>
 <td><code>/code-review high</code> del lotto</td>

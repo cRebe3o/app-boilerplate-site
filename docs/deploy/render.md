@@ -13,7 +13,7 @@ identici su qualunque altro hosting.
 | Frontend | **Static Site** | `apps/frontend` | `pnpm install && pnpm run build` → `dist` |
 
 > **Prerequisiti**: repository su GitHub, account Render collegato, e le credenziali del database
-> (SQL Server, oppure PostgreSQL se si usa quel provider — su Render è disponibile nativamente).
+> (SQL Server; PostgreSQL, che su Render è disponibile nativamente, è [dormiente](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server)).
 
 ## 1. Backend — Web Service
 
@@ -49,7 +49,7 @@ default e obbligatorietà, è in [Configurazione](../progetto/configurazione.md)
 | `Database__SizeLimitMb` | *(es. `512`)* | Facoltativa: il tetto di spazio del piano, che il motore non conosce. Senza, la pagina Monitoraggio usa un riferimento indicativo e lo segnala |
 | `Auth__Msal__TenantId` · `Auth__Msal__ClientId` | *(dal portale Azure)* | Solo se si usa l'accesso con account Microsoft. Il ClientId è quello dell'**app API** — vedi la [guida ad Azure](../autenticazione/azure-app-registration.md) |
 
-**Per usare PostgreSQL** al posto di SQL Server, due variabili — e nient'altro:
+**Per usare PostgreSQL** al posto di SQL Server, due variabili, dopo averlo riattivato nel template: oggi è [dormiente](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server) e le sue migration sono ferme alla 9.3.1.
 
 ```bash
 Database__Provider=PostgreSQL

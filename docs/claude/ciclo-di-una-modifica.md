@@ -98,6 +98,22 @@ pnpm verify --backend    # solo la parte .NET (--frontend: solo la parte Vue)
 Un esito per passo e, per quelli rossi, solo le righe d'errore: vedi
 [La verifica](permessi-e-hook.md#la-verifica-pnpm-verify).
 
+**La verifica è proporzionata alla modifica.** Una verifica completa dura minuti, quasi tutti nei test
+del backend, e ripeterla dopo ogni passo è il tempo che si perde di più:
+
+| Che cosa cambia | Che cosa si lancia |
+|---|---|
+| solo frontend o testi (traduzioni, pagine, componenti) | `pnpm verify --frontend` |
+| solo backend | `pnpm verify --backend` |
+| tutti e due, o il contratto fra i due (endpoint, `api.generated.ts`) | `pnpm verify` |
+| un lotto chiuso, prima del merge o del tag | `pnpm verify`, una volta |
+| un merge senza conflitti nel codice, di un branch già verde | niente |
+
+Un **lotto** è un gruppo di modifiche che si rilascerebbe insieme: una funzione, una correzione con
+il suo test. All'avvio, su Windows, `pnpm verify` ferma i processi di test rimasti da una verifica
+interrotta, che terrebbero bloccate le DLL: solo quelli con la cartella del progetto nella riga di
+comando; per quelli di cui non riesce a leggerla stampa un avviso con il PID.
+
 Fa parte della verifica anche **scrivere i test** che la modifica richiede: un'invariante nuova ha
 il suo test in `Domain.Tests`, un handler nuovo il suo in `Application.Tests` (vedi
 [Testare il backend](../guide/test-backend.md)).
@@ -167,7 +183,7 @@ l'operazione chiesta.
    modificano i fornitori?
 2. **Pianificare** — plan mode, perché tocca tutti i layer e il modello dati. Il piano elenca
    l'aggregato `Supplier` con l'unicità della partita IVA, la configuration con l'indice univoco,
-   le due migration, le slice CRUD, i permessi `suppliers.read/write/delete`, la pagina con
+   la migration SqlServer, le slice CRUD, i permessi `suppliers.read/write/delete`, la pagina con
    `pagination` e `search-filter`, i test.
 3. **Implementare** — `/new-feature Supplier`, che combina `db-entity`, `backend-slice`,
    `permissions`, `vue-feature`, `vuetify-dialog-form`.

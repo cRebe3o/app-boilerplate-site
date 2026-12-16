@@ -143,13 +143,14 @@ Dopo il merge, una ricerca di `Rental`, `Equipment`, `Customer`, `Noleggi`, `App
 ## Verificare
 
 Il template non compila: lo si verifica **generando** un progetto in una cartella temporanea e
-lanciando `pnpm verify`. La parte di verifica di `/rilascio-template`, alla radice di
-`app-boilerplate`, si può usare a ogni modifica: genera dal commit corrente sei progetti, SQL Server
-e PostgreSQL con e senza lavori programmati, più PostgreSQL con lavori e Grafana e SQL Server con
-Grafana; lancia `pnpm verify` su tutti e sei, uno alla volta (insieme, un worker di Vitest può
-morire per memoria); poi introduce apposta un errore, per provare che il controllo sappia diventare
-rosso. Se la Action ha già un esito verde per lo stesso commit, si genera solo il progetto che serve
-all'errore introdotto e alla prova nel browser.
+lanciando `pnpm verify`. Durante il lavoro basta la combinazione che la modifica tocca: di solito
+SQL Server senza lavori, con i lavori programmati o Grafana se la modifica li riguarda. Le
+combinazioni sono quattro, tutte su SQL Server (PostgreSQL è dormiente, vedi
+[Il database](ciclo-di-lavoro.md#il-database-solo-sql-server)), e tutte e quattro le prova la Action
+completa al rilascio. La verifica di `/rilascio-template` legge l'esito della Action completa, o la
+lancia; solo come ripiego genera le quattro combinazioni in locale e lancia `pnpm verify` su
+ciascuna, una alla volta (insieme, un worker di Vitest può morire per memoria). Poi introduce apposta
+un errore, per provare che il controllo sappia diventare rosso.
 
 > **Percorsi brevi.** Su Windows una cartella temporanea con un percorso lungo fa fallire pnpm in
 > modo silenzioso: i link dentro `node_modules/.pnpm` superano i 260 caratteri e Vitest o Vite non
@@ -157,17 +158,29 @@ all'errore introdotto e alla prova nel browser.
 
 ### La Action
 
-`.github/workflows/verify.yml` fa la stessa cosa su GitHub a ogni push su `main` e a ogni pull
-request. Non parte quando cambiano solo `docs/**`, `CHANGELOG.md`, `renovate.json` e il `CLAUDE.md`
-della radice, che non entrano nei progetti generati. I job sono **nove**:
+`.github/workflows/verify.yml` fa la stessa cosa su GitHub, in due livelli, perché la quota
+gratuita di Actions è la somma dei minuti di tutti i job (vedi
+[La quota di GitHub Actions](ciclo-di-lavoro.md#la-quota-di-github-actions)):
 
-| Job | Che cosa fa |
-|---|---|
-| `migration rilasciate` | Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare. In più `controlla-delimitatori.mjs`, in un secondo e senza Copier: un `[[` di bash o un `{#` nei file del template romperebbero `copier copy` |
-| `pnpm verify (SqlServer)` · `(PostgreSQL)` | Genera il progetto con quel provider e lancia `pnpm verify` |
-| `pnpm verify (SqlServer, lavori)` · `(PostgreSQL, lavori)` | Lo stesso, con `include_jobs` |
-| `pnpm verify (PostgreSQL, lavori, Grafana)` · `(SqlServer, Grafana)` | Lo stesso, con `include_grafana`: due combinazioni e non il doppio, così ogni provider e ogni risposta sui lavori passa almeno una volta con Grafana |
-| `deploy (SqlServer)` · `(PostgreSQL, lavori, Grafana)` | Genera il progetto con `include_deploy`, costruisce le immagini e lancia `deploy/deploy.sh` due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner. Prima, `prova-backup.sh` prova `backup.sh` con un `docker` finto (cartella dei backup, nomi, rotazione, backup insieme, `.env`), e `controlla-deploy-workflow.mjs` prova `deploy.yml`: il commit controllato da `check`, la label `revision` nelle immagini e il passo che la confronta |
+- **leggero**, a ogni push e pull request su `main`, anche di Renovate: `migration rilasciate` e
+  `pnpm verify (SqlServer)`, circa 6 minuti di quota;
+- **completo**, solo a mano, da `/rilascio-template`:
+  `gh workflow run verify.yml -f livello=completo`. Tutti i job qui sotto; i due `deploy` solo se
+  dall'ultimo tag cambiano i file del deploy. Circa 20 minuti di quota, 40 con il deploy.
+
+Nessuno dei due parte quando cambiano solo `docs/**`, `CHANGELOG.md`, `renovate.json` e il
+`CLAUDE.md` della radice, che non entrano nei progetti generati. Un push nuovo annulla la run leggera
+ancora in corso sullo stesso branch, ma non una completa: il livello fa parte del gruppo di
+`concurrency`.
+
+| Job | Livello | Che cosa fa |
+|---|---|---|
+| `migration rilasciate` | tutti e due | Confronta le migration dell'impianto con l'ultimo tag: una migration rilasciata e poi cambiata, cancellata o rinominata fa fallire. Nei progetti generati quel controllo non ha una base con cui confrontare. In più `controlla-delimitatori.mjs`, in un secondo e senza Copier: un `[[` di bash o un `{#` nei file del template romperebbero `copier copy`; e le prove degli script dei tempi e dei processi di test |
+| `pnpm verify (SqlServer)` | tutti e due | Genera il progetto e lancia `pnpm verify` |
+| `pnpm verify (SqlServer, lavori)` | completo | Lo stesso, con `include_jobs` |
+| `pnpm verify (SqlServer, Grafana)` · `(SqlServer, lavori, Grafana)` | completo | Lo stesso, con `include_grafana`, senza e con i lavori |
+| `filtro del deploy` | completo | Cerca i file del deploy cambiati dall'ultimo tag (`template/deploy`, i `Dockerfile`, i compose, `deploy.yml`, gli script di prova del deploy, `verify.yml`) e li stampa. Se non ce ne sono, i due job `deploy` restano saltati |
+| `deploy (SqlServer)` · `(SqlServer, lavori, Grafana)` | completo, se il deploy è cambiato | Genera il progetto con `include_deploy`, costruisce le immagini e lancia `deploy/deploy.sh` due volte sullo stesso tag, il primo rilascio senza backup né pull e il secondo con il backup, poi apre le pagine attraverso nginx. Senza GHCR né runner. Prima, `prova-backup.sh` prova `backup.sh` con un `docker` finto (cartella dei backup, nomi, rotazione, backup insieme, `.env`), e `controlla-deploy-workflow.mjs` prova `deploy.yml`: il commit controllato da `check`, la label `revision` nelle immagini e il passo che la confronta |
 
 I job usano Node 26, .NET 10, pnpm alla versione di `packageManager` nel `package.json` del
 template (con `pnpm/action-setup`: Node 26 non contiene più Corepack) e Copier alla versione
@@ -178,9 +191,11 @@ Niente resta fermo senza dire dove: in `pnpm verify` ogni passo ha un limite di 
 il passo è rosso con il suo nome e le ultime righe del suo output. Un job `pnpm verify` scade a 15
 minuti, uno di deploy a 30.
 
-`/rilascio-template` legge il suo esito: se riguarda esattamente ciò che si sta rilasciando (stesso
-commit, o dopo cambiati solo file che la Action salta) e i nove job sono verdi, non ripete in
-locale `pnpm verify` sulle sei combinazioni. La Action gira su Linux: non prova Windows, ma vede le
+`/rilascio-template` legge l'esito della run **completa**: se riguarda esattamente ciò che si sta
+rilasciando (stesso commit, o dopo cambiati solo file che la Action salta) e i job sono verdi (i
+`deploy` possono essere saltati dal filtro), non ripete in locale `pnpm verify` sulle quattro
+combinazioni. Se la run completa non c'è, la lancia, dopo averlo detto con i minuti di quota stimati,
+e ne aspetta l'esito. La Action gira su Linux: non prova Windows, ma vede le
 maiuscole nei percorsi, il fuso orario e i fine riga, che contano per chi fa il deploy su Linux.
 
 #### Se è rossa
@@ -191,7 +206,8 @@ Un job rosso è un rosso anche se in locale passa, e non si rilascia finché non
    `pnpm verify` stampa solo le righe d'errore dei passi rossi.
 2. Si rigenera in locale **la stessa combinazione** dallo stesso commit (le risposte sono nel nome
    del job) e si lancia `pnpm verify` lì.
-3. Si corregge nel template, si rigenera, si riverifica, si fa un push nuovo.
+3. Si corregge nel template, si rigenera, si riverifica. La correzione parte con il lotto dopo; al
+   rilascio la verifica è comunque la run completa sul commit finale.
 
 Vale anche per le pull request di Renovate: la correzione va nel branch della pull request, o in
 `main` prima di unirla.
@@ -204,8 +220,13 @@ Vale anche per le pull request di Renovate: la correzione va nel branch della pu
   vulnerabilità o un bug grave.
 - Il rilascio lo avvia chi mantiene il template, con `/rilascio-template [versione]`. Claude dice
   quando il lotto è pronto o quando c'è un caso urgente, ma non lo avvia da solo.
-- Prima di ogni push su `main` Claude lancia `/security-review`, che guarda solo i commit non
-  ancora su `origin/main`. Il lotto intero lo rilegge `/code-review high` dentro
+- Durante il lavoro Claude fa commit in locale a ogni modifica, quando chi mantiene il template lo
+  chiede; il push su `main` si fa una volta per lotto. Un **lotto** è un gruppo di modifiche che si
+  rilascerebbe insieme (una funzione, una correzione con il suo test): è chiuso quando a "lo
+  rilascerei così?" si risponde sì.
+- Prima del push di un lotto Claude lancia `/security-review`, una volta sola: guarda tutti i commit
+  non ancora su `origin/main`. Dopo il push non si aspetta la Action leggera: il suo esito si legge
+  al lotto dopo o al rilascio. Il lotto intero lo rilegge `/code-review high` dentro
   `/rilascio-template`: su un problema importante o una vulnerabilità si ferma, e il tag resta
   locale.
 - Ogni voce del CHANGELOG finisce con **Come tornare indietro**: il `git revert` del commit
@@ -239,7 +260,7 @@ uno dei progetti di prova, prima di spostarli nel cestino. Non si chiede mai a c
   La lista si svuota quando il lotto esce, nello stesso commit del CHANGELOG. Vuota, la prova
   non si fa.
 - **Come si prepara.** Claude scrive `appsettings.local.json` (segreto JWT casuale, database con un
-  nome nuovo: LocalDB per SQL Server, un container su una porta diversa dalla 5432 per PostgreSQL)
+  nome nuovo, su LocalDB)
   e `.env.local`, poi avvia backend e frontend. Se 5080 o 5173 sono occupate, di solito da
   app-demo, usa altre porte (per esempio 5081 e 5174) e non ferma processi che non ha avviato lui.
 - **Come si clicca.** Le pagine si raggiungono con menu, voci e link, come fa chi usa l'app, mai
@@ -270,7 +291,9 @@ lo svuota chi mantiene il template, cancellandolo tutto.
 
 Ogni passo si misura, e le misure vanno in `C:\repos\_tempi\`, un CSV per repository
 (`app-boilerplate.csv`, `app-demo.csv`, `app-boilerplate-site.csv`). Sono queste misure a dire quale
-passo vale la pena accorciare: lo spostamento nel cestino è nato così. Il formato e la riga di stato
+passo vale la pena accorciare: lo spostamento nel cestino è nato così, e così i tre ritmi. Le attese
+di una risposta di chi mantiene il template vanno su una riga a parte, `Attesa dell'utente`, fuori dai
+totali; sulle righe di push e di rilascio, nelle note, i minuti di quota della run della Action. Il formato e la riga di stato
 con cui finisce ogni messaggio sono in
 [Lavorare con Claude](../claude/lavorare-con-claude.md#la-tabella-dei-tempi-e-la-riga-di-stato).
 

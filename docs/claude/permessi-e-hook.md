@@ -26,7 +26,7 @@ Il `settings.json` del template consente senza conferma i comandi che servono al
 | Gruppo | Comandi | Perché |
 |---|---|---|
 | Build e test .NET | `dotnet build`, `test`, `restore`, `clean`, `list` | La verifica non deve chiedere conferma a ogni giro |
-| Migration | `dotnet dotnet-ef migrations add`, `migrations list`, `migrations has-pending-model-changes` | Generare le due migration fa parte di ogni modifica al modello |
+| Migration | `dotnet dotnet-ef migrations add`, `migrations list`, `migrations has-pending-model-changes` | Generare la migration fa parte di ogni modifica al modello |
 | Frontend | `pnpm install`, `eslint`, `vitest`, `vue-tsc`, `gen:api`, `outdated`, `format`, `build` e gli script di test, lint e typecheck; `eslint`, `vitest`, `vue-tsc` via `npx` | Lint, typecheck, test e rigenerazione dei tipi |
 | Git in lettura | `git status`, `git diff`, `git log` | Claude deve poter vedere che cosa è cambiato |
 | Verifica | `pnpm verify`, `node scripts/verify.mjs` | È il comando che chiude ogni modifica |

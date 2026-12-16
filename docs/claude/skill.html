@@ -121,7 +121,7 @@ corrisponde: descrivono come si scrive <em>in questo progetto</em> una slice, un
 test.</p>
 <p>Non sono generatori di codice a scatola chiusa. Sono il modo in cui le convenzioni del template
 restano applicate anche mesi dopo, quando nessuno ricorda più perché gli endpoint non contengono
-logica o perché ogni entità richiede due migration.</p>
+logica o perché ogni entità richiede la sua migration.</p>
 <blockquote>
 <p><strong>A che cosa servono davvero.</strong> Il valore del boilerplate non è solo il codice iniziale: è che il
 codice aggiunto dopo continui ad assomigliargli. Le skill sono quel meccanismo — la
@@ -152,7 +152,7 @@ attiva <code>backend-slice</code>; parlare di paginazione attiva <code>paginatio
 </tr>
 <tr>
 <td><strong><code>db-entity</code></strong></td>
-<td>Una nuova entità: l'aggregato in <code>Domain/</code>, la sua <code>IEntityTypeConfiguration</code>, il repository e la <strong>doppia migration</strong> SQL Server + Postgres</td>
+<td>Una nuova entità: l'aggregato in <code>Domain/</code>, la sua <code>IEntityTypeConfiguration</code>, il repository e la <strong>migration</strong> SQL Server (PostgreSQL è dormiente)</td>
 </tr>
 <tr>
 <td><strong><code>audit-log</code></strong></td>

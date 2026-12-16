@@ -186,7 +186,7 @@ il <strong>rapporto</strong> deve avere un formato che il lead possa valutare pu
 <td>del progetto</td>
 <td>Sonnet</td>
 <td><code>Read</code>, <code>Grep</code>, <code>Glob</code></td>
-<td>Query, mapping, migration e differenze fra SQL Server e PostgreSQL</td>
+<td>Query, mapping, migration SqlServer e codice portabile a PostgreSQL (dormiente)</td>
 <td>presente</td>
 </tr>
 </tbody>
@@ -256,12 +256,11 @@ File:
 - Domain/Suppliers/Supplier.cs (nuovo)
 - Infrastructure/Persistence/Configurations/SupplierConfiguration.cs (nuovo)
 - Infrastructure/Persistence/Migrations/SqlServer/…_AddSuppliers.cs (nuovo)
-- Infrastructure/Persistence/Migrations/Postgres/…_AddSuppliers.cs (nuovo)
 - Application/Suppliers/GetSuppliers/GetSuppliersHandler.cs (nuovo)
 
 Diff: &lt;diff dei file sopra&gt;
 
-Attenzione in particolare a: la ricerca deve comportarsi allo stesso modo sui due provider.
+Attenzione in particolare a: la ricerca deve restare portabile, con lo stesso risultato anche su PostgreSQL.
 </code></pre>
 <h2 id="il-rapporto-che-cosa-restituiscono">Il rapporto: che cosa restituiscono</h2>
 <p>I reviewer rispondono sempre nello stesso formato, perché il lead deve poter decidere segnalazione
@@ -321,7 +320,7 @@ strumenti e modello, e un corpo che è il suo prompt di sistema:</p>
 <pre><code class="language-markdown">---
 name: ef-sql-reviewer
 description: Revisiona entità, configuration, migration e query EF Core su SQL Server
-  e PostgreSQL. Usalo dopo modifiche al modello dati o a query di lettura non banali.
+  (PostgreSQL dormiente, codice portabile). Usalo dopo modifiche al modello dati o a query di lettura non banali.
 tools: Read, Grep, Glob
 <span class="hljs-section">model: sonnet
 ---</span>

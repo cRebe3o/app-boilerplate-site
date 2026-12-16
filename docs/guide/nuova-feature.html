@@ -108,7 +108,7 @@
           <li class="lvl-2"><a href="#la-mappa">La mappa</a></li>
           <li class="lvl-2"><a href="#1-l-entita-di-dominio">1. L'entità di dominio</a></li>
           <li class="lvl-2"><a href="#2-la-tabella">2. La tabella</a></li>
-          <li class="lvl-2"><a href="#3-le-due-migration">3. Le due migration</a></li>
+          <li class="lvl-2"><a href="#3-la-migration">3. La migration</a></li>
           <li class="lvl-2"><a href="#4-il-repository">4. Il repository</a></li>
           <li class="lvl-2"><a href="#5-la-query">5. La query</a></li>
           <li class="lvl-2"><a href="#6-il-comando">6. Il comando</a></li>
@@ -139,13 +139,14 @@ descrive <em>che cosa</em> producono e perché, che è ciò che serve per rivede
 </blockquote>
 <h2 id="la-regola-che-governa-tutto">La regola che governa tutto</h2>
 <blockquote>
-<p><strong>Una modifica al modello richiede due migration, una per provider.</strong> L'applicazione gira su
-SQL Server <strong>o</strong> PostgreSQL: se la migration di uno dei due manca, su quel provider lo schema
-resta indietro e l'applicazione fallisce alla prima query sulla tabella nuova.</p>
+<p><strong>Una modifica al modello richiede una migration, SQL Server.</strong> Senza, lo schema resta indietro e
+l'applicazione fallisce alla prima query sulla tabella nuova. Le migration Postgres non si
+generano più: <a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">PostgreSQL è dormiente</a>.</p>
 </blockquote>
-<p>L'altra faccia della stessa regola: <strong>ogni query LINQ deve essere traducibile da entrambi i
-provider</strong>. Il caso concreto da ricordare è <code>Contains</code> su stringa, case-insensitive su SQL Server e
-case-sensitive su PostgreSQL.</p>
+<p>L'altra faccia della stessa regola: <strong>il codice resta portabile</strong>, perché PostgreSQL si possa
+riattivare. Ogni query LINQ deve essere traducibile anche lì, niente SQL scritto a mano né tipi di
+colonna specifici di SQL Server. Il caso concreto da ricordare è <code>Contains</code> su stringa,
+case-insensitive su SQL Server e case-sensitive su PostgreSQL.</p>
 <h2 id="la-mappa">La mappa</h2>
 <div class="table-wrap">
 <table>
@@ -169,8 +170,8 @@ case-sensitive su PostgreSQL.</p>
 </tr>
 <tr>
 <td>3</td>
-<td><code>Persistence/Migrations/SqlServer/</code> + <code>.../Postgres/</code></td>
-<td><strong>Due</strong> migration</td>
+<td><code>Persistence/Migrations/SqlServer/</code></td>
+<td>La migration</td>
 </tr>
 <tr>
 <td>4</td>
@@ -318,18 +319,13 @@ l'esempio è <code>UserConfiguration</code>; per i tipi composti, le configurati
 ogni proprietà in sola lettura va dichiarata nel mapping, anche se il nome della colonna non cambia,
 altrimenti il primo uso del DbContext fallisce con <code>No suitable constructor</code>.</p>
 </blockquote>
-<h2 id="3-le-due-migration">3. Le due migration</h2>
+<h2 id="3-la-migration">3. La migration</h2>
 <pre><code class="language-bash"><span class="hljs-built_in">cd</span> apps/backend/&lt;Progetto&gt;.Api
 
 dotnet dotnet-ef migrations add AddCategories \
   --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj \
   --startup-project &lt;Progetto&gt;.Api.csproj \
   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add AddCategories \
-  --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj \
-  --startup-project &lt;Progetto&gt;.Api.csproj \
-  --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 </code></pre>
 <p>Le migration vivono in <code>&lt;Progetto&gt;.Infrastructure</code>, ma il comando ha bisogno di <code>&lt;Progetto&gt;.Api</code>
 come startup project: è lì la configurazione. Il <code>--context</code> seleziona quale delle due derivate
@@ -969,7 +965,7 @@ si propaga anche <code>fromQuery</code>, altrimenti il nuovo dettaglio perde l'o
 <li>[ ] L'entità estende <code>Entity</code>/<code>AggregateRoot</code>, ha <strong>setter privati</strong>, un <strong>factory method</strong> e un
 costruttore privato per EF; niente attributi di persistenza né <code>using</code> di EF Core</li>
 <li>[ ] La <code>IEntityTypeConfiguration</code> c'è, le colonne stringa sono <strong>dimensionate</strong>, le FK sono <code>Restrict</code></li>
-<li>[ ] <strong>Entrambe</strong> le migration sono generate (SqlServer + Postgres) e committate</li>
+<li>[ ] La migration SqlServer è generata e committata, e nessuna migration Postgres nuova</li>
 <li>[ ] I <strong>comandi</strong> iniettano repository + <code>IUnitOfWork</code>; le <strong>query</strong> <code>IReadDbContext</code> + <code>IQueryExecutor</code>.
 Nessun handler nomina <code>AppDbContext</code></li>
 <li>[ ] Il repository è registrato in <code>DependencyInjection.cs</code>, e i metodi che caricano per modificare
@@ -977,7 +973,7 @@ chiamano <code>tracker.Capture(...)</code></li>
 <li>[ ] Le regole di business stanno nell'aggregato o in un domain service, non in <code>if</code> sparsi negli handler</li>
 <li>[ ] Ogni eccezione ha il suo <code>ErrorCode</code>, con messaggio inglese e parametri, e ogni codice nuovo ha
 <code>errors.codes.&lt;Codice&gt;</code> in <code>it.ts</code> ed <code>en.ts</code> (<code>locales.test.ts</code> lo controlla)</li>
-<li>[ ] Le query LINQ sono traducibili da entrambi i provider — attenzione a <code>Contains</code> su stringa</li>
+<li>[ ] Le query LINQ sono portabili, senza SQL a mano — attenzione a <code>Contains</code> su stringa</li>
 <li>[ ] Le rotte con id usano il constraint <code>{id:int}</code>, gli endpoint sono agganciati in <code>EndpointExtensions</code>
 e ogni risposta con body dichiara <code>.Produces&lt;T&gt;()</code></li>
 <li>[ ] Nessun handler scrive un audit log a mano: lo fa l'interceptor</li>

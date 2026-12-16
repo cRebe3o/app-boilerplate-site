@@ -137,7 +137,7 @@ nasce, e cambiarla dopo significa cambiarla in tutti.</p>
 <tr>
 <td><strong>Due provider SQL</strong> (SQL Server + PostgreSQL)</td>
 <td>Un solo database</td>
-<td>Il provider lo decide il cliente del progetto, non chi scrive il template. Il costo di supportarli entrambi è quasi nullo: stesso modello EF, cambia il driver</td>
+<td>Il provider lo decide il cliente del progetto, non chi scrive il template. Il costo di supportarli entrambi è quasi nullo: stesso modello EF, cambia il driver. Dal 16 dicembre 2026 PostgreSQL è dormiente (sotto)</td>
 </tr>
 <tr>
 <td><strong>Clean Architecture</strong> in quattro progetti</td>
@@ -188,6 +188,15 @@ nasce, e cambiarla dopo significa cambiarla in tutti.</p>
 </table>
 </div>
 <h2 id="perche-due-provider-sql">Perché due provider SQL</h2>
+<blockquote>
+<p><strong>PostgreSQL è dormiente.</strong> Dal 16 dicembre 2026 si sviluppa e si generano migration solo per SQL
+Server. Il supporto a PostgreSQL resta nel codice, con le migration ferme alla 9.3.1, pronto da
+riattivare; Copier non lo offre più alla generazione. Vedi <a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">Il database: solo SQL Server</a>.</p>
+</blockquote>
+<p>Il costo, alla prova dei fatti, non era nullo: migration doppie a ogni modifica e verifiche
+ripetute su due provider, in locale e su GitHub, senza un progetto che usasse PostgreSQL. Da qui la
+scelta di tenerlo dormiente: il codice resta portabile, e riattivarlo è una procedura scritta.
+Le ragioni qui sotto restano quelle per cui si riattiverebbe.</p>
 <p>La domanda legittima è l'opposto: perché non sceglierne uno e semplificare?</p>
 <p>Perché un template non conosce il proprio contesto di installazione. Molte organizzazioni sono
 standardizzate su <strong>SQL Server</strong> — DBA, backup, procedure di ripristino, competenze già in casa.

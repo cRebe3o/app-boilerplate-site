@@ -522,10 +522,11 @@ le righe. Vivono **dentro un repository**, perché toccano EF direttamente.
 audit log, nessun evento di dominio. Vanno usate dove quel comportamento è accettabile — la revoca
 massiva dei token lo è, la cancellazione di entità di dominio quasi mai.
 
-## 5. Le due migration, una per provider
+## 5. Le migration
 
-Ogni modifica al modello richiede **due** migration. I comandi sono nel commento di
-`DesignTimeFactories.cs`:
+Ogni modifica al modello richiede **una** migration, SQL Server. Le migration Postgres sono ferme alla
+9.3.1: [PostgreSQL è dormiente](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server), e il comando per `PostgresAppDbContext` serve solo per
+riattivarlo. I comandi sono nel commento di `DesignTimeFactories.cs`:
 
 Le migration vivono in `<Progetto>.Infrastructure`, ma il comando ha bisogno di `<Progetto>.Api`
 come startup project — è lì la configurazione:
@@ -537,15 +538,10 @@ dotnet dotnet-ef migrations add <Nome> \
   --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj \
   --startup-project <Progetto>.Api.csproj \
   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add <Nome> \
-  --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj \
-  --startup-project <Progetto>.Api.csproj \
-  --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 ```
 
-> Nel template le due cartelle sono **vuote**: la prima coppia di migration (`InitialCreate`) si
-> genera alla nascita del progetto. Vedi [Generare e aggiornare](../progetto/generazione.md).
+> Il template contiene già la migration `InitialCreate` dell'impianto, in tutte e due le cartelle.
+> Vedi [Generare e aggiornare](../progetto/generazione.md).
 
 Perché servano le factory: `dotnet ef` deve costruire il `DbContext` **senza avviare l'app**.
 
@@ -761,9 +757,9 @@ l'handler, uguali per entrambi.
 3. **Repository** (se l'entità si scrive): interfaccia in `Application/Abstractions/Persistence/`,
    implementazione in `Infrastructure/Persistence/Repositories/`, registrazione in
    `DependencyInjection.cs`.
-4. **Due** migration (SqlServer + Postgres) con i comandi della sezione 5.
-5. Verifica su **entrambi** i provider — in particolare le query con `Contains` su stringa, che
-   cambiano comportamento fra i due.
+4. La migration SqlServer, con il comando della sezione 5.
+5. Codice portabile — in particolare le query con `Contains` su stringa, che su PostgreSQL
+   cambierebbero comportamento.
 
 I test di architettura verificano da soli i punti 1 e 3: setter pubblici o collezioni mutabili
 fanno fallire la build.

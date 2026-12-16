@@ -71,7 +71,7 @@ Claude lead (Opus)                    legge, pianifica, scrive, decide
 ├── architecture-security-reviewer    subagente · Sonnet · sola lettura
 │                                     permessi, confini fra layer, dati esposti
 ├── ef-sql-reviewer                   subagente · Sonnet · sola lettura
-│                                     query, mapping, migration sui due provider
+│                                     query, mapping, migration, codice portabile
 │
 ├── Istruzioni                        CLAUDE.md (root, backend, frontend) · skill · comandi
 │
@@ -98,7 +98,7 @@ proposta), e il lead decide che cosa farne. Come si chiamano, che cosa ricevono 
 | Reviewer | Che cosa guarda | Che cosa **non** guarda | Stato |
 |---|---|---|---|
 | **architecture-security-reviewer** | Che ogni endpoint abbia il permesso *giusto*; che le regole di business stiano nell'aggregato e non nell'handler; che nessun dato sensibile finisca in una response, in un log o in uno snapshot di audit; che la slice rispetti l'architettura descritta nel `CLAUDE.md` del progetto | La direzione delle dipendenze fra layer — la verificano i test di architettura | presente |
-| **ef-sql-reviewer** | Query che diventano N+1 o caricano colonne inutili; indici mancanti sui filtri; mapping (lunghezze, delete behavior, conversioni); migration che non reggono su una tabella già piena; differenze fra SQL Server e PostgreSQL (`Contains` case-sensitive, tipi, default) | Che le due migration esistano e siano allineate al modello — lo verificherà la CI *(in arrivo)*; fino ad allora è nella checklist di `/revisione` | presente |
+| **ef-sql-reviewer** | Query che diventano N+1 o caricano colonne inutili; indici mancanti sui filtri; mapping (lunghezze, delete behavior, conversioni); migration che non reggono su una tabella già piena; codice non portabile a PostgreSQL, che è dormiente (`Contains` case-sensitive, SQL a mano, tipi specifici) | Che le due migration esistano e siano allineate al modello — lo verificherà la CI *(in arrivo)*; fino ad allora è nella checklist di `/revisione` | presente |
 
 I reviewer **non conoscono l'architettura a memoria**: la leggono dal `CLAUDE.md` del progetto che
 stanno revisionando. È ciò che permette di usarli sia sui progetti generati dal template (Clean

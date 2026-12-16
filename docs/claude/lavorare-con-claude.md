@@ -91,7 +91,9 @@ Prima di committare:
 
 Dalla 9.3.1 ogni lavoro si chiude con due cose in più.
 
-**La tabella dei tempi**, con le attività più lunghe in cima e, se c'era una stima, il confronto. Serve a
+**La tabella dei tempi**, con i token di ogni attività (input, output, cache, totale), la durata e, come
+ultima colonna indicativa, il costo; in cima le attività con più token, e se c'era una stima, il
+confronto. L'esempio qui sotto è di prima dei token, con la sola durata. Serve a
 capire dove va il tempo e a fare stime migliori la volta dopo. Per esempio, dall'update di `app-demo`
 alla 9.3.1:
 
@@ -105,9 +107,20 @@ alla 9.3.1:
 
 Le stesse misure si aggiungono a un file CSV fuori dal repository, uno per progetto:
 `C:\repos\_tempi\<repository>.csv`, con le colonne
-`data,progetto,lavoro,attività,inizio,fine,durata_s,note`. Sta fuori perché riguarda il modo di lavorare
+`data,progetto,lavoro,attività,inizio,fine,durata_s,note,token_input,token_output,token_cache,costo_stimato_usd`.
+Le colonne dei token (input senza la cache, output, cache scritta e letta) e il costo stimato le riempie
+lo script del template `scripts/tempi-token.mjs`, che legge i log della sessione di Claude Code: Claude
+scrive le righe con quelle colonne vuote e lo lancia a fine lavoro. Il costo è una stima ai prezzi di
+listino dell'API, non una fattura. Sta fuori perché riguarda il modo di lavorare
 e non il codice: non compare nei diff e non viene toccato da un update. Claude lo crea alla prima misura,
 e si apre con Excel.
+
+Due regole tengono le misure oneste. Le **attese** di una tua risposta, o una sessione rimasta ferma,
+vanno su una riga a parte, `Attesa dell'utente`, e non entrano nei totali del lavoro: nei registri del
+12 e 13 dicembre 2026 due righe con dentro le attese valevano più di sette ore, e il lavoro vero era
+circa la metà del totale. Sulle righe di push, rilascio e deploy, nelle note, ci sono i **minuti di
+quota** di GitHub Actions consumati dalla run, perché la quota gratuita è una sola per tutti i
+repository.
 
 **La riga di stato**, l'ultima di ogni messaggio. Dice a colpo d'occhio se tocca a te, anche leggendo dal
 telefono:

@@ -8,7 +8,7 @@ test.
 
 Non sono generatori di codice a scatola chiusa. Sono il modo in cui le convenzioni del template
 restano applicate anche mesi dopo, quando nessuno ricorda più perché gli endpoint non contengono
-logica o perché ogni entità richiede due migration.
+logica o perché ogni entità richiede la sua migration.
 
 > **A che cosa servono davvero.** Il valore del boilerplate non è solo il codice iniziale: è che il
 > codice aggiunto dopo continui ad assomigliargli. Le skill sono quel meccanismo — la
@@ -28,7 +28,7 @@ Si possono comunque richiamare per nome quando si vuole essere espliciti sul pat
 |---|---|
 | **`backend-slice`** | Qualsiasi nuova operazione di backend: comando o query, handler, validator, response. È la skill centrale del backend. Sa che i comandi usano repository + `IUnitOfWork` e le query `IReadDbContext`, che ogni endpoint con body dichiara `.Produces<T>()` perché il frontend ne generi il tipo, che ogni errore ha un `ErrorCode` con messaggio inglese e parametri (il testo lo traduce il frontend), e che un numero in un messaggio ha il testo giusto per 1 e per gli altri numeri |
 | **`domain-modeling`** | Modellare una regola di business: che cosa è un aggregato, dove vive una regola, quando serve un value object, un domain service, un evento o una specification. Vedi [Dove mettere la logica](../architettura/dove-mettere-la-logica.md) |
-| **`db-entity`** | Una nuova entità: l'aggregato in `Domain/`, la sua `IEntityTypeConfiguration`, il repository e la **doppia migration** SQL Server + Postgres |
+| **`db-entity`** | Una nuova entità: l'aggregato in `Domain/`, la sua `IEntityTypeConfiguration`, il repository e la **migration** SQL Server (PostgreSQL è dormiente) |
 | **`audit-log`** | Come funziona l'audit automatico via `AuditLogInterceptor` e che cosa deve fare un repository perché lo snapshot *prima* sia corretto. Un handler non scrive mai l'audit a mano. Vedi [Audit log](../infrastructure/audit-log.md) |
 | **`permissions`** | Un permesso nuovo end-to-end: policy sull'endpoint, guardia di rotta, `v-if` nella UI e voce nel seed |
 | **`pagination`** | Una lista letta a pagine dal server: `PagedResponse` sul backend; sul frontend `useServerTable` con `name`, `items` e `failed`, il totale accanto al titolo (`ListTotal`) e il fondo per l'infinite scrolling, che è il default, o per le pagine |

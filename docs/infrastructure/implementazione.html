@@ -120,7 +120,7 @@
           <li class="lvl-3"><a href="#iunitofwork-il-commit-e-poi-gli-eventi"><code>IUnitOfWork</code>: il commit e poi gli eventi</a></li>
           <li class="lvl-3"><a href="#delete-con-dipendenze-due-difese-sovrapposte">Delete con dipendenze: due difese sovrapposte</a></li>
           <li class="lvl-3"><a href="#operazioni-bulk-senza-caricare-le-entita">Operazioni bulk senza caricare le entità</a></li>
-          <li class="lvl-2"><a href="#5-le-due-migration-una-per-provider">5. Le due migration, una per provider</a></li>
+          <li class="lvl-2"><a href="#5-le-migration">5. Le migration</a></li>
           <li class="lvl-3"><a href="#lo-stesso-modello-tipi-nativi-diversi">Lo stesso modello, tipi nativi diversi</a></li>
           <li class="lvl-2"><a href="#6-l-avvio-migrate-e-seed">6. L'avvio: migrate e seed</a></li>
           <li class="lvl-3"><a href="#il-seed-gira-in-transazione-dentro-la-strategia-di-retry">Il seed gira in transazione, dentro la strategia di retry</a></li>
@@ -594,9 +594,10 @@ le righe. Vivono <strong>dentro un repository</strong>, perché toccano EF diret
 <p>⚠️ <strong>Bypassano il change tracker</strong>, quindi non passano dagli interceptor: niente timestamp, niente
 audit log, nessun evento di dominio. Vanno usate dove quel comportamento è accettabile — la revoca
 massiva dei token lo è, la cancellazione di entità di dominio quasi mai.</p>
-<h2 id="5-le-due-migration-una-per-provider">5. Le due migration, una per provider</h2>
-<p>Ogni modifica al modello richiede <strong>due</strong> migration. I comandi sono nel commento di
-<code>DesignTimeFactories.cs</code>:</p>
+<h2 id="5-le-migration">5. Le migration</h2>
+<p>Ogni modifica al modello richiede <strong>una</strong> migration, SQL Server. Le migration Postgres sono ferme alla
+9.3.1: <a href="../progetto/ciclo-di-lavoro.html#il-database-solo-sql-server">PostgreSQL è dormiente</a>, e il comando per <code>PostgresAppDbContext</code> serve solo per
+riattivarlo. I comandi sono nel commento di <code>DesignTimeFactories.cs</code>:</p>
 <p>Le migration vivono in <code>&lt;Progetto&gt;.Infrastructure</code>, ma il comando ha bisogno di <code>&lt;Progetto&gt;.Api</code>
 come startup project — è lì la configurazione:</p>
 <pre><code class="language-bash"><span class="hljs-built_in">cd</span> apps/backend/&lt;Progetto&gt;.Api
@@ -605,15 +606,10 @@ dotnet dotnet-ef migrations add &lt;Nome&gt; \
   --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj \
   --startup-project &lt;Progetto&gt;.Api.csproj \
   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add &lt;Nome&gt; \
-  --project ../&lt;Progetto&gt;.Infrastructure/&lt;Progetto&gt;.Infrastructure.csproj \
-  --startup-project &lt;Progetto&gt;.Api.csproj \
-  --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 </code></pre>
 <blockquote>
-<p>Nel template le due cartelle sono <strong>vuote</strong>: la prima coppia di migration (<code>InitialCreate</code>) si
-genera alla nascita del progetto. Vedi <a href="../progetto/generazione.html">Generare e aggiornare</a>.</p>
+<p>Il template contiene già la migration <code>InitialCreate</code> dell'impianto, in tutte e due le cartelle.
+Vedi <a href="../progetto/generazione.html">Generare e aggiornare</a>.</p>
 </blockquote>
 <p>Perché servano le factory: <code>dotnet ef</code> deve costruire il <code>DbContext</code> <strong>senza avviare l'app</strong>.</p>
 <pre><code class="language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SqlServerDesignTimeFactory</span> : <span class="hljs-title">IDesignTimeDbContextFactory</span>&lt;<span class="hljs-title">SqlServerAppDbContext</span>&gt;
@@ -795,9 +791,9 @@ file centrale da toccare.</li>
 <li><strong>Repository</strong> (se l'entità si scrive): interfaccia in <code>Application/Abstractions/Persistence/</code>,
 implementazione in <code>Infrastructure/Persistence/Repositories/</code>, registrazione in
 <code>DependencyInjection.cs</code>.</li>
-<li><strong>Due</strong> migration (SqlServer + Postgres) con i comandi della sezione 5.</li>
-<li>Verifica su <strong>entrambi</strong> i provider — in particolare le query con <code>Contains</code> su stringa, che
-cambiano comportamento fra i due.</li>
+<li>La migration SqlServer, con il comando della sezione 5.</li>
+<li>Codice portabile — in particolare le query con <code>Contains</code> su stringa, che su PostgreSQL
+cambierebbero comportamento.</li>
 </ol>
 <p>I test di architettura verificano da soli i punti 1 e 3: setter pubblici o collezioni mutabili
 fanno fallire la build.</p>

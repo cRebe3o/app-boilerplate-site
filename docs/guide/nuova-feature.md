@@ -18,13 +18,14 @@ tipo di entità che il tuo progetto aggiungerà per primo. Le feature già prese
 
 ## La regola che governa tutto
 
-> **Una modifica al modello richiede due migration, una per provider.** L'applicazione gira su
-> SQL Server **o** PostgreSQL: se la migration di uno dei due manca, su quel provider lo schema
-> resta indietro e l'applicazione fallisce alla prima query sulla tabella nuova.
+> **Una modifica al modello richiede una migration, SQL Server.** Senza, lo schema resta indietro e
+> l'applicazione fallisce alla prima query sulla tabella nuova. Le migration Postgres non si
+> generano più: [PostgreSQL è dormiente](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server).
 
-L'altra faccia della stessa regola: **ogni query LINQ deve essere traducibile da entrambi i
-provider**. Il caso concreto da ricordare è `Contains` su stringa, case-insensitive su SQL Server e
-case-sensitive su PostgreSQL.
+L'altra faccia della stessa regola: **il codice resta portabile**, perché PostgreSQL si possa
+riattivare. Ogni query LINQ deve essere traducibile anche lì, niente SQL scritto a mano né tipi di
+colonna specifici di SQL Server. Il caso concreto da ricordare è `Contains` su stringa,
+case-insensitive su SQL Server e case-sensitive su PostgreSQL.
 
 ## La mappa
 
@@ -32,7 +33,7 @@ case-sensitive su PostgreSQL.
 |---|---|---|
 | 1 | `<Progetto>.Domain/Catalog/Category.cs` | L'entità di dominio |
 | 2 | `<Progetto>.Infrastructure/Persistence/Configurations/CategoryConfiguration.cs` | La mappatura: tabella, colonne, indici |
-| 3 | `Persistence/Migrations/SqlServer/` + `.../Postgres/` | **Due** migration |
+| 3 | `Persistence/Migrations/SqlServer/` | La migration |
 | 4 | `<Progetto>.Application/Abstractions/Persistence/ICategoryRepository.cs` + implementazione | L'accesso in scrittura |
 | 5 | `<Progetto>.Application/Categories/GetCategories/` | La query |
 | 6 | `<Progetto>.Application/Categories/CreateCategory/` | Il comando, con validazione |
@@ -165,7 +166,7 @@ e.HasOne<Parent>().WithMany().HasForeignKey(x => x.ParentId)
 > ogni proprietà in sola lettura va dichiarata nel mapping, anche se il nome della colonna non cambia,
 > altrimenti il primo uso del DbContext fallisce con `No suitable constructor`.
 
-## 3. Le due migration
+## 3. La migration
 
 ```bash
 cd apps/backend/<Progetto>.Api
@@ -174,11 +175,6 @@ dotnet dotnet-ef migrations add AddCategories \
   --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj \
   --startup-project <Progetto>.Api.csproj \
   --context SqlServerAppDbContext --output-dir Persistence/Migrations/SqlServer
-
-dotnet dotnet-ef migrations add AddCategories \
-  --project ../<Progetto>.Infrastructure/<Progetto>.Infrastructure.csproj \
-  --startup-project <Progetto>.Api.csproj \
-  --context PostgresAppDbContext  --output-dir Persistence/Migrations/Postgres
 ```
 
 Le migration vivono in `<Progetto>.Infrastructure`, ma il comando ha bisogno di `<Progetto>.Api`
@@ -892,7 +888,7 @@ errors: {
 - [ ] L'entità estende `Entity`/`AggregateRoot`, ha **setter privati**, un **factory method** e un
       costruttore privato per EF; niente attributi di persistenza né `using` di EF Core
 - [ ] La `IEntityTypeConfiguration` c'è, le colonne stringa sono **dimensionate**, le FK sono `Restrict`
-- [ ] **Entrambe** le migration sono generate (SqlServer + Postgres) e committate
+- [ ] La migration SqlServer è generata e committata, e nessuna migration Postgres nuova
 - [ ] I **comandi** iniettano repository + `IUnitOfWork`; le **query** `IReadDbContext` + `IQueryExecutor`.
       Nessun handler nomina `AppDbContext`
 - [ ] Il repository è registrato in `DependencyInjection.cs`, e i metodi che caricano per modificare
@@ -900,7 +896,7 @@ errors: {
 - [ ] Le regole di business stanno nell'aggregato o in un domain service, non in `if` sparsi negli handler
 - [ ] Ogni eccezione ha il suo `ErrorCode`, con messaggio inglese e parametri, e ogni codice nuovo ha
       `errors.codes.<Codice>` in `it.ts` ed `en.ts` (`locales.test.ts` lo controlla)
-- [ ] Le query LINQ sono traducibili da entrambi i provider — attenzione a `Contains` su stringa
+- [ ] Le query LINQ sono portabili, senza SQL a mano — attenzione a `Contains` su stringa
 - [ ] Le rotte con id usano il constraint `{id:int}`, gli endpoint sono agganciati in `EndpointExtensions`
       e ogni risposta con body dichiara `.Produces<T>()`
 - [ ] Nessun handler scrive un audit log a mano: lo fa l'interceptor

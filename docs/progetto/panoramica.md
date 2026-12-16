@@ -22,7 +22,7 @@ documentazione.
 
 | Scelta | In pratica |
 |---|---|
-| **Doppio provider di database** | La stessa applicazione gira su SQL Server o su PostgreSQL, via Entity Framework Core. Si sceglie da configurazione, senza toccare il codice. Vedi [Infrastruttura](../infrastructure/panoramica.md) |
+| **Database: SQL Server, PostgreSQL dormiente** | L'applicazione gira su SQL Server via Entity Framework Core. Il codice per PostgreSQL c'è ancora, si sceglie da configurazione, ma dal 16 dicembre 2026 è dormiente: migration ferme, non offerto da Copier. Vedi [Infrastruttura](../infrastructure/panoramica.md) e [Il database: solo SQL Server](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server) |
 | **Tripla strategia di autenticazione** | Username e password, account Microsoft o identità Windows, ciascuno acceso o spento nel backend (la password con `Auth:Password:Enabled`). In tutti i casi il backend emette un JWT interno. Vedi [Autenticazione](../autenticazione/autenticazione.md) |
 
 Il progetto nasce da `copier copy`, rispondendo a poche domande: nome, porte, provider del

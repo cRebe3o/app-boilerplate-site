@@ -10,7 +10,7 @@ nasce, e cambiarla dopo significa cambiarla in tutti.
 
 | Decisione presa | Alternativa scartata | Perché |
 |---|---|---|
-| **Due provider SQL** (SQL Server + PostgreSQL) | Un solo database | Il provider lo decide il cliente del progetto, non chi scrive il template. Il costo di supportarli entrambi è quasi nullo: stesso modello EF, cambia il driver |
+| **Due provider SQL** (SQL Server + PostgreSQL) | Un solo database | Il provider lo decide il cliente del progetto, non chi scrive il template. Il costo di supportarli entrambi è quasi nullo: stesso modello EF, cambia il driver. Dal 16 dicembre 2026 PostgreSQL è dormiente (sotto) |
 | **Clean Architecture** in quattro progetti | Un solo progetto a vertical slice | Il dominio ha invarianti veri da proteggere: separarlo rende le regole non aggirabili e testabili senza infrastruttura. Sotto, per esteso |
 | **Repository sulle scritture, `IQueryable` sulle letture** | Repository per tutto, oppure `AppDbContext` per tutto | I repository proteggono gli invarianti degli aggregati; una lettura non ha invarianti da proteggere. Sotto, per esteso |
 | **PK `int` identity** | `Guid`, `bigint`, chiavi naturali | Default convenzionale, compatto ed efficiente su entrambi i provider. Sotto, per esteso |
@@ -22,6 +22,15 @@ nasce, e cambiarla dopo significa cambiarla in tutti.
 | **`InitialCreate` inclusa nel template** | Cartelle `Migrations` vuote, prima migration generata nel progetto | Lo schema dell'impianto è identico per ogni progetto: rigenerarlo produce lo stesso file. Le migration del dominio restano del progetto |
 
 ## Perché due provider SQL
+
+> **PostgreSQL è dormiente.** Dal 16 dicembre 2026 si sviluppa e si generano migration solo per SQL
+> Server. Il supporto a PostgreSQL resta nel codice, con le migration ferme alla 9.3.1, pronto da
+> riattivare; Copier non lo offre più alla generazione. Vedi [Il database: solo SQL Server](../progetto/ciclo-di-lavoro.md#il-database-solo-sql-server).
+
+Il costo, alla prova dei fatti, non era nullo: migration doppie a ogni modifica e verifiche
+ripetute su due provider, in locale e su GitHub, senza un progetto che usasse PostgreSQL. Da qui la
+scelta di tenerlo dormiente: il codice resta portabile, e riattivarlo è una procedura scritta.
+Le ragioni qui sotto restano quelle per cui si riattiverebbe.
 
 La domanda legittima è l'opposto: perché non sceglierne uno e semplificare?
 

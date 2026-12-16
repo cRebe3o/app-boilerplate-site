@@ -232,10 +232,11 @@ ferma alla prima risposta &quot;sì&quot;:</p>
 </tbody>
 </table>
 </div>
-<p>Un esempio. &quot;Ogni modifica al modello richiede due migration&quot; sta oggi nel <code>CLAUDE.md</code> del backend
-e nella skill <code>db-entity</code>. Ma è verificabile: la CI confronta il modello con le migration di
-entrambi i provider <em>(in arrivo)</em>. Quando quel controllo esiste, l'istruzione resta solo come
-spiegazione del <em>perché</em> servono due migration, non come regola da ricordare.</p>
+<p>Un esempio. &quot;Ogni modifica al modello richiede la sua migration&quot; sta oggi nel <code>CLAUDE.md</code> del backend
+e nella skill <code>db-entity</code>. Ma è verificabile: la CI potrebbe confrontare il modello con le migration
+<em>(in arrivo)</em>. Quando quel controllo esiste, l'istruzione resta solo come spiegazione del <em>perché</em>
+serve la migration, non come regola da ricordare. È già successo con la vecchia regola delle due
+migration, SQL Server e Postgres: la controllava <code>check-migrations.mjs</code> in <code>pnpm verify</code>.</p>
 <h2 id="una-regola-in-un-solo-posto">Una regola in un solo posto</h2>
 <p>Se la stessa regola è scritta in tre file, prima o poi uno resta indietro e Claude riceve
 istruzioni contraddittorie, senza modo di sapere quale sia quella giusta. Per questo:</p>
