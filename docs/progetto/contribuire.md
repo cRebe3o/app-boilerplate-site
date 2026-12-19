@@ -293,7 +293,7 @@ Ogni passo si misura, e le misure vanno in `C:\repos\_tempi\`, un CSV per reposi
 (`app-boilerplate.csv`, `app-demo.csv`, `app-boilerplate-site.csv`). Sono queste misure a dire quale
 passo vale la pena accorciare: lo spostamento nel cestino è nato così, e così i tre ritmi. Le attese
 di una risposta di chi mantiene il template vanno su una riga a parte, `Attesa dell'utente`, fuori dai
-totali; sulle righe di push e di rilascio, nelle note, i minuti di quota della run della Action. Il formato e la riga di stato
+totali; il riepilogo finale e la ripresa della sessione hanno la loro riga, che aggiunge lo script; sulle righe di push e di rilascio, nelle note, i minuti di quota della run della Action. Il formato e la riga di stato
 con cui finisce ogni messaggio sono in
 [Lavorare con Claude](../claude/lavorare-con-claude.md#la-tabella-dei-tempi-e-la-riga-di-stato).
 

@@ -118,9 +118,24 @@ e si apre con Excel.
 Due regole tengono le misure oneste. Le **attese** di una tua risposta, o una sessione rimasta ferma,
 vanno su una riga a parte, `Attesa dell'utente`, e non entrano nei totali del lavoro: nei registri del
 12 e 13 dicembre 2026 due righe con dentro le attese valevano più di sette ore, e il lavoro vero era
-circa la metà del totale. Sulle righe di push, rilascio e deploy, nelle note, ci sono i **minuti di
+circa la metà del totale. L'attesa comincia quando finisce il turno di Claude, e il totale la lascia
+fuori da sé. Sulle righe di push, rilascio e deploy, nelle note, ci sono i **minuti di
 quota** di GitHub Actions consumati dalla run, perché la quota gratuita è una sola per tutti i
 repository.
+
+Due righe le aggiunge lo script da solo:
+
+- **`Riepilogo finale`**: dall'ultimo comando alla fine del turno, cioè il tempo e i token per scrivere il
+  riepilogo e la tabella. Mentre Claude li scrive il turno non è finito: nella tabella la riga è vuota,
+  e si completa la volta dopo che lo script lavora su quel file;
+- **`Ripresa della sessione`**: dopo una lunga pausa, o un riassunto del contesto, Claude Code riscrive la
+  cache della conversazione. È un costo vero, ma non dell'attività in cui cade: il 16 dicembre 2026 una
+  riga da 301 token di output costava 2,61 $, e 2,60 erano la cache riscritta dopo quasi nove ore.
+
+**Le durate sembrano corte, ma sono quasi giuste.** Controllate sui log del 16 dicembre 2026: un lavoro su
+circa 30 file registrato in 9 min 22 s ne era durato 10 min 2 s, e la differenza era il riepilogo finale.
+Il tempo lungo di una giornata sta fra un turno e l'altro: leggere, decidere, rispondere. Per finire
+prima conviene dare a Claude tutte le risposte insieme, più che accorciare i suoi passi.
 
 **La riga di stato**, l'ultima di ogni messaggio. Dice a colpo d'occhio se tocca a te, anche leggendo dal
 telefono:

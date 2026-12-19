@@ -23,9 +23,12 @@ La stessa regola del `CLAUDE.md` del template.
   fine lavoro si aggiungono le righe con le colonne dei token vuote e si lancia con
   `--csv C:/repos/_tempi/app-boilerplate-site.csv --lavoro "<lavoro>"`: le riempie e stampa la tabella.
   Un'attività che non si può separare resta vuota e il lavoro riceve la riga "Totale del lavoro",
-  spiegata nelle note, da non sommare alle altre. Il costo è una stima a listino, non una fattura.
+  spiegata nelle note, da non sommare alle altre. Le righe `Riepilogo finale` (in sospeso finché il turno
+  non è finito: la completa il `--csv` dopo, anche senza `--lavoro`) e `Ripresa della sessione` (la cache
+  riscritta dopo una pausa o un riassunto del contesto) le aggiunge lo script. Il costo è una stima a listino, non una fattura.
 - **Le attese dell'utente vanno su una riga a parte**: una risposta che non arriva o la sessione ferma
   sono l'attività `Attesa dell'utente`, mai dentro una riga di lavoro, e non entrano nei totali.
+  Cominciano alla fine del turno prima, che `--richiesta` stampa nella seconda riga.
 - **Sulle righe di push**, nelle note, i minuti di quota di Actions della run, se ci sono.
 - **L'ora di fine si prende alla fine dell'ultimo comando dell'attività** (`date` in coda), non all'inizio del
   comando dopo: altrimenti i token spesi per scrivere quel comando finiscono nell'attività prima.
