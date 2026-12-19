@@ -188,7 +188,8 @@ fissata. Il progetto si genera con `--vcs-ref HEAD`, cioè dal commit e non dall
 combinazione rossa non ferma le altre.
 
 Niente resta fermo senza dire dove: in `pnpm verify` ogni passo ha un limite di 8 minuti, e scaduto
-il passo è rosso con il suo nome e le ultime righe del suo output. Un job `pnpm verify` scade a 15
+il passo è rosso con il suo nome e le ultime righe del suo output. Un progetto con molti test del
+backend alza il loro limite in `scripts/verify.config.json` (`backendTestTimeoutMinutes`). Un job `pnpm verify` scade a 15
 minuti, uno di deploy a 30.
 
 `/rilascio-template` legge l'esito della run **completa**: se riguarda esattamente ciò che si sta
@@ -224,11 +225,10 @@ Vale anche per le pull request di Renovate: la correzione va nel branch della pu
   chiede; il push su `main` si fa una volta per lotto. Un **lotto** è un gruppo di modifiche che si
   rilascerebbe insieme (una funzione, una correzione con il suo test): è chiuso quando a "lo
   rilascerei così?" si risponde sì.
-- Prima del push di un lotto Claude lancia `/security-review`, una volta sola: guarda tutti i commit
-  non ancora su `origin/main`. Dopo il push non si aspetta la Action leggera: il suo esito si legge
-  al lotto dopo o al rilascio. Il lotto intero lo rilegge `/code-review high` dentro
-  `/rilascio-template`: su un problema importante o una vulnerabilità si ferma, e il tag resta
-  locale.
+- Prima del push di un lotto Claude lancia `/code-review high` sui soli commit non ancora rivisti
+  (`node scripts/da-rivedere.mjs`), corregge i bug importanti con il loro test, poi `/security-review`, una
+  volta sola: guarda tutti i commit non ancora su `origin/main`. Su una vulnerabilità si ferma. Dopo il push non si aspetta la Action leggera: il suo esito si legge
+  al lotto dopo o al rilascio. `/rilascio-template` non rilegge ciò che è già stato rivisto.
 - Ogni voce del CHANGELOG finisce con **Come tornare indietro**: il `git revert` del commit
   dell'update, più ciò che il revert non annulla da solo.
 

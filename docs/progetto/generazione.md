@@ -194,9 +194,15 @@ aggiorna a una versione precisa invece che all'ultima.
 > sé.
 
 **Alcuni file sono del progetto dopo la generazione**: il template li crea e l'update non li
-sovrascrive più (`_skip_if_exists` in `copier.yml`). Oggi è uno solo,
-`Domain/Exceptions/ErrorCode.Project.cs`, con i codici di errore del progetto; quelli del template
-stanno in `ErrorCode.cs`, che invece si aggiorna.
+sovrascrive più (`_skip_if_exists` in `copier.yml`):
+
+- `Domain/Exceptions/ErrorCode.Project.cs`, con i codici di errore del progetto; quelli del template stanno
+  in `ErrorCode.cs`, che invece si aggiorna;
+- dalla versione dopo la 9.3.1, le icone in `apps/frontend/public/` (`favicon.svg`, `favicon.ico` e i PNG),
+  che prima tornavano quelle segnaposto a ogni update, e i loghi in `src/assets/brand/`;
+- dalla stessa versione, `scripts/verify.config.json`, con il limite di tempo dei test del backend.
+
+Se uno di questi file cambia nel template, il progetto che lo ha già non riceve la modifica.
 
 **Il template deve avere dei tag di versione** (`v1.0.0`, `v1.1.0`, …): Copier aggiorna "all'ultimo
 tag", e senza tag non ha una versione a cui puntare.
@@ -270,7 +276,8 @@ Dopo l'update:
 Da questa versione ogni voce del `CHANGELOG.md` del template finisce con **Come tornare
 indietro**: un update si annulla con `git revert` del suo commit (Copier non torna a una versione
 più vecchia), più ciò che il revert non annulla da solo. `/aggiorna-dal-template` lo ricorda, e
-prima del merge rilegge l'update con `/code-review high` e `/security-review`. Che cosa cambia, nel
+prima del merge rilegge con `/code-review high` i file risolti o corretti a mano, e tutto l'update con
+`/security-review`. Che cosa cambia, nel
 dettaglio: [Deploy sul tuo server](../deploy/server.md#i-backup) per i backup e Run workflow,
 [Il ciclo di una modifica](../claude/ciclo-di-una-modifica.md#5-revisionare) per `/revisione`,
 `/code-review` e `REVIEW.md`.

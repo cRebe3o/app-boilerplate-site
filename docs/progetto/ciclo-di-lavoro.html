@@ -113,9 +113,9 @@
           <li class="lvl-3"><a href="#1-dove-si-fa-una-modifica">1. Dove si fa una modifica</a></li>
           <li class="lvl-3"><a href="#2-gli-hook-di-claude-code">2. Gli hook di Claude Code</a></li>
           <li class="lvl-3"><a href="#3-pnpm-verify-sulla-combinazione-toccata">3. <code>pnpm verify</code> sulla combinazione toccata</a></li>
-          <li class="lvl-3"><a href="#4-security-review-e-push-per-lotto">4. <code>/security-review</code> e push, per lotto</a></li>
+          <li class="lvl-3"><a href="#4-code-review-security-review-e-push-per-lotto">4. <code>/code-review</code>, <code>/security-review</code> e push, per lotto</a></li>
           <li class="lvl-3"><a href="#5-le-github-action">5. Le GitHub Action</a></li>
-          <li class="lvl-3"><a href="#6-code-review-e-security-review-al-rilascio">6. <code>/code-review</code> e <code>/security-review</code> al rilascio</a></li>
+          <li class="lvl-3"><a href="#6-le-revisioni-al-rilascio">6. Le revisioni al rilascio</a></li>
           <li class="lvl-3"><a href="#7-rilascio-template">7. <code>/rilascio-template</code></a></li>
           <li class="lvl-3"><a href="#8-aggiorna-dal-template-nei-progetti">8. <code>/aggiorna-dal-template</code> nei progetti</a></li>
           <li class="lvl-3"><a href="#9-il-confronto-con-app-demo">9. Il confronto con <code>app-demo</code></a></li>
@@ -182,7 +182,7 @@ progetti.</li>
 <p>Nessun passaggio fra repository è automatico: un tag del template arriva in un progetto solo
 quando qualcuno lancia l'update in quel progetto.</p>
 <h2 id="il-quadro">Il quadro</h2>
-<svg viewBox="0 0 760 650" role="img" aria-label="Schema del ciclo di lavoro. Nel template: modifica, hook e pnpm verify sulla combinazione toccata, security-review e push per lotto, Action verify leggera; se è rossa si torna alla modifica; a lotto pronto /rilascio-template, che lancia la Action completa e crea il tag. Il tag va con /aggiorna-dal-template in app-demo e in Del Voltone. Dopo app-demo il confronto con il template, poi l'aggiornamento del sito. I progetti vanno sul server con il loro tag e il deploy." style="width:100%;height:auto;max-width:760px;font-family:var(--font);font-size:13px">
+<svg viewBox="0 0 760 650" role="img" aria-label="Schema del ciclo di lavoro. Nel template: modifica, hook e pnpm verify sulla combinazione toccata, code-review, security-review e push per lotto, Action verify leggera; se è rossa si torna alla modifica; a lotto pronto /rilascio-template, che lancia la Action completa e crea il tag. Il tag va con /aggiorna-dal-template in app-demo e in Del Voltone. Dopo app-demo il confronto con il template, poi l'aggiornamento del sito. I progetti vanno sul server con il loro tag e il deploy." style="width:100%;height:auto;max-width:760px;font-family:var(--font);font-size:13px">
   <defs>
     <marker id="freccia-ciclo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="var(--text-soft)"/>
@@ -214,12 +214,12 @@ quando qualcuno lancia l'update in quel progetto.</p>
     <text x="140" y="87" fill="var(--text-soft)">nel template o in app-demo</text>
     <text x="140" y="140" font-weight="600">2-3 · Hook e pnpm verify</text>
     <text x="140" y="157" fill="var(--text-soft)">la combinazione toccata</text>
-    <text x="140" y="210" font-weight="600">4 · /security-review</text>
+    <text x="140" y="210" font-weight="600">4 · Le due revisioni</text>
     <text x="140" y="227" fill="var(--text-soft)">per lotto, poi push su main</text>
     <text x="140" y="280" font-weight="600">5 · Action verify</text>
     <text x="140" y="297" fill="var(--text-soft)">leggera, circa 5 min</text>
     <text x="140" y="350" font-weight="600">6-7 · /rilascio-template</text>
-    <text x="140" y="367" fill="var(--text-soft)">Action completa, revisioni, tag</text>
+    <text x="140" y="367" fill="var(--text-soft)">Action completa, tag</text>
     <text x="140" y="490" font-weight="600">9 · Confronto</text>
     <text x="140" y="507" fill="var(--text-soft)">confronta-app-demo.mjs</text>
     <text x="385" y="420" font-weight="600">8 · app-demo</text>
@@ -259,11 +259,12 @@ quando qualcuno lancia l'update in quel progetto.</p>
 <li>Una modifica si scrive nel template, o prima in <code>app-demo</code> se si vede.</li>
 <li>Gli hook di Claude Code la proteggono e la formattano mentre la si scrive.</li>
 <li><code>pnpm verify</code> la prova su un progetto generato, nella sola combinazione che la modifica tocca.</li>
-<li>Quando il lotto è chiuso, <code>/security-review</code> su tutti i commit nuovi, poi il push su <code>main</code>.</li>
+<li>Quando il lotto è chiuso, <code>/code-review high</code> sui commit non ancora rivisti e <code>/security-review</code>, poi il
+push su <code>main</code>.</li>
 <li>Il push fa partire la Action <code>verify</code> leggera su GitHub. Rossa, si torna al passo 1.</li>
 <li>Le correzioni si accumulano sotto <em>Non rilasciato</em> nel CHANGELOG. Quando il lotto è pronto per
-uscire, <code>/rilascio-template</code> lancia la Action completa e lo fa rivedere da <code>/code-review</code> e
-<code>/security-review</code>.</li>
+uscire, <code>/rilascio-template</code> rivede solo ciò che non è ancora stato rivisto e lancia la Action
+completa.</li>
 <li>Poi la stessa skill sceglie la versione, scrive il CHANGELOG e pubblica il tag.</li>
 <li>Il tag arriva nei progetti con <code>/aggiorna-dal-template</code>: prima <code>app-demo</code>, poi gli altri.</li>
 <li>Dopo <code>app-demo</code>, il confronto con il template dice se qualcosa si è perso per strada.</li>
@@ -294,7 +295,7 @@ quarto del tempo di lavoro. Da allora ogni controllo ha il suo ritmo:</p>
 </tr>
 <tr>
 <td><strong>Per lotto</strong></td>
-<td>prova nel browser; <code>/security-review</code> su tutti i commit nuovi, poi un push</td>
+<td>prova nel browser; <code>/code-review high</code> e <code>/security-review</code> sui commit nuovi, poi un push</td>
 <td>Action <code>verify</code> <strong>leggera</strong>, che parte da sola; non si aspetta</td>
 </tr>
 <tr>
@@ -402,17 +403,27 @@ minuto per generarlo. Le combinazioni non si lanciano mai insieme: un worker di 
 per memoria. In un progetto con molti test di integrazione dura di più:
 in Del Voltone i soli test del backend arrivano a circa 13 minuti.</li>
 </ul>
-<h3 id="4-security-review-e-push-per-lotto">4. <code>/security-review</code> e push, per lotto</h3>
+<h3 id="4-code-review-security-review-e-push-per-lotto">4. <code>/code-review</code>, <code>/security-review</code> e push, per lotto</h3>
 <ul>
-<li><strong>Che cos'è.</strong> La revisione di sicurezza di Claude Code, lanciata come skill.</li>
-<li><strong>Che cosa controlla.</strong> Solo i commit non ancora su <code>origin/main</code>: cerca vulnerabilità concrete
+<li><strong>Che cos'è.</strong> Le due revisioni di Claude Code, lanciate come skill.</li>
+<li><strong>Che cosa controlla.</strong>
+<ul>
+<li><code>/code-review high</code> cerca bug nei soli commit <strong>non ancora rivisti</strong>. Quali sono lo dice
+<code>node scripts/da-rivedere.mjs</code>, che tiene il segno in un riferimento git locale, mai pubblicato; se il
+segno manca si riparte dall'ultima versione. Sempre livello <code>high</code>, mai <code>ultra</code>, che gira nel cloud
+ed è a pagamento.</li>
+<li><code>/security-review</code> guarda i commit non ancora su <code>origin/main</code> e cerca vulnerabilità concrete
 (iniezioni, accessi senza permesso, segreti nel codice, dati esposti).</li>
-<li><strong>Perché.</strong> Dopo il push quei commit non li guarda più nessuno, perché <code>/security-review</code> vede solo
-ciò che non è ancora pubblicato. Una volta per lotto basta: guarda tutti i commit nuovi insieme.</li>
+</ul>
+</li>
+<li><strong>Perché.</strong> Dopo il push <code>/security-review</code> quei commit non li vede più. E un bug trovato qui si corregge
+subito, invece di far ripartire la revisione di tutto il lotto al rilascio: la 9.2.0 era passata da
+sette revisioni in circa 33 ore.</li>
 <li><strong>Quando parte.</strong> Prima del push di un lotto su <code>main</code> del template. Durante il lavoro si fa commit in
 locale a ogni modifica e non si spinge.</li>
 <li><strong>Chi lo avvia.</strong> Claude.</li>
-<li><strong>Se fallisce.</strong> Una vulnerabilità ferma il push: si corregge e si rilancia.</li>
+<li><strong>Se fallisce.</strong> Un bug importante si corregge con il suo test e si rivede solo la correzione, al massimo
+tre giri. Una vulnerabilità ferma il push e la decisione passa a chi mantiene il template.</li>
 <li><strong>Quanto dura.</strong> Pochi minuti.</li>
 </ul>
 <h3 id="5-le-github-action">5. Le GitHub Action</h3>
@@ -448,27 +459,25 @@ parallelo; la quota è un'altra cosa (vedi <a href="#la-quota-di-github-actions"
 <p>Dettagli in <a href="contribuire.html#la-action">Contribuire al template</a>.</p>
 <p><strong><code>deploy.yml</code>, nei progetti generati</strong> con <code>include_deploy</code>. Lo descrive il passo 11.</p>
 <p><strong><code>build.yml</code>, nel sito.</strong> Lo descrive il passo 10.</p>
-<h3 id="6-code-review-e-security-review-al-rilascio">6. <code>/code-review</code> e <code>/security-review</code> al rilascio</h3>
+<h3 id="6-le-revisioni-al-rilascio">6. Le revisioni al rilascio</h3>
 <ul>
-<li><strong>Che cos'è.</strong> Le due revisioni di Claude Code lanciate dentro <code>/rilascio-template</code>, prima della
-domanda di pubblicazione.</li>
+<li><strong>Che cos'è.</strong> Il controllo, dentro <code>/rilascio-template</code>, che non resti niente da rivedere.</li>
 <li><strong>Che cosa controlla.</strong>
 <ul>
-<li><code>/code-review high v&lt;ultimo tag&gt;..HEAD</code> cerca bug in <strong>tutto il lotto</strong>, anche nei commit già
-pubblicati. Sempre livello <code>high</code>, mai <code>ultra</code>, che gira nel cloud ed è a pagamento.</li>
+<li><code>/code-review high</code> solo sui commit che nessuna revisione ha ancora visto: di solito nessuno. I lotti
+già rivisti non si rileggono.</li>
 <li><code>/security-review</code> guarda solo il commit del rilascio, l'unico non ancora pubblicato: gli altri li
 ha già visti prima del loro push (passo 4).</li>
 </ul>
 </li>
-<li><strong>Perché.</strong> Un singolo commit può essere corretto e il lotto no: due modifiche giuste ciascuna per
-conto suo possono rompersi a vicenda.</li>
-<li><strong>Quando parte.</strong> A ogni rilascio, dopo il commit e il tag locale.</li>
+<li><strong>Perché.</strong> Un commit spinto senza revisione non deve uscire in una versione.</li>
+<li><strong>Quando parte.</strong> <code>/code-review</code> all'inizio, prima della Action completa, così una correzione non la fa
+ripetere; <code>/security-review</code> dopo il commit e il tag locale.</li>
 <li><strong>Chi lo avvia.</strong> Claude, dentro la skill.</li>
-<li><strong>Se fallisce.</strong> Un bug <strong>importante</strong> (introdotto dal lotto) o una vulnerabilità fermano il
-rilascio: il tag resta locale, si corregge e la revisione si ripete. Ciò che è minore o c'era già
-diventa una voce del backlog e non ferma niente.</li>
-<li><strong>Quanto dura.</strong> Da qualche minuto per un lotto piccolo a molto di più per uno grande: ogni
-correzione allunga il diff da rileggere. La 9.2.0 è passata da sette revisioni.</li>
+<li><strong>Se fallisce.</strong> Un bug <strong>importante</strong> si corregge come al passo 4, prima di andare avanti. Una
+vulnerabilità ferma il rilascio: il tag resta locale. Ciò che è minore o c'era già diventa una voce
+del backlog e non ferma niente.</li>
+<li><strong>Quanto dura.</strong> Pochi minuti, quando i lotti sono già stati rivisti.</li>
 </ul>
 <h3 id="7-rilascio-template">7. <code>/rilascio-template</code></h3>
 <p>La skill che trasforma un lotto in una versione. Ha due parti.</p>
@@ -542,7 +551,8 @@ stessa in <code>app-demo</code> e in Del Voltone.</li>
 <li>I conflitti, risolti con regole precise per <code>pnpm-lock.yaml</code>, <code>api.generated.ts</code> e le migration.</li>
 <li>I comandi di installazione, poi <code>pnpm verify</code> completo, backend e frontend, una volta sola dopo i
 conflitti; dopo una correzione solo la parte toccata.</li>
-<li><code>/code-review high</code> sul branch, soprattutto sui conflitti risolti a mano, e <code>/security-review</code>.</li>
+<li><code>/code-review high</code> solo sui file risolti o corretti a mano (il resto è già stato rivisto nel template),
+e <code>/security-review</code> su tutto l'update.</li>
 <li>Merge su <code>main</code> e push, dopo la conferma.</li>
 </ol>
 </li>
@@ -560,9 +570,10 @@ ferma il merge.</li>
 <li><strong>Quanto dura.</strong> Circa 30 minuti in <code>app-demo</code>. In Del Voltone circa 2 ore l'ultima volta: i soli
 test del backend durano circa 13 minuti, perché avviano l'app a ogni test.</li>
 </ul>
-<p>Un file del template modificato a mano in un progetto (per esempio <code>scripts/verify.mjs</code> con un
-limite di tempo più lungo) dà un conflitto al primo update che tocca quel file. La correzione giusta
-va nel template.</p>
+<p>Un file del template modificato a mano in un progetto dà un conflitto al primo update che tocca quel
+file. La correzione giusta va nel template: il limite di tempo dei test del backend, per esempio, stava
+in <code>scripts/verify.mjs</code> e ora ogni progetto lo scrive in <code>scripts/verify.config.json</code>, che gli update non
+toccano.</p>
 <h3 id="9-il-confronto-con-app-demo">9. Il confronto con <code>app-demo</code></h3>
 <ul>
 <li><strong>Che cos'è.</strong> <code>node scripts/confronta-app-demo.mjs</code>, nella radice del template.</li>
@@ -707,8 +718,8 @@ altri progetti quando lo decide chi li mantiene, e per ciascuno il suo tag e il 
 <td>da pochi minuti a circa 15, più la prova nel browser</td>
 </tr>
 <tr>
-<td><code>/code-review high</code> del lotto</td>
-<td>da qualche minuto a ore, se le correzioni si susseguono</td>
+<td><code>/code-review high</code></td>
+<td>qualche minuto per lotto</td>
 </tr>
 <tr>
 <td><code>/rilascio-template</code>, rilascio</td>

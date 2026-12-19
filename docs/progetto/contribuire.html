@@ -363,7 +363,8 @@ template (con <code>pnpm/action-setup</code>: Node 26 non contiene più Corepack
 fissata. Il progetto si genera con <code>--vcs-ref HEAD</code>, cioè dal commit e non dall'ultimo tag. Una
 combinazione rossa non ferma le altre.</p>
 <p>Niente resta fermo senza dire dove: in <code>pnpm verify</code> ogni passo ha un limite di 8 minuti, e scaduto
-il passo è rosso con il suo nome e le ultime righe del suo output. Un job <code>pnpm verify</code> scade a 15
+il passo è rosso con il suo nome e le ultime righe del suo output. Un progetto con molti test del
+backend alza il loro limite in <code>scripts/verify.config.json</code> (<code>backendTestTimeoutMinutes</code>). Un job <code>pnpm verify</code> scade a 15
 minuti, uno di deploy a 30.</p>
 <p><code>/rilascio-template</code> legge l'esito della run <strong>completa</strong>: se riguarda esattamente ciò che si sta
 rilasciando (stesso commit, o dopo cambiati solo file che la Action salta) e i job sono verdi (i
@@ -395,11 +396,10 @@ quando il lotto è pronto o quando c'è un caso urgente, ma non lo avvia da solo
 chiede; il push su <code>main</code> si fa una volta per lotto. Un <strong>lotto</strong> è un gruppo di modifiche che si
 rilascerebbe insieme (una funzione, una correzione con il suo test): è chiuso quando a &quot;lo
 rilascerei così?&quot; si risponde sì.</li>
-<li>Prima del push di un lotto Claude lancia <code>/security-review</code>, una volta sola: guarda tutti i commit
-non ancora su <code>origin/main</code>. Dopo il push non si aspetta la Action leggera: il suo esito si legge
-al lotto dopo o al rilascio. Il lotto intero lo rilegge <code>/code-review high</code> dentro
-<code>/rilascio-template</code>: su un problema importante o una vulnerabilità si ferma, e il tag resta
-locale.</li>
+<li>Prima del push di un lotto Claude lancia <code>/code-review high</code> sui soli commit non ancora rivisti
+(<code>node scripts/da-rivedere.mjs</code>), corregge i bug importanti con il loro test, poi <code>/security-review</code>, una
+volta sola: guarda tutti i commit non ancora su <code>origin/main</code>. Su una vulnerabilità si ferma. Dopo il push non si aspetta la Action leggera: il suo esito si legge
+al lotto dopo o al rilascio. <code>/rilascio-template</code> non rilegge ciò che è già stato rivisto.</li>
 <li>Ogni voce del CHANGELOG finisce con <strong>Come tornare indietro</strong>: il <code>git revert</code> del commit
 dell'update, più ciò che il revert non annulla da solo.</li>
 </ul>

@@ -447,9 +447,15 @@ si lanciano a mano quelli che valgono per il progetto (<code>pnpm install</code>
 sé.</p>
 </blockquote>
 <p><strong>Alcuni file sono del progetto dopo la generazione</strong>: il template li crea e l'update non li
-sovrascrive più (<code>_skip_if_exists</code> in <code>copier.yml</code>). Oggi è uno solo,
-<code>Domain/Exceptions/ErrorCode.Project.cs</code>, con i codici di errore del progetto; quelli del template
-stanno in <code>ErrorCode.cs</code>, che invece si aggiorna.</p>
+sovrascrive più (<code>_skip_if_exists</code> in <code>copier.yml</code>):</p>
+<ul>
+<li><code>Domain/Exceptions/ErrorCode.Project.cs</code>, con i codici di errore del progetto; quelli del template stanno
+in <code>ErrorCode.cs</code>, che invece si aggiorna;</li>
+<li>dalla versione dopo la 9.3.1, le icone in <code>apps/frontend/public/</code> (<code>favicon.svg</code>, <code>favicon.ico</code> e i PNG),
+che prima tornavano quelle segnaposto a ogni update, e i loghi in <code>src/assets/brand/</code>;</li>
+<li>dalla stessa versione, <code>scripts/verify.config.json</code>, con il limite di tempo dei test del backend.</li>
+</ul>
+<p>Se uno di questi file cambia nel template, il progetto che lo ha già non riceve la modifica.</p>
 <p><strong>Il template deve avere dei tag di versione</strong> (<code>v1.0.0</code>, <code>v1.1.0</code>, …): Copier aggiorna &quot;all'ultimo
 tag&quot;, e senza tag non ha una versione a cui puntare.</p>
 <blockquote>
@@ -606,7 +612,8 @@ Dopo l'update:</p>
 <p>Da questa versione ogni voce del <code>CHANGELOG.md</code> del template finisce con <strong>Come tornare
 indietro</strong>: un update si annulla con <code>git revert</code> del suo commit (Copier non torna a una versione
 più vecchia), più ciò che il revert non annulla da solo. <code>/aggiorna-dal-template</code> lo ricorda, e
-prima del merge rilegge l'update con <code>/code-review high</code> e <code>/security-review</code>. Che cosa cambia, nel
+prima del merge rilegge con <code>/code-review high</code> i file risolti o corretti a mano, e tutto l'update con
+<code>/security-review</code>. Che cosa cambia, nel
 dettaglio: <a href="../deploy/server.html#i-backup">Deploy sul tuo server</a> per i backup e Run workflow,
 <a href="../claude/ciclo-di-una-modifica.html#5-revisionare">Il ciclo di una modifica</a> per <code>/revisione</code>,
 <code>/code-review</code> e <code>REVIEW.md</code>.</p>
