@@ -506,6 +506,11 @@ modulo basta.</p>
 <td><code>infinite</code> (default) · <code>pagination</code> — come scorrono tutte le liste, vedi <a href="convenzioni.html#infinite-scrolling-o-pagine">Convenzioni e flussi</a></td>
 </tr>
 <tr>
+<td><code>pwaEnabled</code></td>
+<td><code>VITE_PWA_ENABLED</code></td>
+<td><code>true</code> accende l'app installabile (PWA); ogni altro valore, o nessuno, la lascia spenta</td>
+</tr>
+<tr>
 <td><code>msal.*</code></td>
 <td><code>VITE_MSAL_*</code></td>
 <td>client id, tenant id, app registration dell'API</td>
@@ -712,12 +717,14 @@ sfondi scuri. Per un logo in un punto nuovo si dice il nome del colore del tema 
 <span class="hljs-tag">&lt;<span class="hljs-name">app-logo</span> <span class="hljs-attr">background</span>=<span class="hljs-string">&quot;breadcrumb-bg&quot;</span> <span class="hljs-attr">:height</span>=<span class="hljs-string">&quot;20&quot;</span> /&gt;</span>  <span class="hljs-comment">&lt;!-- in fondo al menu laterale --&gt;</span>
 </code></pre>
 <p><strong>Le icone</strong> stanno in <code>public/</code>: <code>favicon.svg</code> per la scheda del browser, <code>favicon.ico</code> per i browser
-che non leggono l'SVG, <code>apple-touch-icon-180x180.png</code> per iPhone e iPad. Si sostituisce <code>favicon.svg</code>
-con l'icona del progetto, quadrata, e si rigenerano le altre due:</p>
-<pre><code class="language-bash"><span class="hljs-built_in">cd</span> apps/frontend/public
-pnpm dlx @vite-pwa/assets-generator --preset minimal-2023 favicon.svg
-<span class="hljs-built_in">rm</span> pwa-64x64.png pwa-192x192.png pwa-512x512.png maskable-icon-512x512.png   <span class="hljs-comment"># servono solo a una PWA</span>
+che non leggono l'SVG, <code>apple-touch-icon.png</code> per iPhone e iPad, <code>pwa-*.png</code> e <code>maskable-512x512.png</code> per
+l'app installata. Si sostituisce <code>favicon.svg</code> con l'icona del progetto, quadrata, e si rigenerano le altre:</p>
+<pre><code class="language-bash">pnpm --filter frontend gen:icons
 </code></pre>
+<p><strong>L'app installabile (PWA)</strong> c'è dalla 9.4.0, <strong>spenta di base</strong>: si accende con <code>VITE_PWA_ENABLED=true</code>
+in <code>apps/frontend/.env</code>. Nome e colori stanno in <code>apps/frontend/pwa.config.ts</code>. Chi la accende ha ancora
+due casi aperti dopo un deploy: sono nella sezione &quot;PWA&quot; del README del progetto, con come provarla e
+come spegnerla dopo averla pubblicata.</p>
 <h2 id="i-file-di-configurazione">I file di configurazione</h2>
 <div class="table-wrap">
 <table>
@@ -904,7 +911,7 @@ pnpm dlx @vite-pwa/assets-generator --preset minimal-2023 favicon.svg
 
   <footer class="footer">
     <p>Documentazione del template <strong>app-boilerplate</strong>. Le pagine sono generate dai file Markdown in <code>docs/</code>: modificare il <code>.md</code>, non l’HTML.</p>
-    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.3.1.</p>
+    <p class="footer-version">Descrive il template <strong>app-boilerplate</strong> alla versione 9.4.0.</p>
   </footer>
 
   <script src="../assets/search-index.js"></script>

@@ -290,6 +290,7 @@ modulo basta.
 | `authStrategy` | `VITE_AUTH_STRATEGY` | `jwt` · `msal` · `windows` — quale schermata di login mostrare |
 | `accessMode` | `VITE_APP_ACCESS_MODE` | `public` · `private` — vedi [Panoramica](../progetto/panoramica.md#modalita-di-accesso-pubblica-o-privata) |
 | `listPaging` | `VITE_LIST_PAGING` | `infinite` (default) · `pagination` — come scorrono tutte le liste, vedi [Convenzioni e flussi](convenzioni.md#infinite-scrolling-o-pagine) |
+| `pwaEnabled` | `VITE_PWA_ENABLED` | `true` accende l'app installabile (PWA); ogni altro valore, o nessuno, la lascia spenta |
 | `msal.*` | `VITE_MSAL_*` | client id, tenant id, app registration dell'API |
 | `isDev` | `import.meta.env.DEV` | abilita gli aiuti di sviluppo (credenziali demo nel login) |
 
@@ -429,14 +430,17 @@ sfondi scuri. Per un logo in un punto nuovo si dice il nome del colore del tema 
 ```
 
 **Le icone** stanno in `public/`: `favicon.svg` per la scheda del browser, `favicon.ico` per i browser
-che non leggono l'SVG, `apple-touch-icon-180x180.png` per iPhone e iPad. Si sostituisce `favicon.svg`
-con l'icona del progetto, quadrata, e si rigenerano le altre due:
+che non leggono l'SVG, `apple-touch-icon.png` per iPhone e iPad, `pwa-*.png` e `maskable-512x512.png` per
+l'app installata. Si sostituisce `favicon.svg` con l'icona del progetto, quadrata, e si rigenerano le altre:
 
 ```bash
-cd apps/frontend/public
-pnpm dlx @vite-pwa/assets-generator --preset minimal-2023 favicon.svg
-rm pwa-64x64.png pwa-192x192.png pwa-512x512.png maskable-icon-512x512.png   # servono solo a una PWA
+pnpm --filter frontend gen:icons
 ```
+
+**L'app installabile (PWA)** c'è dalla 9.4.0, **spenta di base**: si accende con `VITE_PWA_ENABLED=true`
+in `apps/frontend/.env`. Nome e colori stanno in `apps/frontend/pwa.config.ts`. Chi la accende ha ancora
+due casi aperti dopo un deploy: sono nella sezione "PWA" del README del progetto, con come provarla e
+come spegnerla dopo averla pubblicata.
 
 ## I file di configurazione
 
